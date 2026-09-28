@@ -15,6 +15,7 @@ import { teacherNav } from "@/app/nav/teacher"
 import { parentNav } from "@/app/nav/parent"
 import { studentNav } from "@/app/nav/student"
 import AdminDashboard from "@/features/admin/Dashboard"
+import AdminStatsScreen from "@/features/admin/stats/StatsScreen"
 import AdminYearsScreen from "@/features/admin/curriculum/YearsScreen"
 import AdminSubjectsScreen from "@/features/admin/curriculum/SubjectsScreen"
 import AdminSubjectDetailScreen from "@/features/admin/curriculum/SubjectDetailScreen"
@@ -167,6 +168,7 @@ export const router = createBrowserRouter([
     adminNav,
     <AdminDashboard />,
     {
+      stats: <AdminStatsScreen />,
       curriculum: <AdminYearsScreen />,
       users: <AdminUsersScreen />,
       groups: <AdminGroupsScreen />,

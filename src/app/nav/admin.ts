@@ -1,10 +1,12 @@
-import { BookOpen, CalendarDays, CalendarRange, CreditCard, Layers, MessagesSquare, Radio, Settings, Users, UsersRound, Wallet } from "lucide-react"
+import { BarChart3, BookOpen, CalendarDays, CalendarRange, CreditCard, Layers, MessagesSquare, Radio, Settings, Users, UsersRound, Wallet } from "lucide-react"
 import { DashboardIcon } from "@/components/icons/DashboardIcon"
 import { OffresIcon } from "@/components/icons/OffresIcon"
 import type { NavItem } from "./types"
 
 export const adminNav: NavItem[] = [
   { label: "Tableau de bord", path: "/admin", icon: DashboardIcon, colored: true },
+  // Right after the overview: who is on the platform now, and what they open.
+  { label: "Statistiques", path: "/admin/stats", icon: BarChart3 },
   { label: "Cursus", path: "/admin/curriculum", icon: Layers },
   { label: "Utilisateurs", path: "/admin/users", icon: Users },
   { label: "Groupes", path: "/admin/groups", icon: UsersRound },
