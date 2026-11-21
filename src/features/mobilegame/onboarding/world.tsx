@@ -1,9 +1,12 @@
-import { createContext, useContext, useLayoutEffect, useMemo, useState, type ReactNode } from "react"
+import { createContext, useContext, useLayoutEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react"
 import { Outlet, useLocation } from "react-router-dom"
-import { Check } from "lucide-react"
+import { Check, Lock } from "lucide-react"
 import { cn } from "@/lib/utils"
 import townIsland from "@/assets/splash/town_island.webp"
 import { Wael3D, type WaelPose } from "@/features/game/shared/Wael3D"
+import { useAlpha } from "@/features/map/art"
+import { towerArt, towerInside } from "./art3d"
+import { towerOf, useOnboarding, useScore } from "./flow"
 import "./world.css"
 
 /**
@@ -44,6 +47,9 @@ const CAMERA: Record<string, { t: string; dim?: boolean; blur?: boolean }> = {
   inscription: { t: "translate(-14%, 12%) scale(.86)", dim: true },
 }
 
+/** The steps where the picked subject's tower stands with him: from the pick to the result. */
+const TOWER_STEPS = new Set(["matiere", "defi", "resultat"])
+
 /** The four stones of the quest path, and which one each step lights. */
 const STONES = ["الترحيب", "المستوى", "المادة", "التحدّي"]
 
@@ -55,6 +61,16 @@ export function WorldStage() {
   const ctx = useMemo(() => ({ setWael, setStep }), [])
   // 1 welcome · 2 level · 3 subject · 4–6 questions · 7 result (STEPS in parts.tsx)
   const done = step >= 7 ? 4 : step >= 4 ? 3 : step - 1
+  // the picked matière's tower — it rises beside وائل the moment a subject is tapped, in its OLD
+  // level-0 look: locked. 3/3 opens it, and the result is shown INSIDE (its hall replaces the sky).
+  const subject = useOnboarding((s) => s.subject)
+  const finished = useOnboarding((s) => s.finished)
+  const knocks = useOnboarding((s) => s.knocks)
+  const { right, total } = useScore()
+  const towerKey = TOWER_STEPS.has(seg) ? towerOf(subject) : null
+  const inside = seg === "resultat" && finished && right === total && !!towerKey
+  const towerSrc = towerKey && !inside ? towerArt(towerKey, true) : undefined
+  const hall = inside ? towerInside(towerKey).interior : undefined
   return (
     <WorldCtx.Provider value={ctx}>
       <div className="world relative h-full w-full overflow-clip bg-v2-deep text-white">
@@ -67,9 +83,25 @@ export function WorldStage() {
         />
         {/* L3 — the town, its camera set by the step */}
         <div aria-hidden className="pointer-events-none absolute inset-0" dir="ltr">
-          <div className={cn("world-island absolute left-[2%] top-[14%] w-[54%]", cam.dim && "is-dim", cam.blur && "is-blur")} style={{ transform: cam.t }}>
+          {/* once a subject's tower stands with وائل, the town goes away: just him, his tower and the sky */}
+          <div
+            className={cn("world-island absolute left-[2%] top-[14%] w-[54%]", cam.dim && "is-dim", cam.blur && "is-blur", (towerSrc || inside) && "is-gone")}
+            style={{ transform: cam.t }}
+          >
             <img src={townIsland} alt="" className="w-full select-none" draggable={false} />
           </div>
+          {/* inside the unlocked tower: its hall (Scenario) — or, for a tower without one yet, its own
+              art blown up and blurred into a warm room light */}
+          {inside && (
+            <div className="world-hall absolute inset-0">
+              {hall ? (
+                <img src={hall} alt="" className="h-full w-full select-none object-cover" draggable={false} />
+              ) : (
+                <img src={towerArt(towerKey)} alt="" className="absolute left-1/2 top-1/2 h-[180%] -translate-x-1/2 -translate-y-1/2 select-none opacity-35 blur-xl" draggable={false} />
+              )}
+              <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(4_30_36/.25),rgb(4_30_36/.55))]" />
+            </div>
+          )}
           {/* a soft vignette keeps the words readable over the town */}
           <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_85%_55%,color-mix(in_oklab,var(--v2-deep)_78%,transparent),transparent_70%)]" />
         </div>
@@ -104,16 +136,80 @@ export function WorldStage() {
 
           {/* وائل — on the end side, the same spot on every step; his line above him */}
           <WaelLine say={wael.say} tone={wael.tone} />
+          {/* he stands on his own plinth: the town behind him moves with the camera, his ground doesn't.
+              Once a subject is picked, ITS tower rises behind him (same art as the town), a touch toward
+              the side his « present » hand points to; keyed by tower, so another pick raises another. */}
+          {/* the tower takes وائل's spot (same box) UNDER the step's content (no z-index, before the
+              Outlet): the choice tiles stay on top of it. وائل steps inward off its plinth and turns to
+              present it (mirrored: his « present » hand then points at the tower). */}
+          {towerSrc && (
+            <div className="pointer-events-none absolute bottom-[calc(var(--gs-bottom)+6%)] end-[calc(var(--gs-left)+1%)] aspect-[2/3] h-[60%]">
+              <TowerBehind key={towerKey} src={towerSrc} knocks={knocks} />
+            </div>
+          )}
           <Wael3D
             pose={wael.pose}
             poses={wael.poses}
-            className="world-wael pointer-events-none absolute bottom-[calc(var(--gs-bottom)+2px)] end-[calc(var(--gs-left)+1%)] z-10 h-[64%]"
+            stand
+            className={cn(
+              "world-wael pointer-events-none absolute bottom-[calc(var(--gs-bottom)+6%)] end-[calc(var(--gs-left)+1%)] z-10 h-[60%] motion-safe:transition-[translate,scale] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(.2,.8,.2,1)]",
+              towerSrc && "-scale-x-100 rtl:translate-x-[36%] ltr:-translate-x-[36%]",
+            )}
           />
 
           <Outlet />
         </div>
       </div>
     </WorldCtx.Provider>
+  )
+}
+
+/**
+ * The picked subject's tower behind وائل. The town art keeps every tower on a
+ * 1536 × 2048 canvas with room above (towers differ in height), so the visible
+ * outline is measured and the TOWER itself is sized: a little taller than وائل,
+ * standing where he stood while he steps inward beside it (the flow is RTL, he
+ * stands on the left). Hidden until measured, so it never jumps.
+ */
+function TowerBehind({ src, knocks }: { src: string; knocks: number }) {
+  const a = useAlpha(src)
+  const box = a?.box
+  let style: CSSProperties = { opacity: 0 }
+  if (a && box) {
+    const contentH = box.bottom - box.top
+    const cx = (box.left + box.right) / 2
+    const tall = 1.08 // the tower's visible height, in وائل-box heights
+    style = {
+      height: `${((a.h / contentH) * tall * 100).toFixed(2)}%`,
+      // its plinth a touch further back than وائل's, so he stands beside it, in front
+      bottom: `${(9 - ((a.h - box.bottom) / contentH) * tall * 100).toFixed(2)}%`,
+      // box width = 2/3 of its height: centred on the outer side of the spot (he stepped inward), scaled
+      left: `${(14 - (cx / contentH) * tall * 1.5 * 100).toFixed(2)}%`,
+    }
+  }
+  return (
+    <div aria-hidden className="absolute inset-0" dir="ltr">
+      {/* its own light: a soft halo behind it, so it reads as « picked », in front of the town */}
+      {box && <span className="world-tower-halo absolute bottom-[4%] left-[-60%] h-[150%] w-[148%] rounded-[50%]" />}
+      {box && <span className="world-tower-burst absolute bottom-[5%] left-[-32%] h-[12%] w-[92%] rounded-[50%] border-[3px] border-v2-cta" />}
+      {/* « دخول » knocks: the tower shakes (keyed by the knock, so every press replays it) */}
+      <div key={knocks} className={cn("absolute inset-0", knocks > 0 && "world-tower-knock")}>
+        <img src={src} alt="" className="world-tower absolute w-auto max-w-none select-none" style={style} draggable={false} />
+      </div>
+      {/* it's locked: a padlock on its door — it pops big on each knock */}
+      {box && (
+        <span
+          key={`lock-${knocks}`}
+          className={cn(
+            "world-lock absolute bottom-[30%] left-[14%] grid -translate-x-1/2 place-items-center rounded-full border-2 border-[#5bcd3f] bg-[#0b2d3a] text-v2-cta shadow-[0_6px_14px_rgb(0_0_0/.35)]",
+            knocks > 0 ? "size-12 is-knocked" : "size-8",
+          )}
+          // #0b2d3a — the dialogue card's deep teal; #5bcd3f — the lime's edge (play skin), literal outside its scope
+        >
+          <Lock className={knocks > 0 ? "size-6" : "size-4"} strokeWidth={2.6} />
+        </span>
+      )}
+    </div>
   )
 }
 

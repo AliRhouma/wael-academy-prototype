@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { Check, Lock, Sparkles, X } from "lucide-react"
+import { Check, DoorOpen, Lock, Sparkles, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { sfx } from "@/features/student-v2/sound"
 import { useAuth } from "@/stores/useAuth"
-import { matiereKey } from "@/data/matiere"
+import { matiereOf } from "@/data/matiere"
 import { Subject3D } from "./art3d"
 import { useGamePlatform } from "../MobileGameLayout"
 import { usePlatformUi } from "../platformUi"
 import { FlowScreen, GameBurst, GameSheet, STEPS, WaelAside, useGameShake, usePlatformCorners } from "./parts"
-import { useOnboarding, useScore, yearById, yearLabel } from "./flow"
+import { towerOf, useOnboarding, useScore, yearById, yearLabel } from "./flow"
+import { EnterTower } from "./EnterTower"
 
 /**
  * « نتيجتك » — the high point, then the door to the account.
@@ -22,10 +23,10 @@ import { useOnboarding, useScore, yearById, yearLabel } from "./flow"
  * for it in a sheet over the result, with a quiet « مبعد » that closes it:
  * no guilt copy, the result stays.
  */
-function waelLine(right: number) {
-  if (right === 3) return "ممتاز، 3 من 3! نحضّرلك جولة أصعب؟"
-  if (right === 2) return "برافو، 2 من 3! الجولة الجاية تستنّى فيك."
-  if (right === 1) return "بداية باهية! نعاودو ونطلعو بالنتيجة."
+function waelLine(right: number, label: string) {
+  if (right === 3) return `3 من 3! البيبان تحلّت — مرحبا بيك في برج ${label}.`
+  if (right === 2) return "برافو، 2 من 3! قربت — البرج يتحلّ بـ 3 من 3."
+  if (right === 1) return "بداية باهية! البرج يستنّى 3 من 3، نعاودو؟"
   return "ماشي مشكل، هكّا نتعلّمو. الأجوبة الصحيحة عندك توّا."
 }
 
@@ -35,8 +36,13 @@ export default function ResultScreen() {
   const ios = useGamePlatform() === "ios"
   const { card, panel } = usePlatformCorners()
   const user = useAuth((s) => s.currentUser)
-  const { yearId, subject, answers, finished, replay, round } = useOnboarding()
+  const { yearId, subject, answers, finished, replay, round, entered, markEntered } = useOnboarding()
   const { right, total, points, questions } = useScore()
+  // 3/3 is the tower's key: the door opens, you walk in (once per run), and the result is shown inside
+  const towerKey = towerOf(subject)
+  const unlocked = right === total && !!towerKey
+  const walking = finished && unlocked && !entered
+  const label = matiereOf(subject ?? "")
   const [burstAt, setBurstAt] = useState(0)
   const [gate, setGate] = useState(false)
   const [shake, triggerShake] = useGameShake()
@@ -48,14 +54,14 @@ export default function ResultScreen() {
 
   // The one celebration, once per finished run (the ref survives StrictMode's double effect).
   useEffect(() => {
-    if (!finished || celebrated.current || right < 2) return
+    if (!finished || celebrated.current || right < 2 || walking) return
     celebrated.current = true
     const t = window.setTimeout(() => {
       setBurstAt(Date.now())
       sfx("achievement")
     }, 380)
     return () => window.clearTimeout(t)
-  }, [finished, right])
+  }, [finished, right, walking])
 
   // وائل celebrates on the burst's frame (one celebration: the burst, the cue and his pose together), then stands proud
   const [cheering, setCheering] = useState(false)
@@ -94,8 +100,10 @@ export default function ResultScreen() {
           </Link>
         )
       }
-      aside={<WaelAside say={waelLine(right)} tone={right >= 2 ? "yay" : "calm"} pose={cheering ? "celebrate" : "proud"} poses={["proud", "celebrate"]} />}
+      aside={<WaelAside say={waelLine(right, label)} tone={right >= 2 ? "yay" : "calm"} pose={cheering ? "celebrate" : "proud"} poses={["proud", "celebrate"]} />}
       overlay={
+        <>
+        {walking && towerKey && <EnterTower towerKey={towerKey} label={label} onDone={markEntered} />}
         <GameSheet open={gate} onClose={() => setGate(false)} title="اعمل كونط باش تعاود تلعب">
           <div className="flex items-center gap-4 pt-1">
             <Subject3D name={subject ?? ""} className="size-16 shrink-0" />
@@ -120,9 +128,52 @@ export default function ResultScreen() {
             </Link>
           </div>
         </GameSheet>
+        </>
       }
     >
       <div className="flex min-h-0 flex-1 flex-col gap-2 ps-2">
+        {unlocked ? (
+          <>
+            {/* INSIDE the tower: where you are, the score, then the three questions you answered on the walls */}
+            <div className="flex shrink-0 flex-wrap items-center gap-2 motion-safe:animate-[game-pop_380ms_cubic-bezier(.34,1.56,.64,1)_both]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#5bcd3f] bg-v2-cta px-3 py-1 text-[calc(8.5px*var(--ts))] font-black text-v2-on-cta">
+                <DoorOpen className="size-4" /> داخل برج {label}
+              </span>
+              <span className="relative inline-flex items-center gap-1 rounded-full bg-[#0b2d3a]/85 px-3 py-1 text-[calc(8.5px*var(--ts))] font-black text-white">
+                <bdi dir="ltr" className="tabular-nums">
+                  {right}/{total}
+                </bdi>
+                <GameBurst at={burstAt} />
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#0b2d3a]/85 px-3 py-1 text-[calc(8px*var(--ts))] font-extrabold text-white">
+                <Sparkles className="size-3.5 text-v2-cta" strokeWidth={2.4} /> <bdi dir="ltr">+{points}</bdi> نقطة
+              </span>
+            </div>
+            <ol aria-label="الأسئلة اللي حلّيتها" className="grid min-h-0 flex-1 grid-cols-3 gap-2">
+              {questions.map((q, k) => (
+                <li
+                  key={k}
+                  className={cn("flex min-h-0 flex-col gap-1.5 overflow-hidden border-2 border-v2-ink/20 bg-[#fbf3e4]/95 p-2.5 text-v2-ink shadow-[0_5px_0_rgb(23_46_91/.45)] motion-safe:animate-[game-pop_360ms_cubic-bezier(.34,1.56,.64,1)_both]", card)}
+                  style={{ animationDelay: `${150 + k * 110}ms` }}
+                >
+                  <span className="flex items-center justify-between gap-1 text-[calc(6.5px*var(--ts))] font-bold text-v2-ink-2">
+                    <span className="truncate">{q.chapter.split("—").pop()?.trim()}</span>
+                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-v2-cta text-v2-on-cta">
+                      <Check className="size-3" strokeWidth={3.5} />
+                    </span>
+                  </span>
+                  <p dir={q.lang === "ar" ? "rtl" : "ltr"} className="line-clamp-3 flex-1 text-[calc(7.5px*var(--ts))] font-extrabold leading-snug">
+                    {q.q}
+                  </p>
+                  <p dir={q.lang === "ar" ? "rtl" : "ltr"} className="truncate rounded-lg bg-v2-cta/35 px-2 py-1 text-[calc(7.5px*var(--ts))] font-black">
+                    {q.choices[q.answer]}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </>
+        ) : (
+          <>
         {/* the score — flat card, one big number */}
         <section className={cn("relative flex flex-1 items-center gap-4 overflow-hidden border-2 border-v2-ink/25 bg-[#fbf3e4] px-4 py-2 shadow-[0_5px_0_rgb(23_46_91/.45)] motion-safe:animate-[game-pop_380ms_cubic-bezier(.34,1.56,.64,1)_both]", panel)}>
           <div className="relative grid shrink-0 place-items-center">
@@ -135,7 +186,7 @@ export default function ResultScreen() {
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[calc(8.5px*var(--ts))] font-extrabold text-v2-ink">
-              {matiereKey(subject ?? "")} · {yearLabel(year)}
+              {label} · {yearLabel(year)}
             </p>
             <ol aria-label="الأجوبة" className="mt-2 flex gap-1.5">
               {questions.map((q, k) => {
@@ -157,6 +208,10 @@ export default function ResultScreen() {
             </ol>
             <p className="mt-2 inline-flex items-center gap-1 rounded-xl border-2 border-v2-ink bg-v2-surface px-2 py-0.5 text-[calc(7.5px*var(--ts))] font-extrabold text-v2-ink shadow-[0_2px_0_var(--v2-ink)]">
               <Sparkles className="size-3.5 text-v2-brand" strokeWidth={2.4} /> <bdi dir="ltr">+{points}</bdi> نقطة لمدينتك
+            </p>
+            {/* under 3/3 the tower stays shut */}
+            <p className="mt-1.5 flex items-center gap-1 text-[calc(7px*var(--ts))] font-bold text-v2-ink-2">
+              <Lock className="size-3.5" strokeWidth={2.4} /> برج {label} مازال مسكّر — يتحلّ بـ <bdi dir="ltr">3/3</bdi>
             </p>
           </div>
           {/* the matière's badge — the thing the account keeps */}
@@ -194,6 +249,8 @@ export default function ResultScreen() {
             ),
           )}
         </ol>
+          </>
+        )}
 
         <div className="flex shrink-0 items-center gap-2.5">
           {user ? (

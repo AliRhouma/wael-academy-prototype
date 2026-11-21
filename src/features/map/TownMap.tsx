@@ -45,20 +45,31 @@ export function TownMap({
   selectedId,
   hoveredId,
   onKeySelect,
+  ghost,
+  movingId,
 }: {
   shape: TownShape
   buildings: Building[]
   selectedId: string | null
   hoveredId: string | null
   onKeySelect: (id: string) => void
+  /** Move mode: the footprint where the tower would land, green when it fits, red when not. */
+  ghost?: { x: number; y: number; w: number; h: number; ok: boolean } | null
+  /** The tower being moved (lifted, grabbable). */
+  movingId?: string | null
 }) {
   const town = TOWNS[shape]
   const world = WORLDS[shape]
   const worldW = world.maxX - world.minX
   const worldH = world.maxY - world.minY
+  // a building clears the trees, lamps and benches under it (a moved tower can land on them)
+  const props = useMemo(
+    () => town.props.filter((p) => p.kind === "fountain" || !buildings.some((b) => p.gx >= b.x && p.gx < b.x + b.w && p.gy >= b.y && p.gy < b.y + b.h)),
+    [town, buildings],
+  )
   const drawables = useMemo(() => {
     const list: Drawable[] = [
-      ...town.props.map((p) => {
+      ...props.map((p) => {
         const big = p.kind === "fountain"
         const cx = big ? FOUNTAIN.x + FOUNTAIN.w / 2 : p.gx + 0.5 + p.dx
         const cy = big ? FOUNTAIN.y + FOUNTAIN.h / 2 : p.gy + 0.5 + p.dy
@@ -67,7 +78,7 @@ export function TownMap({
       ...buildings.map((b) => ({ key: b.x + b.w / 2 + b.y + b.h / 2, tie: b.x + b.w / 2, id: b.id, b })),
     ]
     return list.sort((a, z) => a.key - z.key || a.tie - z.tie)
-  }, [buildings, town])
+  }, [buildings, props])
 
   return (
     <svg
@@ -89,7 +100,14 @@ export function TownMap({
       </defs>
 
       <GroundLayer ground={town.ground} shape={shape} />
-      <Shadows buildings={buildings} props={town.props} />
+      <Shadows buildings={buildings} props={props} />
+
+      {ghost && (
+        <polygon
+          className={ghost.ok ? "map-ghost is-ok" : "map-ghost is-bad"}
+          points={diamond(ghost.x - 0.06, ghost.y - 0.06, ghost.w + 0.12, ghost.h + 0.12)}
+        />
+      )}
 
       {/* rings sit on the ground under the selected / hovered building */}
       {buildings.map((b) =>
@@ -104,7 +122,7 @@ export function TownMap({
 
       {drawables.map((d) =>
         d.b ? (
-          <BuildingNode key={d.id} b={d.b} selected={d.b.id === selectedId} hovered={d.b.id === hoveredId} onKeySelect={onKeySelect} />
+          <BuildingNode key={d.id} b={d.b} selected={d.b.id === selectedId} hovered={d.b.id === hoveredId} moving={d.b.id === movingId} onKeySelect={onKeySelect} />
         ) : (
           <PropArt key={d.id} p={d.p!} />
         ),
@@ -121,11 +139,13 @@ const BuildingNode = memo(function BuildingNode({
   b,
   selected,
   hovered,
+  moving,
   onKeySelect,
 }: {
   b: Building
   selected: boolean
   hovered: boolean
+  moving: boolean
   onKeySelect: (id: string) => void
 }) {
   const onKeyDown = (e: KeyboardEvent) => {
@@ -140,6 +160,7 @@ const BuildingNode = memo(function BuildingNode({
       className="map-bld"
       data-selected={selected || undefined}
       data-hover={hovered || undefined}
+      data-moving={moving || undefined}
       role="button"
       tabIndex={0}
       aria-label={`${b.name.fr} — ${b.name.ar}, niveau ${b.level}`}

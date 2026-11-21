@@ -82,6 +82,12 @@ export interface Subject {
    * be tuned row by row where a real coefficient table says otherwise.
    */
   category?: SubjectCategory
+  /**
+   * The official coefficient of this exam subject in its filière (programme
+   * officiel — `seed/programme.json`, synced by `scripts/sync-programme-seed.py`).
+   * Absent on options and on subjects outside the exam programme.
+   */
+  coef?: number
 }
 
 /**

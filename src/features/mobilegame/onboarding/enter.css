@@ -1,0 +1,47 @@
+/* EnterTower — walking into a subject's tower (the first launch's 3/3, the town's « Entrer »).
+   Self-contained: the town page doesn't load world.css. */
+@keyframes enter-fade {
+  from { opacity: 0; }
+}
+.enter-tower {
+  animation: enter-fade 250ms ease both;
+}
+.enter-flash {
+  opacity: 0;
+  animation: enter-flash 600ms ease-out both;
+}
+@keyframes enter-flash {
+  0% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+.enter-unlock {
+  animation: enter-unlock 900ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes enter-unlock {
+  0% { opacity: 0; scale: 0.3; rotate: -20deg; }
+  45% { opacity: 1; scale: 1.15; rotate: 8deg; }
+  100% { opacity: 1; scale: 1; rotate: 0deg; }
+}
+.enter-title {
+  animation: enter-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) 250ms both;
+}
+.enter-video {
+  animation: enter-fade 200ms ease both;
+}
+/* a tower without its video: the camera dives at its door, then white */
+.enter-zoom {
+  transform-origin: 50% 74%;
+  animation: enter-zoom 1500ms cubic-bezier(0.55, 0, 0.75, 0.2) both;
+}
+@keyframes enter-zoom {
+  0% { scale: 1; filter: brightness(1); }
+  80% { scale: 4.5; filter: brightness(1.6); }
+  100% { scale: 6; filter: brightness(3); opacity: 0.2; }
+}
+@keyframes enter-pop {
+  from { opacity: 0; scale: 0.6; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .enter-tower, .enter-flash, .enter-unlock, .enter-title, .enter-video, .enter-zoom { animation: none; }
+  .enter-flash { opacity: 0; }
+}

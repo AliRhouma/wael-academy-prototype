@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Atelier d'exercices — Wael Academy</title>
+  <meta name="description" content="Composants d'exercices jouables (façon Brilliant / Duolingo) pour le lycée tunisien.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="core.css">
+</head>
+<body>
+  <div class="ex-page" data-ex-app>
+    <header class="ex-top">
+      <div>
+        <span class="ex-brandmark"><i aria-hidden="true"></i>Wael Academy · laboratoire</span>
+        <h1 class="ex-title">Atelier d'exercices</h1>
+        <p class="ex-sub">Chaque carte est un geste d'exercice jouable : on manipule, on vérifie, on comprend. Choisis une matière et un niveau, puis lance une série.</p>
+      </div>
+      <div class="ex-row" style="gap:10px">
+        <div class="ex-counters" data-ex-counters></div>
+        <button class="ex-btn ex-btn--icon ex-btn--ghost" type="button" data-ex-mute></button>
+      </div>
+    </header>
+
+    <nav class="ex-filters" data-ex-filters aria-label="Filtres"></nav>
+
+    <div data-ex-list></div>
+
+    <p class="ex-kitwarn" data-ex-kitwarn hidden></p>
+    <p class="ex-foot">Prototype local · sans réseau ni compte · les réponses ne sont pas enregistrées.</p>
+  </div>
+
+  <script src="core.js"></script>
+  <script src="kit/generic.js"></script>
+  <script src="kit/maths-sciences.js"></script>
+  <script src="kit/langues-humanites.js"></script>
+  <script src="kit/tech-eco-sport.js"></script>
+</body>
+</html>

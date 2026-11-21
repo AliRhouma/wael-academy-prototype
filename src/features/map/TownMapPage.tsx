@@ -1,19 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom"
-import { CheckCircle2, ChevronLeft, Hand, LocateFixed, Minus, Navigation2, Plus } from "lucide-react"
+import { Check, CheckCircle2, ChevronLeft, Hand, LocateFixed, Minus, Move, Navigation2, Plus, RotateCcw, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useIsMobile } from "@/lib/hooks"
 import { mountSound, sfx } from "@/features/student-v2/sound"
 import { gBtn, gCta } from "@/features/game/shared/ui"
 import { BuildingPanel, KIND_UI, type UpgradeState } from "./BuildingPanel"
 import { BuildingVisual, topHeight } from "./BuildingArt"
-import { diamond, iso } from "./iso"
+import { diamond, iso, toGrid } from "./iso"
 import { C } from "./palette"
-import { BUILDINGS, SCHOOL_ID, type Building } from "./townLayout"
+import { DEFAULT_YEAR, MAP_N, PROGRAMME_YEARS, SCHOOL_ID, spotFree, townFor, type Building } from "./townLayout"
+import { useTownEdits, type Spot } from "./townEdits"
+import yearsSeed from "@/data/seed/years.json"
 import { TownMap, WORLDS, buildingAnchor } from "./TownMap"
 import { SPACES, SpaceLayer } from "./Space"
 import type { TownShape } from "./townLayout"
 import { useCamera } from "./useCamera"
+import { TowerInside } from "./TowerInside"
 import "./map.css"
 
 /**
@@ -38,15 +41,24 @@ import "./map.css"
  * insets) and the « Entrer » overlay stays inside the phone. `back` is where
  * the round back button goes.
  */
+/** « باك — علوم تجريبية » for the programme picker and chip. */
+const YEAR_NAME = new Map((yearsSeed as { id: string; name: string }[]).map((y) => [y.id, y.name]))
+
 export default function TownMapPage({
   shape = "island",
   framed = false,
   back = "/webgame",
+  yearId,
 }: {
   shape?: TownShape
   framed?: boolean
   back?: string
+  /** The student's year: the town shows one tower per exam subject of its programme. */
+  yearId?: string | null
 }) {
+  // the programme the town is built from — the student's, or picked on /map to preview any filière
+  const [year, setYear] = useState(() => (yearId && PROGRAMME_YEARS.includes(yearId) ? yearId : DEFAULT_YEAR))
+  const BUILDINGS = useMemo(() => townFor(year), [year])
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const location = useLocation()
@@ -63,17 +75,37 @@ export default function TownMapPage({
 
   /* ---- data: levels live in page state; one object per building, rebuilt only when ITS level moves */
   const [levels, setLevels] = useState<Record<string, number>>(() => Object.fromEntries(BUILDINGS.map((b) => [b.id, b.level])))
+  // a new programme → its own towers, at their starting levels
+  useEffect(() => {
+    setLevels((prev) => ({ ...Object.fromEntries(BUILDINGS.map((b) => [b.id, b.level])), ...Object.fromEntries(Object.entries(prev).filter(([id]) => !id.startsWith("tour-"))) }))
+  }, [BUILDINGS])
+  /* ---- moving towers: where the student put them (store, per programme) and the one being moved now */
+  const moved = useTownEdits((s) => s.moved[year])
+  const moveTower = useTownEdits((s) => s.move)
+  const unmoveTower = useTownEdits((s) => s.unmove)
+  const [moving, setMoving] = useState<({ id: string } & Spot) | null>(null)
+  /** « Aménager »: tap any tower to pick it up (after each move you stay in the mode until « Terminer »). */
+  const [editing, setEditing] = useState(false)
+  const editingRef = useRef(editing)
+  editingRef.current = editing
+  const movingRef = useRef(moving)
+  movingRef.current = moving
+
   const cache = useRef(new Map<string, Building>())
   const buildings = useMemo(
     () =>
       BUILDINGS.map((b) => {
-        const prev = cache.current.get(b.id)
-        if (prev && prev.level === levels[b.id]) return prev
-        const next = { ...b, level: levels[b.id] }
-        cache.current.set(b.id, next)
+        // keyed by programme too: « tour-maths » is a 2×2 in one filière and a 1×1 elsewhere
+        const key = `${year}:${b.id}`
+        const level = levels[b.id] ?? b.level
+        const at = moving?.id === b.id ? moving : (moved?.[b.id] ?? b)
+        const prev = cache.current.get(key)
+        if (prev && prev.level === level && prev.x === at.x && prev.y === at.y) return prev
+        const next = { ...b, level, x: at.x, y: at.y }
+        cache.current.set(key, next)
         return next
       }),
-    [levels],
+    [levels, BUILDINGS, year, moved, moving],
   )
   const byId = useMemo(() => new Map(buildings.map((b) => [b.id, b])), [buildings])
   const schoolLevel = levels[SCHOOL_ID]
@@ -85,6 +117,8 @@ export default function TownMapPage({
   /** null while the town is on screen; the direction to it while you are out in space */
   const [away, setAway] = useState<number | null>(null)
   const selected = selectedId ? byId.get(selectedId) ?? null : null
+  const movingB = moving ? byId.get(moving.id) ?? null : null
+  const movingOk = movingB ? spotFree(shape, buildings.filter((o) => o.id !== movingB.id), movingB.x, movingB.y, movingB.w, movingB.h) : false
 
   /* ---- toast (top, so it never sits on the sheet) */
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null)
@@ -98,27 +132,41 @@ export default function TownMapPage({
   /* ---- camera */
   const idFrom = (t: EventTarget | null) => (t instanceof Element ? t.closest("[data-bid]")?.getAttribute("data-bid") ?? null : null)
   const selectRef = useRef<(id: string | null) => void>(() => {})
+  const placeRef = useRef<(world: { x: number; y: number }, how: "tap" | "move" | "end") => void>(() => {})
+  const pickRef = useRef<(id: string | null) => void>(() => {})
   const camera = useCamera({
     bounds: WORLDS[shape],
     space: SPACES[shape],
     minFit: 0.5,
     maxScale: 2.6,
     initial: (vw, vh, minS) => {
+      // the framings below were tuned on the 24-tile town; K keeps them as the grid grows
+      const K = MAP_N / 24
+      const mid = MAP_N / 2
+      // the game app (landscape frame): close enough to read and move the towers, the planet's
+      // rounded underside and the stars still in view — zoom out to see the whole little world
+      if (shape === "planet" && framed) {
+        const c = iso(mid, mid)
+        return { cx: c.x, cy: c.y - 10 * K, s: Math.max(minS, Math.min(vw / (1220 * K), vh / (740 * K))) }
+      }
       // phones: a close, readable slice around the school and the plaza
       if (vw < 768) {
-        const c = iso(12, 11.4)
-        return { cx: c.x - 70, cy: c.y - 60, s: Math.max(minS, vw / 490) }
+        const c = iso(mid, mid - 0.6 * K)
+        return { cx: c.x - 70 * K, cy: c.y - 60 * K, s: Math.max(minS, vw / 490) }
       }
       if (shape === "planet") {
         // desktop: the whole little planet, underside included
-        const c = iso(12, 12)
-        return { cx: c.x, cy: c.y + 70, s: Math.max(minS, Math.min(vw / 1250, vh / 980)) }
+        const c = iso(mid, mid)
+        return { cx: c.x, cy: c.y + 70 * K, s: Math.max(minS, Math.min(vw / (1250 * K), vh / (980 * K))) }
       }
       // desktop: most of the island
-      const c = iso(12, 11.4)
-      return { cx: c.x, cy: c.y - 20, s: Math.max(minS, Math.min(vw / 1250, vh / 760)) }
+      const c = iso(mid, mid - 0.6 * K)
+      return { cx: c.x, cy: c.y - 20 * K, s: Math.max(minS, Math.min(vw / (1250 * K), vh / (760 * K))) }
     },
-    onTap: (t) => selectRef.current(idFrom(t)),
+    onTap: (t, world) => (movingRef.current ? placeRef.current(world, "tap") : editingRef.current ? pickRef.current(idFrom(t)) : selectRef.current(idFrom(t))),
+    // move mode: a press on the lifted tower drags it instead of panning the map
+    grab: (t) => !!movingRef.current && idFrom(t) === movingRef.current.id,
+    onGrab: (world, phase) => placeRef.current(world, phase),
     onHover: (t) => {
       const id = idFrom(t)
       setHoveredId((prev) => (prev === id ? prev : id))
@@ -152,6 +200,103 @@ export default function TownMapPage({
   selectRef.current = select
   const onKeySelect = useCallback((id: string) => selectRef.current(id), [])
 
+  /* ---- move mode */
+  const startMove = (b: Building) => {
+    setSelectedId(null)
+    setMoving({ id: b.id, x: b.x, y: b.y })
+    setTouched(true)
+  }
+  /** Edit mode: a tap on a tower picks it up; other buildings say why they stay. */
+  pickRef.current = (id) => {
+    const b = id ? byId.get(id) : null
+    if (!b) return
+    if (b.kind !== "tower") {
+      sfx("blocked")
+      say(`${b.name.fr} reste à sa place — seules les tours des matières se déplacent`)
+      return
+    }
+    sfx("drag-start")
+    startMove(b)
+  }
+  const toggleEdit = () => {
+    setSelectedId(null)
+    setMoving(null)
+    setEditing((e) => {
+      sfx(e ? "toggle-off" : "toggle-on")
+      return !e
+    })
+    setTouched(true)
+  }
+  /** Put the lifted tower under the pointer (its footprint centred on it), snapped to the grid. */
+  placeRef.current = (world, how) => {
+    const m = movingRef.current
+    const b = m && byId.get(m.id)
+    if (!m || !b) return
+    const g = toGrid(world.x, world.y)
+    const x = Math.min(MAP_N - b.w, Math.max(0, Math.floor(g.x - b.w / 2 + 0.5)))
+    const y = Math.min(MAP_N - b.h, Math.max(0, Math.floor(g.y - b.h / 2 + 0.5)))
+    if (x !== m.x || y !== m.y) setMoving({ id: m.id, x, y })
+    if (how === "move") return
+    const ok = spotFree(shape, buildings.filter((o) => o.id !== b.id), x, y, b.w, b.h)
+    sfx(ok ? (how === "end" ? "drop" : "snap") : "invalid-drop")
+  }
+  const [barShake, setBarShake] = useState(0)
+  const confirmMove = () => {
+    if (!moving || !movingB) return
+    if (!movingOk) {
+      sfx("blocked")
+      setBarShake((n) => n + 1)
+      return
+    }
+    const home = BUILDINGS.find((b) => b.id === moving.id)
+    if (home && home.x === moving.x && home.y === moving.y) unmoveTower(year, moving.id)
+    else moveTower(year, moving.id, { x: moving.x, y: moving.y })
+    sfx("success")
+    say(`${movingB.name.fr} a une nouvelle place`)
+    setMoving(null)
+  }
+  const cancelMove = () => {
+    sfx("cancel")
+    setMoving(null)
+  }
+  const homeMove = () => {
+    const home = moving && BUILDINGS.find((b) => b.id === moving.id)
+    if (!home) return
+    sfx("snap")
+    setMoving({ id: home.id, x: home.x, y: home.y })
+  }
+  // keyboard: arrows nudge the tower a tile along the grid, Enter puts it down, Escape gives up
+  const moveKeys = useRef({ confirmMove, cancelMove })
+  moveKeys.current = { confirmMove, cancelMove }
+  useEffect(() => {
+    if (!moving) return
+    const onKey = (e: KeyboardEvent) => {
+      const step: Record<string, [number, number]> = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }
+      if (step[e.key]) {
+        e.preventDefault()
+        setMoving((m) => {
+          const b = m && byId.get(m.id)
+          if (!m || !b) return m
+          const [dx, dy] = step[e.key]
+          return { id: m.id, x: Math.min(MAP_N - b.w, Math.max(0, m.x + dx)), y: Math.min(MAP_N - b.h, Math.max(0, m.y + dy)) }
+        })
+      } else if (e.key === "Enter") {
+        e.preventDefault()
+        moveKeys.current.confirmMove()
+      } else if (e.key === "Escape") moveKeys.current.cancelMove()
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [moving, byId])
+  useEffect(() => {
+    if (!editing || moving) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setEditing(false)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [editing, moving])
+
   useEffect(() => {
     if (!selectedId) return
     const onKey = (e: KeyboardEvent) => {
@@ -169,7 +314,8 @@ export default function TownMapPage({
       return { kind: "gate", label: "Construire", reason: `Le chantier démarre quand ${school.name.fr} atteint le niveau ${b.unlockAt}.` }
     if (b.id !== SCHOOL_ID && b.level + 1 > schoolLevel)
       return { kind: "cap", label: "Améliorer", reason: `Améliore d'abord ${school.name.fr} : son niveau (${schoolLevel}) plafonne la ville.` }
-    return { kind: "ok", label: b.level === 0 ? "Construire" : `Améliorer · niv. ${b.level + 1}` }
+    // a subject tower at level 0 is the old tower: it is restored, not built
+    return { kind: "ok", label: b.level === 0 ? (b.kind === "tower" ? "Restaurer" : "Construire") : `Améliorer · niv. ${b.level + 1}` }
   }
 
   const upgrade = (b: Building): boolean => {
@@ -181,7 +327,7 @@ export default function TownMapPage({
     }
     setLevels((l) => ({ ...l, [b.id]: l[b.id] + 1 }))
     sfx("level-up")
-    say(b.level === 0 ? `${b.name.fr} est construit !` : `${b.name.fr} passe au niveau ${b.level + 1}`)
+    say(b.level === 0 ? (b.kind === "tower" ? `${b.name.fr} est restaurée !` : `${b.name.fr} est construit !`) : `${b.name.fr} passe au niveau ${b.level + 1}`)
     return true
   }
 
@@ -207,7 +353,15 @@ export default function TownMapPage({
       <div ref={camera.viewportRef} className="map-viewport absolute inset-0" tabIndex={0} aria-label="Ville — glisser pour explorer, molette ou pincer pour zoomer">
         <div ref={camera.worldRef} className="map-world">
           <SpaceLayer shape={shape} />
-          <TownMap shape={shape} buildings={buildings} selectedId={selectedId} hoveredId={isMobile ? null : hoveredId} onKeySelect={onKeySelect} />
+          <TownMap
+            shape={shape}
+            buildings={buildings}
+            selectedId={selectedId}
+            hoveredId={isMobile || moving ? null : hoveredId}
+            onKeySelect={onKeySelect}
+            movingId={moving?.id ?? null}
+            ghost={movingB ? { x: movingB.x, y: movingB.y, w: movingB.w, h: movingB.h, ok: movingOk } : null}
+          />
         </div>
       </div>
 
@@ -232,6 +386,34 @@ export default function TownMapPage({
             Niv. ville <span className="tabular-nums">{townLevel}</span>
           </span>
         </div>
+        {/* the programme this town is built from: one tower per exam subject. On /map, pick any filière to preview it. */}
+        <label className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-full border-2 border-v2-ink/10 bg-v2-surface/95 py-1.5 pe-2 ps-3 backdrop-blur">
+          <span className="shrink-0 text-[calc(7px*var(--ts))] font-bold uppercase tracking-[.08em] text-v2-ink-2">Programme</span>
+          {framed ? (
+            <span dir="rtl" lang="ar" className="truncate font-sans text-[calc(8.5px*var(--ts))] font-extrabold text-v2-ink">
+              {YEAR_NAME.get(year)} · <bdi dir="ltr">{buildings.filter((b) => b.kind === "tower").length}</bdi> أبراج
+            </span>
+          ) : (
+            <select
+              value={year}
+              onChange={(e) => {
+                setYear(e.target.value)
+                setSelectedId(null)
+                sfx("select")
+              }}
+              dir="rtl"
+              lang="ar"
+              aria-label="Programme (année et section)"
+              className="min-w-0 max-w-[14rem] cursor-pointer truncate bg-transparent font-sans text-[calc(8.5px*var(--ts))] font-extrabold text-v2-ink outline-none"
+            >
+              {PROGRAMME_YEARS.map((id) => (
+                <option key={id} value={id}>
+                  {YEAR_NAME.get(id) ?? id}
+                </option>
+              ))}
+            </select>
+          )}
+        </label>
       </header>
 
       {/* zoom controls — top end on phones (the sheet owns the bottom), bottom end on desktop */}
@@ -248,15 +430,32 @@ export default function TownMapPage({
         <button type="button" onClick={camera.recenter} data-uisfx="snap" aria-label="Recentrer la ville" title="Recentrer" className={cn(gBtn, "size-12 rounded-2xl p-0")}>
           <LocateFixed className="size-5" />
         </button>
+        {/* « Aménager »: move the subject towers — lime while the mode is on */}
+        <button
+          type="button"
+          onClick={toggleEdit}
+          aria-pressed={editing}
+          aria-label="Aménager la ville — déplacer les tours"
+          title="Aménager la ville"
+          className={cn(editing ? gCta : gBtn, "size-12 rounded-2xl p-0")}
+        >
+          <Move className="size-5" strokeWidth={editing ? 2.75 : 2} />
+        </button>
       </div>
 
       {/* first-visit hint */}
-      {!touched && !selected && away === null && (
+      {!touched && !selected && !moving && !editing && away === null && (
         <p className="pointer-events-none absolute inset-x-0 bottom-[max(1.25rem,calc(var(--sai-bottom)+0.75rem))] z-10 flex justify-center px-4">
           <span className="flex items-center gap-2 rounded-full border-2 border-v2-ink/10 bg-v2-surface/95 px-4 py-2.5 text-[calc(8.5px*var(--ts))] font-semibold text-v2-ink shadow-[0_6px_20px_rgb(21_58_45/0.12)] motion-safe:animate-[game-float_3s_ease-in-out_infinite]">
             <Hand className="size-4 text-v2-brand" />
-            <span className="md:hidden">Touche un bâtiment · glisse pour explorer</span>
-            <span className="hidden md:inline">Clique sur un bâtiment · glisse pour explorer · molette pour zoomer</span>
+            {framed ? (
+              <span>Touche un bâtiment · glisse pour explorer · pince pour zoomer</span>
+            ) : (
+              <>
+                <span className="md:hidden">Touche un bâtiment · glisse pour explorer</span>
+                <span className="hidden md:inline">Clique sur un bâtiment · glisse pour explorer · molette pour zoomer</span>
+              </>
+            )}
           </span>
         </p>
       )}
@@ -292,7 +491,84 @@ export default function TownMapPage({
           onUpgrade={() => upgrade(selected)}
           onEnter={() => setParams({ entrer: selected.id })}
           onClose={() => select(null)}
+          onMove={selected.kind === "tower" ? () => startMove(selected) : undefined}
         />
+      )}
+
+      {/* edit mode, nothing lifted: what to do, and the way out */}
+      {editing && !movingB && (
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-[max(1rem,calc(var(--sai-bottom)+0.5rem))] z-40 flex justify-center px-3"
+          style={framed ? { bottom: "calc(var(--gs-bottom) + 10px)", paddingLeft: "calc(var(--gs-left) + 12px)", paddingRight: "calc(var(--gs-right) + 76px)" } : undefined}
+        >
+          <div
+            role="group"
+            aria-label="Aménager la ville"
+            className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-[22px] border-2 border-v2-ink/10 bg-v2-surface/95 p-2 ps-3.5 shadow-[0_10px_28px_rgb(21_58_45/0.18)] backdrop-blur motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-200"
+          >
+            <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-v2-cta text-v2-on-cta">
+              <Move className="size-5" />
+            </span>
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="truncate text-[calc(9px*var(--ts))] font-extrabold text-v2-ink">
+                Aménager la ville{" "}
+                <span dir="rtl" lang="ar" className="font-sans text-v2-ink-2">
+                  · رتّب مدينتك
+                </span>
+              </p>
+              <p className="text-[calc(7.8px*var(--ts))] font-semibold text-v2-ink-2">Touche une tour pour la déplacer</p>
+            </div>
+            <button type="button" onClick={toggleEdit} className={cn(gCta, "h-11 shrink-0 gap-1.5 px-4 text-[calc(9px*var(--ts))]")}>
+              <Check className="size-5" strokeWidth={3} /> Terminer
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* move mode: what to do, whether the spot works, and the three ways out */}
+      {movingB && (
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-[max(1rem,calc(var(--sai-bottom)+0.5rem))] z-40 flex justify-center px-3"
+          style={framed ? { bottom: "calc(var(--gs-bottom) + 10px)", paddingLeft: "calc(var(--gs-left) + 12px)", paddingRight: "calc(var(--gs-right) + 76px)" } : undefined}
+        >
+          <div
+            key={barShake}
+            role="group"
+            aria-label={`Déplacer ${movingB.name.fr}`}
+            className={cn(
+              "pointer-events-auto flex w-full max-w-xl flex-wrap items-center gap-x-3 gap-y-2 rounded-[22px] border-2 border-v2-ink/10 bg-v2-surface/95 p-2 ps-3.5 shadow-[0_10px_28px_rgb(21_58_45/0.18)] backdrop-blur motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-200",
+              barShake > 0 && "map-shake",
+            )}
+          >
+            <span className={cn("grid size-10 shrink-0 place-items-center rounded-2xl", movingOk ? "bg-v2-cta text-v2-on-cta" : "bg-v2-live-soft text-v2-live-strong")}>
+              <Move className="size-5" />
+            </span>
+            <div className="min-w-0 flex-1 basis-44 leading-tight" aria-live="polite">
+              <p className="truncate text-[calc(9px*var(--ts))] font-extrabold text-v2-ink">
+                Déplacer · <bdi dir="rtl" lang="ar">{movingB.name.ar}</bdi>
+              </p>
+              <p className={cn("text-[calc(7.8px*var(--ts))] font-semibold", movingOk ? "text-v2-ink-2" : "text-v2-live-strong")}>
+                {movingOk ? (isMobile || framed ? "Glisse la tour ou touche une case" : "Glisse la tour, touche une case ou utilise les flèches") : "Pas ici : choisis de l'herbe ou la place, loin des routes et des bâtiments"}
+              </p>
+            </div>
+            <div className="ms-auto flex shrink-0 items-center gap-2">
+              <button type="button" onClick={homeMove} aria-label="Remettre à sa place d'origine" title="Remettre à sa place" className={cn(gBtn, "size-11 rounded-2xl p-0")}>
+                <RotateCcw className="size-5" />
+              </button>
+              <button type="button" onClick={cancelMove} aria-label="Annuler" title="Annuler" className={cn(gBtn, "size-11 rounded-2xl p-0")}>
+                <X className="size-5" />
+              </button>
+              <button
+                type="button"
+                onClick={confirmMove}
+                aria-disabled={!movingOk || undefined}
+                className={cn(gCta, "h-11 gap-1.5 px-4 text-[calc(9px*var(--ts))]", !movingOk && "bg-v2-ink/10 text-v2-ink-2 shadow-[0_4px_0_rgb(23_46_91/0.14)]")}
+              >
+                <Check className="size-5" strokeWidth={3} /> Valider
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {toast && (
@@ -304,7 +580,13 @@ export default function TownMapPage({
         </div>
       )}
 
-      {enterB && <Interior b={enterB} onBack={leave} framed={framed} />}
+      {/* a subject tower: you walk in and you're inside it (TowerInside); other buildings keep the placeholder */}
+      {enterB &&
+        (enterB.kind === "tower" ? (
+          <TowerInside b={enterB} yearId={year} framed={framed} onBack={leave} />
+        ) : (
+          <Interior b={enterB} onBack={leave} framed={framed} />
+        ))}
     </div>
   )
 }

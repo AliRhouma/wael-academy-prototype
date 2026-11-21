@@ -900,5 +900,291 @@
       "y-bac-math"
     ],
     "order": 3
+  },
+  {
+    "id": "ch-bac-eco-maths-1",
+    "name": "Chapitre 1 : Limites, continuité et dérivabilité ; étude de fonctions",
+    "subjectIds": [
+      "subj-bac-eco-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-eco"
+    ],
+    "order": 0
+  },
+  {
+    "id": "ch-bac-eco-maths-2",
+    "name": "Chapitre 2 : Fonction logarithme népérien",
+    "subjectIds": [
+      "subj-bac-eco-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-eco"
+    ],
+    "order": 1
+  },
+  {
+    "id": "ch-bac-eco-maths-3",
+    "name": "Chapitre 3 : Fonction exponentielle",
+    "subjectIds": [
+      "subj-bac-eco-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-eco"
+    ],
+    "order": 2
+  },
+  {
+    "id": "ch-bac-eco-maths-4",
+    "name": "Chapitre 4 : Primitives et calcul intégral",
+    "subjectIds": [
+      "subj-bac-eco-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-eco"
+    ],
+    "order": 3
+  },
+  {
+    "id": "ch-bac-eco-maths-5",
+    "name": "Chapitre 5 : Matrices et systèmes linéaires",
+    "subjectIds": [
+      "subj-bac-eco-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-eco"
+    ],
+    "order": 4
+  },
+  {
+    "id": "ch-bac-eco-maths-6",
+    "name": "Chapitre 6 : Théorie des graphes",
+    "subjectIds": [
+      "subj-bac-eco-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-eco"
+    ],
+    "order": 5
+  },
+  {
+    "id": "ch-bac-eco-maths-7",
+    "name": "Chapitre 7 : Probabilités",
+    "subjectIds": [
+      "subj-bac-eco-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-eco"
+    ],
+    "order": 6
+  },
+  {
+    "id": "ch-bac-eco-maths-8",
+    "name": "Chapitre 8 : Statistiques à deux variables",
+    "subjectIds": [
+      "subj-bac-eco-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-eco"
+    ],
+    "order": 7
+  },
+  {
+    "id": "ch-bac-eco-maths-9",
+    "name": "Chapitre 9 : Suites réelles",
+    "subjectIds": [
+      "subj-bac-eco-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-eco"
+    ],
+    "order": 8
+  },
+  {
+    "id": "ch-bac-sci-maths-1",
+    "name": "Chapitre 1 : Continuité et limites",
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "order": 0
+  },
+  {
+    "id": "ch-bac-sci-maths-2",
+    "name": "Chapitre 2 : Suites réelles",
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "order": 1
+  },
+  {
+    "id": "ch-bac-sci-maths-3",
+    "name": "Chapitre 3 : Dérivabilité",
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "order": 2
+  },
+  {
+    "id": "ch-bac-sci-maths-4",
+    "name": "Chapitre 4 : Fonctions réciproques",
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "order": 3
+  },
+  {
+    "id": "ch-bac-sci-maths-5",
+    "name": "Chapitre 5 : Études de fonctions",
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "order": 4
+  },
+  {
+    "id": "ch-bac-sci-maths-6",
+    "name": "Chapitre 6 : Primitives",
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "order": 5
+  },
+  {
+    "id": "ch-bac-sci-maths-7",
+    "name": "Chapitre 7 : Intégrales",
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "order": 6
+  },
+  {
+    "id": "ch-bac-sci-maths-8",
+    "name": "Chapitre 8 : Fonction logarithme népérien",
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "order": 7
+  },
+  {
+    "id": "ch-bac-sci-maths-9",
+    "name": "Chapitre 9 : Fonction exponentielle",
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "order": 8
+  },
+  {
+    "id": "ch-bac-sci-maths-10",
+    "name": "Chapitre 10 : Équations différentielles",
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "order": 9
+  },
+  {
+    "id": "ch-bac-sci-maths-11",
+    "name": "Chapitre 11 : Nombres complexes",
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "order": 10
+  },
+  {
+    "id": "ch-bac-sci-maths-12",
+    "name": "Chapitre 12 : Équations à coefficients complexes",
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "order": 11
+  },
+  {
+    "id": "ch-bac-sci-maths-13",
+    "name": "Chapitre 13 : Produit scalaire – Produit vectoriel dans l'espace",
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "order": 12
+  },
+  {
+    "id": "ch-bac-sci-maths-14",
+    "name": "Chapitre 14 : Équations de droites, de plans et de sphères",
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "order": 13
+  },
+  {
+    "id": "ch-bac-sci-maths-15",
+    "name": "Chapitre 15 : Probabilités sur un ensemble fini",
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "order": 14
+  },
+  {
+    "id": "ch-bac-sci-maths-16",
+    "name": "Chapitre 16 : Variables aléatoires",
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "order": 15
+  },
+  {
+    "id": "ch-bac-sci-maths-17",
+    "name": "Chapitre 17 : Statistiques",
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "order": 16
   }
 ]

@@ -1,0 +1,193 @@
+{
+ "_about": "Per-tower closed-door art (door_<tower>.webp, Scenario): the medallion's centre and radius and the name plate's box, in % of the door image (radius in % of its width). Measured on the art — see scripts or FEATURES.md.",
+ "maths": {
+  "aspect": 0.5923,
+  "mx": 49.9,
+  "my": 36.8,
+  "mr": 18,
+  "pl": 37.5,
+  "pt": 57.3,
+  "pr": 62.5,
+  "pb": 61
+ },
+ "physique": {
+  "aspect": 0.5918,
+  "mx": 49.9,
+  "my": 36.9,
+  "mr": 19.9,
+  "pl": 36.5,
+  "pt": 57.1,
+  "pr": 63.3,
+  "pb": 61.2
+ },
+ "svt": {
+  "aspect": 0.6449,
+  "mx": 49.8,
+  "my": 36.9,
+  "mr": 18.2,
+  "pl": 37.6,
+  "pt": 57.0,
+  "pr": 62.1,
+  "pb": 61.1
+ },
+ "arabe": {
+  "aspect": 0.5928,
+  "mx": 49.7,
+  "my": 36.9,
+  "mr": 19.8,
+  "pl": 36.5,
+  "pt": 57.1,
+  "pr": 63.2,
+  "pb": 61.2
+ },
+ "francais": {
+  "aspect": 0.5419,
+  "mx": 49.8,
+  "my": 42.3,
+  "mr": 19.8,
+  "pl": 36.3,
+  "pt": 60.7,
+  "pr": 63.3,
+  "pb": 64.5
+ },
+ "anglais": {
+  "aspect": 0.5928,
+  "mx": 49.7,
+  "my": 37.0,
+  "mr": 19.8,
+  "pl": 36.5,
+  "pt": 57.1,
+  "pr": 63.2,
+  "pb": 61.2
+ },
+ "philo": {
+  "aspect": 0.5918,
+  "mx": 49.7,
+  "my": 36.9,
+  "mr": 19.9,
+  "pl": 36.4,
+  "pt": 57.1,
+  "pr": 63.3,
+  "pb": 61.2
+ },
+ "histoire": {
+  "aspect": 0.5922,
+  "mx": 49.7,
+  "my": 36.9,
+  "mr": 19.9,
+  "pl": 36.3,
+  "pt": 57.0,
+  "pr": 63.3,
+  "pb": 61.2
+ },
+ "geographie": {
+  "aspect": 0.5918,
+  "mx": 50.0,
+  "my": 36.9,
+  "mr": 19.9,
+  "pl": 36.5,
+  "pt": 57.0,
+  "pr": 63.3,
+  "pb": 61.1
+ },
+ "islamique": {
+  "aspect": 0.5928,
+  "mx": 49.8,
+  "my": 36.9,
+  "mr": 19.8,
+  "pl": 36.5,
+  "pt": 57.1,
+  "pr": 63.2,
+  "pb": 61.2
+ },
+ "civique": {
+  "aspect": 0.5918,
+  "mx": 49.7,
+  "my": 36.9,
+  "mr": 19.9,
+  "pl": 36.4,
+  "pt": 57.1,
+  "pr": 63.1,
+  "pb": 61.1
+ },
+ "informatique": {
+  "aspect": 0.5922,
+  "mx": 49.9,
+  "my": 36.8,
+  "mr": 20.1,
+  "pl": 36.3,
+  "pt": 56.9,
+  "pr": 63.3,
+  "pb": 61.1
+ },
+ "algo": {
+  "aspect": 0.5954,
+  "mx": 49.9,
+  "my": 36.9,
+  "mr": 19.9,
+  "pl": 36.6,
+  "pt": 57.0,
+  "pr": 63.4,
+  "pb": 61.1
+ },
+ "sti": {
+  "aspect": 0.5975,
+  "mx": 49.9,
+  "my": 36.8,
+  "mr": 19.9,
+  "pl": 36.5,
+  "pt": 56.9,
+  "pr": 63.5,
+  "pb": 61.2
+ },
+ "gestion": {
+  "aspect": 0.5928,
+  "mx": 49.8,
+  "my": 36.9,
+  "mr": 19.9,
+  "pl": 36.5,
+  "pt": 57.0,
+  "pr": 63.2,
+  "pb": 61.2
+ },
+ "biologie": {
+  "aspect": 0.5935,
+  "mx": 49.8,
+  "my": 36.9,
+  "mr": 19.8,
+  "pl": 36.5,
+  "pt": 57.1,
+  "pr": 63.2,
+  "pb": 61.0
+ },
+ "sport": {
+  "aspect": 0.5928,
+  "mx": 49.9,
+  "my": 36.9,
+  "mr": 19.9,
+  "pl": 36.5,
+  "pt": 57.1,
+  "pr": 63.2,
+  "pb": 61.1
+ },
+ "technologie": {
+  "aspect": 0.5924,
+  "mx": 49.7,
+  "my": 36.9,
+  "mr": 19.7,
+  "pl": 36.5,
+  "pt": 57.0,
+  "pr": 63.3,
+  "pb": 61.1
+ },
+ "economie": {
+  "aspect": 0.5975,
+  "mx": 49.7,
+  "my": 37.0,
+  "mr": 19.5,
+  "pl": 36.9,
+  "pt": 57.1,
+  "pr": 63.1,
+  "pb": 61.1
+ }
+}

@@ -2,6 +2,8 @@ import { Link, useLocation } from "react-router-dom"
 import { cn } from "@/lib/utils"
 import { GameSoon } from "@/features/game/shared/parts"
 import TownMapPage from "@/features/map/TownMapPage"
+import { useAuth } from "@/stores/useAuth"
+import { useOnboarding } from "./onboarding/flow"
 import { MobileScreen } from "./MobileGameLayout"
 import { usePlatformUi } from "./platformUi"
 
@@ -11,7 +13,11 @@ import { usePlatformUi } from "./platformUi"
  * The round back button returns to the door.
  */
 export function MobileTown() {
-  return <TownMapPage framed back="/mobilegame" />
+  // the town is a little round planet (كوكب) floating in space; its towers follow the student's programme:
+  // their account's year, else the level picked in the first-launch game
+  const userYear = useAuth((s) => s.currentUser?.yearIds?.[0])
+  const guestYear = useOnboarding((s) => s.yearId)
+  return <TownMapPage framed shape="planet" back="/mobilegame" yearId={userYear ?? guestYear} />
 }
 
 const SOON: Record<string, string> = {

@@ -1,0 +1,256 @@
+import { useEffect, useState, type CSSProperties } from "react"
+import { Star } from "lucide-react"
+import { cn } from "@/lib/utils"
+import doorFrame from "@/assets/chapters/door.webp"
+import doorsMeta from "@/assets/chapters/doors.json"
+
+/**
+ * Inside a subject tower: its « doors » (one per chapter) and وائل's dialogue
+ * box — Scenario art in the maths tower's palette (indigo-violet, saffron,
+ * cream): an arched door frame (`assets/chapters/door.webp`) and one 3D emblem
+ * per chapter (`assets/chapters/<key>.webp`, two sheets of 10 sliced).
+ *
+ * Literal colours here are the tower art's (painted, not themed): indigo
+ * #4b3f9e, saffron #f2b53c, cream #fbf3e4 — no token holds them.
+ */
+
+const icons = import.meta.glob("/src/assets/chapters/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>
+const icon = (key: string) => icons[`/src/assets/chapters/${key}.webp`]
+/** The tower's hall wall, seen straight on (Scenario), as a seamless strip. */
+export const towerWall = (towerKey: string) => icons[`/src/assets/chapters/wall_${towerKey}.webp`]
+
+type DoorMeta = { aspect: number; mx: number; my: number; mr: number; pl: number; pt: number; pr: number; pb: number }
+const META = doorsMeta as unknown as Record<string, DoorMeta>
+/** The tower's closed door (its own palette) and where its medallion and plate are — the maths door when it has none. */
+function towerDoor(towerKey: string): { src: string; m: DoorMeta } {
+  const own = icons[`/src/assets/chapters/door_${towerKey}.webp`]
+  return own && META[towerKey] ? { src: own, m: META[towerKey] } : { src: icons["/src/assets/chapters/door_maths.webp"], m: META.maths }
+}
+
+/** A chapter's emblem, from its name (official programme titles, French). Order matters: the first match wins. */
+const RULES: [RegExp, string][] = [
+  [/étude/i, "study"],
+  [/intégral/i, "integral"],
+  [/primitive/i, "primitive"],
+  [/différentielle/i, "diffeq"],
+  [/logarithme/i, "log"],
+  [/exponentielle/i, "exp"],
+  [/réciproque/i, "reciprocal"],
+  [/dérivab/i, "derivative"],
+  [/limite|continuit/i, "limits"],
+  [/suite/i, "suites"],
+  [/coefficients complexes/i, "complexeq"],
+  [/complexe/i, "complex"],
+  [/scalaire|vectoriel/i, "vectors"],
+  [/droite|plan|sphère/i, "space"],
+  [/variable/i, "randomvar"],
+  [/probabilit/i, "proba"],
+  [/deux variables/i, "scatter"],
+  [/statistique/i, "stats"],
+  [/matrice/i, "matrix"],
+  [/graphe/i, "graph"],
+]
+export function chapterIcon(name: string): string | undefined {
+  const hit = RULES.find(([re]) => re.test(name))
+  return hit ? icon(hit[1]) : undefined
+}
+
+/**
+ * One chapter as an arched door of the tower: the frame (its keystone carries
+ * the chapter's number), the emblem in the arch, the title on the cream, three
+ * stars waiting under it (none earned yet). Lifts and glows lime when picked.
+ */
+export function ChapterDoor({ n, name, index, onOpen }: { n: number; name: string; index: number; onOpen: () => void }) {
+  const title = name.replace(/^Chapitre \d+ : /, "")
+  const src = chapterIcon(name)
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`الباب ${n} — ${title}`}
+      className="tower-door group relative aspect-[600/1014] h-full shrink-0 snap-start transition-transform duration-200 ease-[cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-1 focus-visible:-translate-y-1 active:translate-y-0.5 motion-safe:animate-[game-pop_340ms_cubic-bezier(.34,1.56,.64,1)_both]"
+      style={{ animationDelay: `${Math.min(index, 7) * 55}ms` } as CSSProperties}
+    >
+      <img src={doorFrame} alt="" className="absolute inset-0 h-full w-full select-none drop-shadow-[0_8px_10px_rgb(0_0_0/.35)] transition-[filter] group-hover:drop-shadow-[0_0_10px_rgb(138_255_107/.7)] group-focus-visible:drop-shadow-[0_0_10px_rgb(138_255_107/.7)]" draggable={false} />
+      {/* the number, on the keystone */}
+      <bdi dir="ltr" className="absolute left-1/2 top-[3.2%] -translate-x-1/2 text-[calc(8px*var(--ts))] font-black text-[#4b3f9e]">
+        {n}
+      </bdi>
+      {/* inside the arch: the emblem, the title, the stars */}
+      <span className="absolute inset-x-[16%] top-[14%] bottom-[21%] flex flex-col items-center">
+        {src && <img src={src} alt="" className="aspect-square w-[92%] select-none transition-transform duration-200 group-hover:scale-105" draggable={false} />}
+        <span dir="ltr" className="mt-auto line-clamp-3 text-center text-[calc(6.6px*var(--ts))] font-extrabold leading-tight text-[#2a2466]">
+          {title}
+        </span>
+        <span className="mt-1 flex gap-0.5 text-[#f2b53c]" aria-label="0 من 3 نجوم">
+          {[0, 1, 2].map((i) => (
+            <Star key={i} className="size-2.5" strokeWidth={2.4} />
+          ))}
+        </span>
+      </span>
+    </button>
+  )
+}
+
+/**
+ * وائل's dialogue box: cream card, saffron edge, his name on an indigo ribbon,
+ * a tail toward him (the end side, below), and the line typing itself in
+ * (instant under reduced motion; screen readers get the whole line at once).
+ */
+export function WaelDialogue({ say, className }: { say: string; className?: string }) {
+  const [shown, setShown] = useState(say.length)
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(say.length)
+      return
+    }
+    setShown(0)
+    const t = window.setInterval(() => setShown((n) => (n >= say.length ? n : n + 2)), 22)
+    return () => window.clearInterval(t)
+  }, [say])
+  return (
+    <div className={cn("relative motion-safe:animate-[game-pop_320ms_cubic-bezier(.34,1.56,.64,1)_both]", className)} key={say}>
+      <span className="absolute -top-2.5 start-3 z-10 rounded-full border-2 border-[#f2b53c] bg-[#4b3f9e] px-2.5 py-px text-[calc(7px*var(--ts))] font-black text-white shadow-[0_2px_0_rgb(0_0_0/.25)]">
+        وائل
+      </span>
+      <p className="sr-only" aria-live="polite">
+        {say}
+      </p>
+      <div
+        aria-hidden
+        className="relative rounded-2xl border-[3px] border-[#f2b53c] bg-[#fbf3e4] px-3 pb-2.5 pt-3.5 text-[calc(7.8px*var(--ts))] font-bold leading-snug text-[#2a2466] shadow-[0_6px_0_rgb(75_63_158/.55),0_12px_24px_rgb(0_0_0/.3)]"
+      >
+        {say.slice(0, shown)}
+        <span className="invisible">{say.slice(shown)}</span>
+        {/* the tail, toward him */}
+        <span className="absolute -bottom-[9px] end-[38%] size-4 rotate-45 border-b-[3px] border-e-[3px] border-[#f2b53c] bg-[#fbf3e4]" />
+      </div>
+    </div>
+  )
+}
+
+/*
+ * The hall's wall with its doors — one scene, not cards over a picture.
+ *
+ * The wall (Scenario, seen straight on, joined to its mirror so it repeats)
+ * scrolls sideways with the doors, like walking along it. Each chapter is a
+ * real door set in that wall: the closed door art (Scenario: indigo planks,
+ * saffron bands, a round medallion, a name plate), its foot on the floor line
+ * with a contact shadow; the chapter's emblem sits in the medallion, its number
+ * on the keystone, its three stars in the plate, its title on the floor in
+ * front of it. Measured on the art: the wall's floor starts at 85 % of its
+ * height, its upper moulding ends at 31 %; the door's medallion is centred at
+ * 49.9 % × 36.8 % (r = 18 % of its width), its plate spans 37.5–62.5 % ×
+ * 57.3–61 %.
+ */
+export function DoorWall({
+  wall,
+  towerKey,
+  chapters,
+  onOpen,
+  dim = false,
+  fallbackEmblem,
+}: {
+  wall: string
+  towerKey: string
+  chapters: { id: string; name: string }[]
+  onOpen: (id: string) => void
+  dim?: boolean
+  /** Shown in a door's medallion when its chapter has no emblem yet (the subject's badge). */
+  fallbackEmblem?: string
+}) {
+  const door = towerDoor(towerKey)
+  return (
+    // the wall is the room: it stays put (repeating sideways to fill any width); only the row of doors scrolls over it
+    <div
+      className={cn("tower-wall absolute inset-0 transition-[filter] duration-300", dim && "pointer-events-none brightness-[.55] saturate-[.8]")}
+      style={{ backgroundImage: `url(${wall})`, backgroundSize: "auto 100%", backgroundRepeat: "repeat-x", backgroundPosition: "center" }}
+    >
+      <div className="@container absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none]">
+        <div className="flex h-full w-max min-w-full flex-col">
+          {/* the wall above the doors (under the upper moulding) */}
+          <div className="flex-[33]" />
+          {/* the doors, standing in the wall — RTL: the first chapter on the right; room on the left to pass behind وائل */}
+          <ol className="flex flex-[52] items-stretch gap-7 ps-[3cqw] pe-[34cqw]">
+            {chapters.map((c, i) => (
+              <li key={c.id} className="relative h-full shrink-0">
+                <WallDoor n={i + 1} name={c.name} index={i} door={door} fallbackEmblem={fallbackEmblem} onOpen={() => onOpen(c.id)} />
+              </li>
+            ))}
+          </ol>
+          {/* the floor in front of them (the titles stand here) */}
+          <div className="flex-[15]" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function WallDoor({
+  n,
+  name,
+  index,
+  door,
+  fallbackEmblem,
+  onOpen,
+}: {
+  n: number
+  name: string
+  index: number
+  door: { src: string; m: DoorMeta }
+  fallbackEmblem?: string
+  onOpen: () => void
+}) {
+  const title = name.replace(/^Chapitre \d+ : /, "")
+  const src = chapterIcon(name) ?? fallbackEmblem
+  const { m } = door
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`الباب ${n} — ${title}`}
+      style={{ aspectRatio: String(door.m.aspect), animationDelay: `${Math.min(index, 6) * 70}ms` } as CSSProperties}
+      className="group relative block h-full transition-transform duration-200 ease-[cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-1 focus-visible:-translate-y-1 active:translate-y-0.5 motion-safe:animate-[game-pop_380ms_cubic-bezier(.34,1.56,.64,1)_both]"
+    >
+      {/* its foot on the floor: a soft contact shadow */}
+      <span aria-hidden className="absolute -bottom-[3%] left-[2%] h-[7%] w-[96%] rounded-[50%] bg-[radial-gradient(closest-side,rgb(30_20_60/.45),transparent)]" />
+      <img
+        src={door.src}
+        alt=""
+        className="absolute inset-0 h-full w-full select-none transition-[filter] duration-200 group-hover:drop-shadow-[0_0_12px_rgb(138_255_107/.75)] group-focus-visible:drop-shadow-[0_0_12px_rgb(138_255_107/.75)]"
+        draggable={false}
+      />
+      {/* the number, carved on the keystone */}
+      <bdi dir="ltr" className="absolute left-1/2 top-[2.6%] -translate-x-1/2 text-[calc(8px*var(--ts))] font-black text-[#4b3f9e]">
+        {n}
+      </bdi>
+      {/* the emblem in the medallion */}
+      {src && (
+        <img
+          src={src}
+          alt=""
+          className="absolute select-none rounded-full transition-transform duration-200 group-hover:scale-110"
+          style={{ left: `${m.mx - m.mr}%`, top: `${m.my - m.mr * m.aspect}%`, width: `${m.mr * 2}%` }}
+          draggable={false}
+        />
+      )}
+      {/* the stars in the name plate */}
+      <span
+        className="absolute flex items-center justify-center gap-[6%] text-[#f2b53c]"
+        style={{ left: `${m.pl}%`, top: `${m.pt}%`, width: `${m.pr - m.pl}%`, height: `${m.pb - m.pt}%` }}
+        aria-label="0 من 3 نجوم"
+      >
+        {[0, 1, 2].map((i) => (
+          <Star key={i} className="h-full w-auto" strokeWidth={3} />
+        ))}
+      </span>
+      {/* the title, on the floor in front of the door */}
+      {/* a cream label, so it reads on any tower's floor (light stone or dark tiles) */}
+      <span className="absolute -inset-x-[18%] top-[103%] flex justify-center">
+        <span dir="ltr" className="line-clamp-2 rounded-lg bg-[#fbf3e4]/92 px-[0.5em] py-[0.15em] text-center text-[calc(6.8px*var(--ts))] font-extrabold leading-tight text-[#2a2466] shadow-[0_2px_4px_rgb(0_0_0/.25)]">
+          {title}
+        </span>
+      </span>
+    </button>
+  )
+}

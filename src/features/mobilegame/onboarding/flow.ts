@@ -1,9 +1,9 @@
 import { create } from "zustand"
 import yearsSeed from "@/data/seed/years.json"
-import subjectsSeed from "@/data/seed/subjects.json"
+import programmeSeed from "@/data/seed/programme.json"
 import quizSeed from "@/data/seed/onboarding-quiz.json"
-import { matiereKey } from "@/data/matiere"
-import type { Subject, Year } from "@/data/types"
+import { matiereKey, matiereOf } from "@/data/matiere"
+import type { Year } from "@/data/types"
 
 /**
  * The game app's first launch — « تعرّف على وائل » — before any account:
@@ -16,7 +16,8 @@ import type { Subject, Year } from "@/data/types"
  */
 
 const YEARS = (yearsSeed as unknown as Year[]).filter((y) => y.cycle === "secondaire" || y.cycle === "bac")
-const SUBJECTS = subjectsSeed as unknown as Subject[]
+type Programme = { towers: Record<string, { ar: string; fr: string }>; years: Record<string, (string | number)[][]> }
+const PROGRAMME = programmeSeed as unknown as Programme
 
 /* ------------------------------------------------------------------ *
  * Levels and sections — straight from years.json, grouped by `level`.
@@ -58,8 +59,10 @@ export function yearLabel(year: Year | null): string {
 }
 
 /* ------------------------------------------------------------------ *
- * Matières of a year — one card per matière (the catalogue splits
- * تاريخ / جغرافيا on the bac rows; they're one matière here).
+ * Matières of a year — the official programme (seed/programme.json, the
+ * same list the town builds its towers from): one card per EXAM subject,
+ * the heaviest coefficient first. Histoire and géographie are two matières,
+ * like their two towers.
  * ------------------------------------------------------------------ */
 
 export interface Matiere {
@@ -68,17 +71,50 @@ export interface Matiere {
   /** The matière as the student reads it (« رياضيات », not « Bac Math - Maths »). */
   label: string
   principal: boolean
+  /** Its coefficient in the year's exam. */
+  coef: number
+}
+
+/** Programme tower → the matière name the quizzes and the 3D badges are filed under. */
+const MATIERE_OF_TOWER: Record<string, string> = {
+  maths: "رياضيات",
+  physique: "علوم فيزيائية",
+  svt: "علوم الحياة والأرض",
+  arabe: "عربية",
+  francais: "فرنسية",
+  anglais: "أنڤليزية",
+  philo: "فلسفة",
+  histoire: "تاريخ",
+  geographie: "جغرافيا",
+  islamique: "تفكير إسلامي",
+  civique: "تربية مدنية",
+  informatique: "إعلامية",
+  technologie: "تكنولوجيا",
+  algo: "خوارزميات",
+  sti: "أنظمة وتكنولوجيات المعلومات",
+  economie: "اقتصاد",
+  gestion: "تصرّف",
+  biologie: "علوم بيولوجية",
+  sport: "اختصاص رياضي",
+}
+
+/** The town tower of a matière (« تاريخ » → « histoire »), to show it beside وائل. */
+export function towerOf(name: string | null): string | null {
+  if (!name) return null
+  if (name === "تربية إسلامية") return "islamique"
+  return Object.keys(MATIERE_OF_TOWER).find((k) => MATIERE_OF_TOWER[k] === name) ?? null
 }
 
 export function matieresOf(yearId: string | null): Matiere[] {
-  const seen = new Set<string>()
-  return SUBJECTS.filter((s) => s.yearId === yearId && s.category !== "optionnelle" && !s.name.includes("مع وائل"))
-    .sort((a, b) => Number(b.category === "principale") - Number(a.category === "principale"))
-    .flatMap((s) => {
-      const label = matiereKey(s.name)
-      if (seen.has(label)) return []
-      seen.add(label)
-      return [{ name: s.name, label, principal: s.category === "principale" }]
+  const rows = (yearId && PROGRAMME.years[yearId]) || []
+  return rows
+    .map(([key, coef]) => ({ key: String(key), coef: Number(coef) }))
+    .sort((a, b) => b.coef - a.coef)
+    .map(({ key, coef }) => {
+      // 1ère and 2ème call it « تربية إسلامية »; from 3ème it is « تفكير إسلامي »
+      const name = key === "islamique" && /^y-[12]($|-)/.test(yearId ?? "") ? "تربية إسلامية" : (MATIERE_OF_TOWER[key] ?? PROGRAMME.towers[key]?.ar ?? key)
+      const label = key === "islamique" ? name : (PROGRAMME.towers[key]?.ar ?? name)
+      return { name, label, principal: coef >= 3, coef }
     })
 }
 
@@ -111,7 +147,9 @@ const ENTRIES = (quizSeed as unknown as { entries: Entry[] }).entries
  */
 export function quizFor(yearId: string | null, subjectName: string | null, round = 1): Question[] {
   if (!yearId || !subjectName) return []
-  const key = matiereKey(subjectName)
+  // a matière with its own sets (« تاريخ », « جغرافيا ») first, else its catalogue key
+  const raw = matiereOf(subjectName)
+  const key = ENTRIES.some((e) => e.matiere === raw) ? raw : matiereKey(subjectName)
   const own = ENTRIES.find((e) => e.matiere === key && e.years.includes(yearId))
   const generic = ENTRIES.find((e) => e.matiere === key && e.years.length === 0)
   const others = ENTRIES.filter((e) => e.matiere === key && e !== own && e !== generic)
@@ -140,6 +178,12 @@ interface OnboardingState {
   finish: () => void
   /** Play again (after the account) — same level and matière, fresh answers. */
   replay: () => void
+  /** « دخول » on a locked tower: each knock shakes it and pops its padlock. */
+  knocks: number
+  knock: () => void
+  /** The 3/3 walk-in played once for this run (not again when coming back to the result). */
+  entered: boolean
+  markEntered: () => void
 }
 
 export const useOnboarding = create<OnboardingState>()((set) => ({
@@ -148,8 +192,10 @@ export const useOnboarding = create<OnboardingState>()((set) => ({
   answers: [null, null, null],
   finished: false,
   round: 1,
-  setYear: (id) => set((s) => (s.yearId === id ? s : { yearId: id, subject: null, answers: [null, null, null], finished: false, round: 1 })),
-  setSubject: (name) => set((s) => (s.subject === name ? s : { subject: name, answers: [null, null, null], finished: false, round: 1 })),
+  knocks: 0,
+  entered: false,
+  setYear: (id) => set((s) => (s.yearId === id ? s : { yearId: id, subject: null, answers: [null, null, null], finished: false, round: 1, knocks: 0, entered: false })),
+  setSubject: (name) => set((s) => (s.subject === name ? s : { subject: name, answers: [null, null, null], finished: false, round: 1, knocks: 0, entered: false })),
   answer: (index, choice) =>
     set((s) => {
       if (s.answers[index] != null) return s
@@ -158,7 +204,9 @@ export const useOnboarding = create<OnboardingState>()((set) => ({
       return { answers }
     }),
   finish: () => set({ finished: true }),
-  replay: () => set((s) => ({ answers: [null, null, null], finished: false, round: s.round + 1 })),
+  replay: () => set((s) => ({ answers: [null, null, null], finished: false, round: s.round + 1, entered: false })),
+  knock: () => set((s) => ({ knocks: s.knocks + 1 })),
+  markEntered: () => set({ entered: true }),
 }))
 
 /** Right answers so far — derived, never stored. */

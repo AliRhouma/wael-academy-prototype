@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentType } from "react"
-import { ArrowUp, BookOpen, Coffee, DoorOpen, FlaskConical, House, Lock, Music, School, Sigma, Sprout, Store, Swords, Trophy, X } from "lucide-react"
+import { ArrowUp, BookOpen, Move, Coffee, DoorOpen, FlaskConical, House, Landmark, Lock, Music, School, Sigma, Sprout, Store, Swords, Trophy, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { gBtn, gCta } from "@/features/game/shared/ui"
 import { C } from "./palette"
@@ -28,6 +28,7 @@ export const KIND_UI: Record<BuildingKind, { icon: ComponentType<{ className?: s
   arena: { icon: Swords, color: C.done, kicker: "Défis" },
   house: { icon: House, color: C.ink, kicker: "Camarade" },
   shop: { icon: Store, color: C.live, kicker: "Boutique" },
+  tower: { icon: Landmark, color: C.brand, kicker: "Matière" },
 }
 
 export function BuildingPanel({
@@ -36,14 +37,19 @@ export function BuildingPanel({
   onUpgrade,
   onEnter,
   onClose,
+  onMove,
 }: {
   b: Building
   upgrade: UpgradeState
   onUpgrade: () => boolean
   onEnter: () => void
   onClose: () => void
+  /** Towers only: pick it up and put it somewhere else in the town. */
+  onMove?: () => void
 }) {
   const ui = KIND_UI[b.kind]
+  // a subject tower says its weight in the student's section
+  const kicker = b.kind === "tower" && b.coef != null ? `Matière · coef ${String(b.coef).replace(".", ",")}` : ui.kicker
   const Icon = ui.icon
   const [shake, setShake] = useState(false)
   const shakeTimer = useRef(0)
@@ -76,7 +82,7 @@ export function BuildingPanel({
           <Icon className="size-6" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[calc(7.5px*var(--ts))] font-bold uppercase tracking-[.1em] text-v2-brand-text">{ui.kicker}</p>
+          <p className="text-[calc(7.5px*var(--ts))] font-bold uppercase tracking-[.1em] text-v2-brand-text">{kicker}</p>
           <h2 className="truncate font-display text-[calc(14px*var(--ts))] font-bold leading-tight text-v2-ink">
             <bdi dir="rtl" lang="ar">{b.name.ar}</bdi>
           </h2>
@@ -97,7 +103,7 @@ export function BuildingPanel({
       <div className="mt-4">
         <div className="flex items-baseline justify-between">
           <span className="text-[calc(9px*var(--ts))] font-extrabold text-v2-ink">
-            {b.level === 0 ? "En chantier" : <>Niveau <span className="tabular-nums">{b.level}</span></>}
+            {b.level === 0 ? (b.kind === "tower" ? "Niveau 0 · vieille tour" : "En chantier") : <>Niveau <span className="tabular-nums">{b.level}</span></>}
           </span>
           <span className="text-[calc(8px*var(--ts))] font-semibold tabular-nums text-v2-ink-2">
             {b.level} / {b.maxLevel}
@@ -158,6 +164,12 @@ export function BuildingPanel({
         <button type="button" onClick={onEnter} data-uisfx="open" className={cn(gBtn, "h-12 px-4 text-[calc(9.5px*var(--ts))]")}>
           <DoorOpen className="size-5" /> Entrer
         </button>
+        {/* towers: pick it up and put it elsewhere — a square button so the row still fits the landscape card */}
+        {onMove && (
+          <button type="button" onClick={onMove} data-uisfx="drag-start" aria-label="Déplacer la tour" title="Déplacer la tour" className={cn(gBtn, "size-12 shrink-0 rounded-2xl p-0")}>
+            <Move className="size-5" />
+          </button>
+        )}
       </div>
     </section>
   )

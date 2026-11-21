@@ -74,8 +74,10 @@ export function parseArtName(file: string): ArtName | null {
 /* --------------------------------------------------------------- library */
 
 // files shipped with the app
-const bundled = import.meta.glob("/src/assets/town/*.png", { eager: true, query: "?url", import: "default" }) as Record<string, string>
-const BUNDLED = new Map(Object.entries(bundled).map(([path, url]) => [path.split("/").pop()!, url]))
+// PNG masters, or WebP for heavy sets (the subject towers: a 1536 × 2048 PNG weighs ~1 MB). A .webp is
+// filed under its .png name so the guide's naming and the level lookup stay one set of names.
+const bundled = import.meta.glob(["/src/assets/town/*.png", "/src/assets/town/*.webp"], { eager: true, query: "?url", import: "default" }) as Record<string, string>
+const BUNDLED = new Map(Object.entries(bundled).map(([path, url]) => [path.split("/").pop()!.replace(/\.webp$/, ".png"), url]))
 
 // files added in the atelier for this session
 let overrides = new Map<string, string>()

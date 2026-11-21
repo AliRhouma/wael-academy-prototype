@@ -1,0 +1,201 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tours des matières</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f3ea;--card:#fff;--ink:#14323d;--muted:#5d7178;--brand:#0f6e74;--navy:#1d2b5c;--line:#e4dfd1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Rubik,system-ui,sans-serif}
+header{background:linear-gradient(135deg,#0d4f57,#0f6e74);color:#fff;padding:40px 16px 32px;text-align:center}
+header h1{font:900 clamp(28px,5vw,44px)/1.1 Cairo,sans-serif;margin:0 0 8px}header p{margin:0 auto;max-width:680px;opacity:.85}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}.stats span{background:#ffffff1f;border-radius:999px;padding:6px 14px;font-weight:500}
+.toggle{margin-top:16px;display:inline-flex;background:#ffffff1f;border-radius:999px;padding:4px}
+.toggle button{border:0;background:transparent;color:#fff;font:500 14px Rubik;padding:7px 14px;border-radius:999px;cursor:pointer;min-height:36px}
+.toggle button[aria-pressed=true]{background:#fff;color:var(--brand)}
+nav{position:sticky;top:0;z-index:5;background:#f6f3eaee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:6px;overflow-x:auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px}nav a:hover{border-color:var(--brand);color:var(--brand)}
+main{max-width:1240px;margin:24px auto 48px;padding:0 16px;display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+article{background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgb(15 110 116/.10);border:1px solid var(--line);scroll-margin-top:70px}
+.art{position:relative;display:grid;grid-template-columns:1fr 1fr;background:radial-gradient(80% 70% at 50% 60%,#e9f4ef,#d7e7e4)}
+figure{margin:0;position:relative;aspect-ratio:3/4;display:flex;flex-direction:column}
+figure.l0{background:linear-gradient(#0000,#c9b99a33)}
+figure img{flex:1;min-height:0;width:100%;object-fit:contain;transition:transform .3s}figure:hover img{transform:scale(1.05) translateY(-4px)}
+figcaption{text-align:center;font-size:12px;font-weight:500;color:var(--muted);padding:0 4px 10px}
+figure.l0 figcaption{color:#8a6a3a}
+.missing{flex:1;display:grid;place-items:center;color:var(--muted);font-size:13px}
+body.only-l0 .art,body.only-l1 .art{grid-template-columns:1fr}body.only-l0 figure.l1,body.only-l1 figure.l0{display:none}
+.n{position:absolute;z-index:1;top:12px;inset-inline-start:12px;background:var(--navy);color:#fff;font:700 13px Rubik;border-radius:999px;padding:3px 9px}
+.meta{padding:14px 16px 16px}h2{margin:0;display:flex;flex-direction:column;gap:2px}
+.ar{font:900 24px/1.3 Cairo,sans-serif;color:var(--brand)}.fr{font:700 15px Rubik;color:var(--ink)}
+.look{color:var(--muted);font-size:14px;margin:8px 0}.cnt{font-size:13px;color:var(--muted);margin:0 0 6px}code{background:#f0ede4;border-radius:6px;padding:1px 6px}
+summary{cursor:pointer;font-size:14px;font-weight:500;color:var(--brand);padding:6px 0}
+.chips{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-direction:column;gap:4px}
+.chips li{display:flex;justify-content:space-between;gap:8px;font-size:13px;background:#f6f3ea;border-radius:10px;padding:5px 10px}
+.chips li span{font-family:Cairo,sans-serif;direction:rtl}.chips li.big{background:#eaf7d8}.chips b{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
+</style></head><body>
+<header><h1>Tours des matières · أبراج المواد</h1>
+<p>Une tour par matière d’examen du programme tunisien. Au niveau 0 c’est une vieille tour abîmée ; l’élève la restaure en travaillant la matière.</p>
+<div class="stats"><span>19 tours</span><span>19 filières</span><span>coef ≥ 3 → tour 2 × 2</span></div>
+<div class="toggle" role="group" aria-label="Affichage">
+<button data-v="both" aria-pressed="true">Les deux</button><button data-v="l0" aria-pressed="false">Niveau 0</button><button data-v="l1" aria-pressed="false">Restaurées</button></div></header>
+<nav><a href="#maths">Mathématiques</a><a href="#physique">Sciences physiques</a><a href="#svt">SVT</a><a href="#arabe">Arabe</a><a href="#francais">Français</a><a href="#anglais">Anglais</a><a href="#philo">Philosophie</a><a href="#histoire">Histoire</a><a href="#geographie">Géographie</a><a href="#islamique">Pensée islamique</a><a href="#civique">Éducation civique</a><a href="#informatique">Informatique</a><a href="#technologie">Technologie</a><a href="#algo">Algorithmique et programmation</a><a href="#sti">STI</a><a href="#economie">Économie</a><a href="#gestion">Gestion</a><a href="#biologie">Sciences biologiques</a><a href="#sport">Spécialité sportive</a></nav>
+<main><article id="maths">
+<div class="art"><span class="n">01</span>
+  <figure class="l0"><img src="../src/assets/town/building_tower_maths_l0.webp" alt="" loading="lazy"><figcaption>Niveau 0 · vieille tour</figcaption></figure>
+  <figure class="l1"><img src="../src/assets/town/building_tower_maths.webp" alt="" loading="lazy"><figcaption>Restaurée</figcaption></figure>
+</div>
+<div class="meta"><h2><bdi dir="rtl" class="ar">رياضيات</bdi><span class="fr">Mathématiques</span></h2>
+<p class="look">Formes géométriques empilées, indigo et safran, compas et règle</p>
+<p class="cnt">18 filières · <code>tour-maths</code></p>
+<details><summary>Dans quels programmes ?</summary><ul class="chips"><li class="big"><span>أولى ثانوي</span><b>coef 3</b></li><li class="big"><span>ثانية ثانوي — علوم</span><b>coef 4*</b></li><li class="big"><span>ثانية ثانوي — إعلامية</span><b>coef 4</b></li><li class=""><span>ثانية ثانوي — آداب</span><b>coef 1</b></li><li class=""><span>ثانية ثانوي — اقتصاد وخدمات</span><b>coef 2.5</b></li><li class="big"><span>ثالثة ثانوي — رياضيات</span><b>coef 4</b></li><li class="big"><span>ثالثة ثانوي — علوم تجريبية</span><b>coef 3</b></li><li class="big"><span>ثالثة ثانوي — علوم تقنية</span><b>coef 3</b></li><li class="big"><span>ثالثة ثانوي — علوم إعلامية</span><b>coef 3</b></li><li class=""><span>ثالثة ثانوي — آداب</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — اقتصاد وتصرّف</span><b>coef 2.5</b></li><li class=""><span>ثالثة ثانوي — رياضة</span><b>coef 1*</b></li><li class="big"><span>باك — رياضيات</span><b>coef 4</b></li><li class="big"><span>باك — علوم تجريبية</span><b>coef 3</b></li><li class="big"><span>باك — علوم تقنية</span><b>coef 3</b></li><li class="big"><span>باك — علوم إعلامية</span><b>coef 3</b></li><li class=""><span>باك — اقتصاد وتصرّف</span><b>coef 2</b></li><li class=""><span>باك — رياضة</span><b>coef 1</b></li></ul></details></div></article><article id="physique">
+<div class="art"><span class="n">02</span>
+  <figure class="l0"><img src="../src/assets/town/building_tower_physique_l0.webp" alt="" loading="lazy"><figcaption>Niveau 0 · vieille tour</figcaption></figure>
+  <figure class="l1"><img src="../src/assets/town/building_tower_physique.webp" alt="" loading="lazy"><figcaption>Restaurée</figcaption></figure>
+</div>
+<div class="meta"><h2><bdi dir="rtl" class="ar">علوم فيزيائية</bdi><span class="fr">Sciences physiques</span></h2>
+<p class="look">Observatoire bleu marine et cuivre, télescope et bobine électrique</p>
+<p class="cnt">13 filières · <code>tour-physique</code></p>
+<details><summary>Dans quels programmes ?</summary><ul class="chips"><li class=""><span>أولى ثانوي</span><b>coef 2.5</b></li><li class="big"><span>ثانية ثانوي — علوم</span><b>coef 3*</b></li><li class="big"><span>ثانية ثانوي — إعلامية</span><b>coef 3</b></li><li class="big"><span>ثالثة ثانوي — رياضيات</span><b>coef 4</b></li><li class="big"><span>ثالثة ثانوي — علوم تجريبية</span><b>coef 4</b></li><li class="big"><span>ثالثة ثانوي — علوم تقنية</span><b>coef 4</b></li><li class="big"><span>ثالثة ثانوي — علوم إعلامية</span><b>coef 3</b></li><li class=""><span>ثالثة ثانوي — رياضة</span><b>coef 1*</b></li><li class="big"><span>باك — رياضيات</span><b>coef 4</b></li><li class="big"><span>باك — علوم تجريبية</span><b>coef 4</b></li><li class="big"><span>باك — علوم تقنية</span><b>coef 3</b></li><li class=""><span>باك — علوم إعلامية</span><b>coef 2</b></li><li class=""><span>باك — رياضة</span><b>coef 1</b></li></ul></details></div></article><article id="svt">
+<div class="art"><span class="n">03</span>
+  <figure class="l0"><img src="../src/assets/town/building_tower_svt_l0.webp" alt="" loading="lazy"><figcaption>Niveau 0 · vieille tour</figcaption></figure>
+  <figure class="l1"><img src="../src/assets/town/building_tower_svt.webp" alt="" loading="lazy"><figcaption>Restaurée</figcaption></figure>
+</div>
+<div class="meta"><h2><bdi dir="rtl" class="ar">علوم الحياة والأرض</bdi><span class="fr">SVT</span></h2>
+<p class="look">Serre de verre traversée par un arbre en fleurs, champignons, fossile</p>
+<p class="cnt">8 filières · <code>tour-svt</code></p>
+<details><summary>Dans quels programmes ?</summary><ul class="chips"><li class=""><span>أولى ثانوي</span><b>coef 1.5</b></li><li class=""><span>ثانية ثانوي — علوم</span><b>coef 2*</b></li><li class=""><span>ثانية ثانوي — آداب</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — رياضيات</span><b>coef 1</b></li><li class="big"><span>ثالثة ثانوي — علوم تجريبية</span><b>coef 4</b></li><li class=""><span>ثالثة ثانوي — آداب</span><b>coef 1</b></li><li class=""><span>باك — رياضيات</span><b>coef 1</b></li><li class="big"><span>باك — علوم تجريبية</span><b>coef 4</b></li></ul></details></div></article><article id="arabe">
+<div class="art"><span class="n">04</span>
+  <figure class="l0"><img src="../src/assets/town/building_tower_arabe_l0.webp" alt="" loading="lazy"><figcaption>Niveau 0 · vieille tour</figcaption></figure>
+  <figure class="l1"><img src="../src/assets/town/building_tower_arabe.webp" alt="" loading="lazy"><figcaption>Restaurée</figcaption></figure>
+</div>
+<div class="meta"><h2><bdi dir="rtl" class="ar">عربية</bdi><span class="fr">Arabe</span></h2>
+<p class="look">Tour andalouse ronde en terre cuite, zellige, encrier et calame</p>
+<p class="cnt">19 filières · <code>tour-arabe</code></p>
+<details><summary>Dans quels programmes ?</summary><ul class="chips"><li class="big"><span>أولى ثانوي</span><b>coef 3</b></li><li class=""><span>ثانية ثانوي — علوم</span><b>coef 2*</b></li><li class=""><span>ثانية ثانوي — إعلامية</span><b>coef 2</b></li><li class="big"><span>ثانية ثانوي — آداب</span><b>coef 4</b></li><li class=""><span>ثانية ثانوي — اقتصاد وخدمات</span><b>coef 2</b></li><li class=""><span>ثالثة ثانوي — رياضيات</span><b>coef 2</b></li><li class=""><span>ثالثة ثانوي — علوم تجريبية</span><b>coef 2</b></li><li class=""><span>ثالثة ثانوي — علوم تقنية</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — علوم إعلامية</span><b>coef 1</b></li><li class="big"><span>ثالثة ثانوي — آداب</span><b>coef 4</b></li><li class=""><span>ثالثة ثانوي — اقتصاد وتصرّف</span><b>coef 2</b></li><li class=""><span>ثالثة ثانوي — رياضة</span><b>coef 1*</b></li><li class=""><span>باك — رياضيات</span><b>coef 1</b></li><li class=""><span>باك — علوم تجريبية</span><b>coef 1</b></li><li class=""><span>باك — علوم تقنية</span><b>coef 1</b></li><li class=""><span>باك — علوم إعلامية</span><b>coef 1</b></li><li class="big"><span>باك — آداب</span><b>coef 4</b></li><li class=""><span>باك — اقتصاد وتصرّف</span><b>coef 1</b></li><li class=""><span>باك — رياضة</span><b>coef 1</b></li></ul></details></div></article><article id="francais">
+<div class="art"><span class="n">05</span>
+  <figure class="l0"><img src="../src/assets/town/building_tower_francais_l0.webp" alt="" loading="lazy"><figcaption>Niveau 0 · vieille tour</figcaption></figure>
+  <figure class="l1"><img src="../src/assets/town/building_tower_francais.webp" alt="" loading="lazy"><figcaption>Restaurée</figcaption></figure>
+</div>
+<div class="meta"><h2><bdi dir="rtl" class="ar">فرنسية</bdi><span class="fr">Français</span></h2>
+<p class="look">Tour parisienne, toit mansardé ardoise, géraniums, plume</p>
+<p class="cnt">19 filières · <code>tour-francais</code></p>
+<details><summary>Dans quels programmes ?</summary><ul class="chips"><li class=""><span>أولى ثانوي</span><b>coef 2.5</b></li><li class=""><span>ثانية ثانوي — علوم</span><b>coef 2*</b></li><li class=""><span>ثانية ثانوي — إعلامية</span><b>coef 2</b></li><li class="big"><span>ثانية ثانوي — آداب</span><b>coef 4</b></li><li class=""><span>ثانية ثانوي — اقتصاد وخدمات</span><b>coef 2</b></li><li class=""><span>ثالثة ثانوي — رياضيات</span><b>coef 2</b></li><li class=""><span>ثالثة ثانوي — علوم تجريبية</span><b>coef 2</b></li><li class=""><span>ثالثة ثانوي — علوم تقنية</span><b>coef 2</b></li><li class=""><span>ثالثة ثانوي — علوم إعلامية</span><b>coef 2</b></li><li class="big"><span>ثالثة ثانوي — آداب</span><b>coef 3</b></li><li class=""><span>ثالثة ثانوي — اقتصاد وتصرّف</span><b>coef 2</b></li><li class=""><span>ثالثة ثانوي — رياضة</span><b>coef 1.5*</b></li><li class=""><span>باك — رياضيات</span><b>coef 1</b></li><li class=""><span>باك — علوم تجريبية</span><b>coef 1</b></li><li class=""><span>باك — علوم تقنية</span><b>coef 1</b></li><li class=""><span>باك — علوم إعلامية</span><b>coef 1</b></li><li class=""><span>باك — آداب</span><b>coef 2</b></li><li class=""><span>باك — اقتصاد وتصرّف</span><b>coef 1</b></li><li class=""><span>باك — رياضة</span><b>coef 1.5</b></li></ul></details></div></article><article id="anglais">
+<div class="art"><span class="n">06</span>
+  <figure class="l0"><img src="../src/assets/town/building_tower_anglais_l0.webp" alt="" loading="lazy"><figcaption>Niveau 0 · vieille tour</figcaption></figure>
+  <figure class="l1"><img src="../src/assets/town/building_tower_anglais.webp" alt="" loading="lazy"><figcaption>Restaurée</figcaption></figure>
+</div>
+<div class="meta"><h2><bdi dir="rtl" class="ar">أنڤليزية</bdi><span class="fr">Anglais</span></h2>
+<p class="look">Tour-horloge en brique rouge, cabine téléphonique</p>
+<p class="cnt">19 filières · <code>tour-anglais</code></p>
+<details><summary>Dans quels programmes ?</summary><ul class="chips"><li class=""><span>أولى ثانوي</span><b>coef 1.5</b></li><li class=""><span>ثانية ثانوي — علوم</span><b>coef 2*</b></li><li class=""><span>ثانية ثانوي — إعلامية</span><b>coef 2</b></li><li class="big"><span>ثانية ثانوي — آداب</span><b>coef 3</b></li><li class=""><span>ثانية ثانوي — اقتصاد وخدمات</span><b>coef 2</b></li><li class=""><span>ثالثة ثانوي — رياضيات</span><b>coef 2</b></li><li class=""><span>ثالثة ثانوي — علوم تجريبية</span><b>coef 2</b></li><li class=""><span>ثالثة ثانوي — علوم تقنية</span><b>coef 2</b></li><li class=""><span>ثالثة ثانوي — علوم إعلامية</span><b>coef 2</b></li><li class="big"><span>ثالثة ثانوي — آداب</span><b>coef 3</b></li><li class=""><span>ثالثة ثانوي — اقتصاد وتصرّف</span><b>coef 2</b></li><li class=""><span>ثالثة ثانوي — رياضة</span><b>coef 1.5*</b></li><li class=""><span>باك — رياضيات</span><b>coef 1</b></li><li class=""><span>باك — علوم تجريبية</span><b>coef 1</b></li><li class=""><span>باك — علوم تقنية</span><b>coef 1</b></li><li class=""><span>باك — علوم إعلامية</span><b>coef 1</b></li><li class=""><span>باك — آداب</span><b>coef 2</b></li><li class=""><span>باك — اقتصاد وتصرّف</span><b>coef 1</b></li><li class=""><span>باك — رياضة</span><b>coef 1.5</b></li></ul></details></div></article><article id="philo">
+<div class="art"><span class="n">07</span>
+  <figure class="l0"><img src="../src/assets/town/building_tower_philo_l0.webp" alt="" loading="lazy"><figcaption>Niveau 0 · vieille tour</figcaption></figure>
+  <figure class="l1"><img src="../src/assets/town/building_tower_philo.webp" alt="" loading="lazy"><figcaption>Restaurée</figcaption></figure>
+</div>
+<div class="meta"><h2><bdi dir="rtl" class="ar">فلسفة</bdi><span class="fr">Philosophie</span></h2>
+<p class="look">Temple grec à trois étages, marbre et lavande, chouette</p>
+<p class="cnt">14 filières · <code>tour-philo</code></p>
+<details><summary>Dans quels programmes ?</summary><ul class="chips"><li class=""><span>ثالثة ثانوي — رياضيات</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — علوم تجريبية</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — علوم تقنية</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — علوم إعلامية</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — آداب</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — اقتصاد وتصرّف</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — رياضة</span><b>coef 1.5*</b></li><li class=""><span>باك — رياضيات</span><b>coef 1</b></li><li class=""><span>باك — علوم تجريبية</span><b>coef 1</b></li><li class=""><span>باك — علوم تقنية</span><b>coef 1</b></li><li class=""><span>باك — علوم إعلامية</span><b>coef 1</b></li><li class="big"><span>باك — آداب</span><b>coef 4</b></li><li class=""><span>باك — اقتصاد وتصرّف</span><b>coef 1</b></li><li class=""><span>باك — رياضة</span><b>coef 1.5</b></li></ul></details></div></article><article id="histoire">
+<div class="art"><span class="n">08</span>
+  <figure class="l0"><img src="../src/assets/town/building_tower_histoire_l0.webp" alt="" loading="lazy"><figcaption>Niveau 0 · vieille tour</figcaption></figure>
+  <figure class="l1"><img src="../src/assets/town/building_tower_histoire.webp" alt="" loading="lazy"><figcaption>Restaurée</figcaption></figure>
+</div>
+<div class="meta"><h2><bdi dir="rtl" class="ar">تاريخ</bdi><span class="fr">Histoire</span></h2>
+<p class="look">Donjon de château, bannières bordeaux, sablier</p>
+<p class="cnt">14 filières · <code>tour-histoire</code></p>
+<details><summary>Dans quels programmes ?</summary><ul class="chips"><li class=""><span>أولى ثانوي</span><b>coef 1.5</b></li><li class=""><span>ثانية ثانوي — علوم</span><b>coef 1*</b></li><li class=""><span>ثانية ثانوي — إعلامية</span><b>coef 1</b></li><li class=""><span>ثانية ثانوي — آداب</span><b>coef 1.5</b></li><li class=""><span>ثانية ثانوي — اقتصاد وخدمات</span><b>coef 1.5</b></li><li class=""><span>ثالثة ثانوي — رياضيات</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — علوم تجريبية</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — علوم تقنية</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — علوم إعلامية</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — آداب</span><b>coef 1.5</b></li><li class=""><span>ثالثة ثانوي — اقتصاد وتصرّف</span><b>coef 1.5</b></li><li class=""><span>ثالثة ثانوي — رياضة</span><b>coef 1*</b></li><li class=""><span>باك — آداب</span><b>coef 1.5</b></li><li class=""><span>باك — اقتصاد وتصرّف</span><b>coef 1</b></li></ul></details></div></article><article id="geographie">
+<div class="art"><span class="n">09</span>
+  <figure class="l0"><img src="../src/assets/town/building_tower_geographie_l0.webp" alt="" loading="lazy"><figcaption>Niveau 0 · vieille tour</figcaption></figure>
+  <figure class="l1"><img src="../src/assets/town/building_tower_geographie.webp" alt="" loading="lazy"><figcaption>Restaurée</figcaption></figure>
+</div>
+<div class="meta"><h2><bdi dir="rtl" class="ar">جغرافيا</bdi><span class="fr">Géographie</span></h2>
+<p class="look">Phare turquoise et sable surmonté d’un globe</p>
+<p class="cnt">14 filières · <code>tour-geographie</code></p>
+<details><summary>Dans quels programmes ?</summary><ul class="chips"><li class=""><span>أولى ثانوي</span><b>coef 1.5</b></li><li class=""><span>ثانية ثانوي — علوم</span><b>coef 1*</b></li><li class=""><span>ثانية ثانوي — إعلامية</span><b>coef 1</b></li><li class=""><span>ثانية ثانوي — آداب</span><b>coef 1.5</b></li><li class=""><span>ثانية ثانوي — اقتصاد وخدمات</span><b>coef 1.5</b></li><li class=""><span>ثالثة ثانوي — رياضيات</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — علوم تجريبية</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — علوم تقنية</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — علوم إعلامية</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — آداب</span><b>coef 1.5</b></li><li class=""><span>ثالثة ثانوي — اقتصاد وتصرّف</span><b>coef 1.5</b></li><li class=""><span>ثالثة ثانوي — رياضة</span><b>coef 1*</b></li><li class=""><span>باك — آداب</span><b>coef 1.5</b></li><li class=""><span>باك — اقتصاد وتصرّف</span><b>coef 1</b></li></ul></details></div></article><article id="islamique">
+<div class="art"><span class="n">10</span>
+  <figure class="l0"><img src="../src/assets/town/building_tower_islamique_l0.webp" alt="" loading="lazy"><figcaption>Niveau 0 · vieille tour</figcaption></figure>
+  <figure class="l1"><img src="../src/assets/town/building_tower_islamique.webp" alt="" loading="lazy"><figcaption>Restaurée</figcaption></figure>
+</div>
+<div class="meta"><h2><bdi dir="rtl" class="ar">تفكير إسلامي</bdi><span class="fr">Pensée islamique</span></h2>
+<p class="look">Minaret de grès style Kairouan, toit vert, livre sur pupitre</p>
+<p class="cnt">9 filières · <code>tour-islamique</code></p>
+<details><summary>Dans quels programmes ?</summary><ul class="chips"><li class=""><span>أولى ثانوي</span><b>coef 1</b></li><li class=""><span>ثانية ثانوي — علوم</span><b>coef 1*</b></li><li class=""><span>ثانية ثانوي — إعلامية</span><b>coef 1</b></li><li class=""><span>ثانية ثانوي — آداب</span><b>coef 1</b></li><li class=""><span>ثانية ثانوي — اقتصاد وخدمات</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — رياضيات</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — علوم تجريبية</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — آداب</span><b>coef 1</b></li><li class=""><span>باك — آداب</span><b>coef 1</b></li></ul></details></div></article><article id="civique">
+<div class="art"><span class="n">11</span>
+  <figure class="l0"><img src="../src/assets/town/building_tower_civique_l0.webp" alt="" loading="lazy"><figcaption>Niveau 0 · vieille tour</figcaption></figure>
+  <figure class="l1"><img src="../src/assets/town/building_tower_civique.webp" alt="" loading="lazy"><figcaption>Restaurée</figcaption></figure>
+</div>
+<div class="meta"><h2><bdi dir="rtl" class="ar">تربية مدنية</bdi><span class="fr">Éducation civique</span></h2>
+<p class="look">Hôtel de ville cramoisi à colonnes, balance</p>
+<p class="cnt">7 filières · <code>tour-civique</code></p>
+<details><summary>Dans quels programmes ?</summary><ul class="chips"><li class=""><span>أولى ثانوي</span><b>coef 1</b></li><li class=""><span>ثانية ثانوي — علوم</span><b>coef 1*</b></li><li class=""><span>ثانية ثانوي — إعلامية</span><b>coef 1</b></li><li class=""><span>ثانية ثانوي — آداب</span><b>coef 1</b></li><li class=""><span>ثانية ثانوي — اقتصاد وخدمات</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — آداب</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — رياضة</span><b>coef 1*</b></li></ul></details></div></article><article id="informatique">
+<div class="art"><span class="n">12</span>
+  <figure class="l0"><img src="../src/assets/town/building_tower_informatique_l0.webp" alt="" loading="lazy"><figcaption>Niveau 0 · vieille tour</figcaption></figure>
+  <figure class="l1"><img src="../src/assets/town/building_tower_informatique.webp" alt="" loading="lazy"><figcaption>Restaurée</figcaption></figure>
+</div>
+<div class="meta"><h2><bdi dir="rtl" class="ar">إعلامية</bdi><span class="fr">Informatique</span></h2>
+<p class="look">Écrans empilés anthracite aux lumières cyan, curseur</p>
+<p class="cnt">15 filières · <code>tour-informatique</code></p>
+<details><summary>Dans quels programmes ?</summary><ul class="chips"><li class=""><span>أولى ثانوي</span><b>coef 1.5</b></li><li class=""><span>ثانية ثانوي — علوم</span><b>coef 1*</b></li><li class="big"><span>ثانية ثانوي — إعلامية</span><b>coef 3</b></li><li class=""><span>ثانية ثانوي — اقتصاد وخدمات</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — رياضيات</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — علوم تجريبية</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — علوم تقنية</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — آداب</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — اقتصاد وتصرّف</span><b>coef 1</b></li><li class=""><span>ثالثة ثانوي — رياضة</span><b>coef 1*</b></li><li class=""><span>باك — رياضيات</span><b>coef 1</b></li><li class=""><span>باك — علوم تجريبية</span><b>coef 1</b></li><li class=""><span>باك — علوم تقنية</span><b>coef 1</b></li><li class=""><span>باك — آداب</span><b>coef 1</b></li><li class=""><span>باك — اقتصاد وتصرّف</span><b>coef 1</b></li></ul></details></div></article><article id="technologie">
+<div class="art"><span class="n">13</span>
+  <figure class="l0"><img src="../src/assets/town/building_tower_technologie_l0.webp" alt="" loading="lazy"><figcaption>Niveau 0 · vieille tour</figcaption></figure>
+  <figure class="l1"><img src="../src/assets/town/building_tower_technologie.webp" alt="" loading="lazy"><figcaption>Restaurée</figcaption></figure>
+</div>
+<div class="meta"><h2><bdi dir="rtl" class="ar">تكنولوجيا</bdi><span class="fr">Technologie</span></h2>
+<p class="look">Atelier moutarde à engrenages, bras robotisé</p>
+<p class="cnt">5 filières · <code>tour-technologie</code></p>
+<details><summary>Dans quels programmes ?</summary><ul class="chips"><li class=""><span>أولى ثانوي</span><b>coef 1</b></li><li class=""><span>ثانية ثانوي — علوم</span><b>coef 1.5*</b></li><li class=""><span>ثانية ثانوي — إعلامية</span><b>coef 2</b></li><li class="big"><span>ثالثة ثانوي — علوم تقنية</span><b>coef 4</b></li><li class="big"><span>باك — علوم تقنية</span><b>coef 3</b></li></ul></details></div></article><article id="algo">
+<div class="art"><span class="n">14</span>
+  <figure class="l0"><img src="../src/assets/town/building_tower_algo_l0.webp" alt="" loading="lazy"><figcaption>Niveau 0 · vieille tour</figcaption></figure>
+  <figure class="l1"><img src="../src/assets/town/building_tower_algo.webp" alt="" loading="lazy"><figcaption>Restaurée</figcaption></figure>
+</div>
+<div class="meta"><h2><bdi dir="rtl" class="ar">خوارزميات وبرمجة</bdi><span class="fr">Algorithmique et programmation</span></h2>
+<p class="look">Blocs-puzzle colorés façon code, flèche de boucle</p>
+<p class="cnt">2 filières · <code>tour-algo</code></p>
+<details><summary>Dans quels programmes ?</summary><ul class="chips"><li class="big"><span>ثالثة ثانوي — علوم إعلامية</span><b>coef 3</b></li><li class="big"><span>باك — علوم إعلامية</span><b>coef 3</b></li></ul></details></div></article><article id="sti">
+<div class="art"><span class="n">15</span>
+  <figure class="l0"><img src="../src/assets/town/building_tower_sti_l0.webp" alt="" loading="lazy"><figcaption>Niveau 0 · vieille tour</figcaption></figure>
+  <figure class="l1"><img src="../src/assets/town/building_tower_sti.webp" alt="" loading="lazy"><figcaption>Restaurée</figcaption></figure>
+</div>
+<div class="meta"><h2><bdi dir="rtl" class="ar">أنظمة وتكنولوجيات المعلومات</bdi><span class="fr">STI</span></h2>
+<p class="look">Pylône orange et blanc, paraboles, nœuds réseau</p>
+<p class="cnt">2 filières · <code>tour-sti</code></p>
+<details><summary>Dans quels programmes ?</summary><ul class="chips"><li class="big"><span>ثالثة ثانوي — علوم إعلامية</span><b>coef 3</b></li><li class=""><span>باك — علوم إعلامية</span><b>coef 2*</b></li></ul></details></div></article><article id="economie">
+<div class="art"><span class="n">16</span>
+  <figure class="l0"><img src="../src/assets/town/building_tower_economie_l0.webp" alt="" loading="lazy"><figcaption>Niveau 0 · vieille tour</figcaption></figure>
+  <figure class="l1"><img src="../src/assets/town/building_tower_economie.webp" alt="" loading="lazy"><figcaption>Restaurée</figcaption></figure>
+</div>
+<div class="meta"><h2><bdi dir="rtl" class="ar">اقتصاد</bdi><span class="fr">Économie</span></h2>
+<p class="look">Gratte-ciel art déco émeraude et or, pièce d’or</p>
+<p class="cnt">3 filières · <code>tour-economie</code></p>
+<details><summary>Dans quels programmes ?</summary><ul class="chips"><li class="big"><span>ثانية ثانوي — اقتصاد وخدمات</span><b>coef 3</b></li><li class="big"><span>ثالثة ثانوي — اقتصاد وتصرّف</span><b>coef 4</b></li><li class="big"><span>باك — اقتصاد وتصرّف</span><b>coef 3</b></li></ul></details></div></article><article id="gestion">
+<div class="art"><span class="n">17</span>
+  <figure class="l0"><img src="../src/assets/town/building_tower_gestion_l0.webp" alt="" loading="lazy"><figcaption>Niveau 0 · vieille tour</figcaption></figure>
+  <figure class="l1"><img src="../src/assets/town/building_tower_gestion.webp" alt="" loading="lazy"><figcaption>Restaurée</figcaption></figure>
+</div>
+<div class="meta"><h2><bdi dir="rtl" class="ar">تصرّف</bdi><span class="fr">Gestion</span></h2>
+<p class="look">Bureau en teck et crème, camembert et checklist</p>
+<p class="cnt">3 filières · <code>tour-gestion</code></p>
+<details><summary>Dans quels programmes ?</summary><ul class="chips"><li class="big"><span>ثانية ثانوي — اقتصاد وخدمات</span><b>coef 3</b></li><li class="big"><span>ثالثة ثانوي — اقتصاد وتصرّف</span><b>coef 4</b></li><li class="big"><span>باك — اقتصاد وتصرّف</span><b>coef 3</b></li></ul></details></div></article><article id="biologie">
+<div class="art"><span class="n">18</span>
+  <figure class="l0"><img src="../src/assets/town/building_tower_biologie_l0.webp" alt="" loading="lazy"><figcaption>Niveau 0 · vieille tour</figcaption></figure>
+  <figure class="l1"><img src="../src/assets/town/building_tower_biologie.webp" alt="" loading="lazy"><figcaption>Restaurée</figcaption></figure>
+</div>
+<div class="meta"><h2><bdi dir="rtl" class="ar">علوم بيولوجية</bdi><span class="fr">Sciences biologiques</span></h2>
+<p class="look">Tour en forme de microscope rose et menthe, cellule</p>
+<p class="cnt">2 filières · <code>tour-biologie</code></p>
+<details><summary>Dans quels programmes ?</summary><ul class="chips"><li class="big"><span>ثالثة ثانوي — رياضة</span><b>coef 3*</b></li><li class="big"><span>باك — رياضة</span><b>coef 3</b></li></ul></details></div></article><article id="sport">
+<div class="art"><span class="n">19</span>
+  <figure class="l0"><img src="../src/assets/town/building_tower_sport_l0.webp" alt="" loading="lazy"><figcaption>Niveau 0 · vieille tour</figcaption></figure>
+  <figure class="l1"><img src="../src/assets/town/building_tower_sport.webp" alt="" loading="lazy"><figcaption>Restaurée</figcaption></figure>
+</div>
+<div class="meta"><h2><bdi dir="rtl" class="ar">اختصاص رياضي</bdi><span class="fr">Spécialité sportive</span></h2>
+<p class="look">Tour bleue et orange, piste en spirale, trophée</p>
+<p class="cnt">2 filières · <code>tour-sport</code></p>
+<details><summary>Dans quels programmes ?</summary><ul class="chips"><li class="big"><span>ثالثة ثانوي — رياضة</span><b>coef 3*</b></li><li class="big"><span>باك — رياضة</span><b>coef 3</b></li></ul></details></div></article></main>
+<footer>Généré par <code>scripts/build-towers-gallery.py</code> · source <code>src/data/seed/programme.json</code> · images <code>src/assets/town/building_tower_*[_l0].webp</code> · * coefficient estimé</footer>
+<script>
+document.querySelectorAll('.toggle button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.toggle button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.body.className=b.dataset.v==='both'?'':'only-'+b.dataset.v;
+});
+</script>
+</body></html>

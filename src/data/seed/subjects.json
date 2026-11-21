@@ -4,469 +4,528 @@
     "yearId": "y-1",
     "name": "رياضيات",
     "order": 0,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-1-sciences-physiques",
     "yearId": "y-1",
     "name": "علوم فيزيائية",
     "order": 1,
-    "category": "principale"
+    "category": "principale",
+    "coef": 2.5
   },
   {
     "id": "subj-1-sciences-de-la-vie-et-de-la-terre",
     "yearId": "y-1",
     "name": "علوم الحياة والأرض",
     "order": 2,
-    "category": "principale"
+    "category": "principale",
+    "coef": 1.5
   },
   {
     "id": "subj-1-francais",
     "yearId": "y-1",
     "name": "فرنسية",
     "order": 3,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2.5
   },
   {
     "id": "subj-1-arabe",
     "yearId": "y-1",
     "name": "عربية",
     "order": 4,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 3
   },
   {
     "id": "subj-1-anglais",
     "yearId": "y-1",
     "name": "أنڤليزية",
     "order": 5,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1.5
   },
   {
     "id": "subj-2-eco-mathematiques",
     "yearId": "y-2-eco",
     "name": "رياضيات",
     "order": 0,
-    "category": "principale"
+    "category": "principale",
+    "coef": 2.5
   },
   {
     "id": "subj-2-eco-economie",
     "yearId": "y-2-eco",
     "name": "اقتصاد",
     "order": 1,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-2-eco-gestion",
     "yearId": "y-2-eco",
     "name": "تصرّف",
     "order": 2,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-2-eco-francais",
     "yearId": "y-2-eco",
     "name": "فرنسية",
     "order": 3,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2
   },
   {
     "id": "subj-2-eco-arabe",
     "yearId": "y-2-eco",
     "name": "عربية",
     "order": 4,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2
   },
   {
     "id": "subj-2-eco-anglais",
     "yearId": "y-2-eco",
     "name": "أنڤليزية",
     "order": 5,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2
   },
   {
     "id": "subj-2-info-mathematiques",
     "yearId": "y-2-info",
     "name": "رياضيات",
     "order": 0,
-    "category": "principale"
+    "category": "principale",
+    "coef": 4
   },
   {
     "id": "subj-2-info-informatique",
     "yearId": "y-2-info",
     "name": "إعلامية",
     "order": 1,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-2-info-sciences-physiques",
     "yearId": "y-2-info",
     "name": "علوم فيزيائية",
     "order": 2,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-2-info-francais",
     "yearId": "y-2-info",
     "name": "فرنسية",
     "order": 3,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2
   },
   {
     "id": "subj-2-info-arabe",
     "yearId": "y-2-info",
     "name": "عربية",
     "order": 4,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2
   },
   {
     "id": "subj-2-info-anglais",
     "yearId": "y-2-info",
     "name": "أنڤليزية",
     "order": 5,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2
   },
   {
     "id": "subj-2-lettres-arabe",
     "yearId": "y-2-lettres",
     "name": "عربية",
     "order": 0,
-    "category": "principale"
+    "category": "principale",
+    "coef": 4
   },
   {
     "id": "subj-2-lettres-francais",
     "yearId": "y-2-lettres",
     "name": "فرنسية",
     "order": 1,
-    "category": "principale"
+    "category": "principale",
+    "coef": 4
   },
   {
     "id": "subj-2-lettres-anglais",
     "yearId": "y-2-lettres",
     "name": "أنڤليزية",
     "order": 2,
-    "category": "principale"
-  },
-  {
-    "id": "subj-2-lettres-philosophie",
-    "yearId": "y-2-lettres",
-    "name": "فلسفة",
-    "order": 3,
-    "category": "secondaire"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-2-lettres-histoire-geographie",
     "yearId": "y-2-lettres",
     "name": "تاريخ وجغرافيا",
     "order": 4,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 3.0
   },
   {
     "id": "subj-2-lettres-education-islamique",
     "yearId": "y-2-lettres",
     "name": "تربية إسلامية",
     "order": 5,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-2-sci-mathematiques",
     "yearId": "y-2-sci",
     "name": "رياضيات",
     "order": 0,
-    "category": "principale"
+    "category": "principale",
+    "coef": 4
   },
   {
     "id": "subj-2-sci-sciences-physiques",
     "yearId": "y-2-sci",
     "name": "علوم فيزيائية",
     "order": 1,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-2-sci-sciences-de-la-vie-et-de-la-terre",
     "yearId": "y-2-sci",
     "name": "علوم الحياة والأرض",
     "order": 2,
-    "category": "principale"
+    "category": "principale",
+    "coef": 2
   },
   {
     "id": "subj-2-sci-francais",
     "yearId": "y-2-sci",
     "name": "فرنسية",
     "order": 3,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2
   },
   {
     "id": "subj-2-sci-arabe",
     "yearId": "y-2-sci",
     "name": "عربية",
     "order": 4,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2
   },
   {
     "id": "subj-2-sci-anglais",
     "yearId": "y-2-sci",
     "name": "أنڤليزية",
     "order": 5,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2
   },
   {
     "id": "subj-3-eco-economie",
     "yearId": "y-3-eco",
     "name": "اقتصاد",
     "order": 0,
-    "category": "principale"
+    "category": "principale",
+    "coef": 4
   },
   {
     "id": "subj-3-eco-gestion",
     "yearId": "y-3-eco",
     "name": "تصرّف",
     "order": 1,
-    "category": "principale"
+    "category": "principale",
+    "coef": 4
   },
   {
     "id": "subj-3-eco-mathematiques",
     "yearId": "y-3-eco",
     "name": "رياضيات",
     "order": 2,
-    "category": "principale"
+    "category": "principale",
+    "coef": 2.5
   },
   {
     "id": "subj-3-eco-philosophie",
     "yearId": "y-3-eco",
     "name": "فلسفة",
     "order": 3,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-3-eco-francais",
     "yearId": "y-3-eco",
     "name": "فرنسية",
     "order": 4,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2
   },
   {
     "id": "subj-3-eco-arabe",
     "yearId": "y-3-eco",
     "name": "عربية",
     "order": 5,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2
   },
   {
     "id": "subj-3-info-informatique",
     "yearId": "y-3-info",
     "name": "إعلامية",
     "order": 0,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-3-info-mathematiques",
     "yearId": "y-3-info",
     "name": "رياضيات",
     "order": 1,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-3-info-sciences-physiques",
     "yearId": "y-3-info",
     "name": "علوم فيزيائية",
     "order": 2,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-3-info-philosophie",
     "yearId": "y-3-info",
     "name": "فلسفة",
     "order": 3,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-3-info-francais",
     "yearId": "y-3-info",
     "name": "فرنسية",
     "order": 4,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2
   },
   {
     "id": "subj-3-info-anglais",
     "yearId": "y-3-info",
     "name": "أنڤليزية",
     "order": 5,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2
   },
   {
     "id": "subj-3-lettres-arabe",
     "yearId": "y-3-lettres",
     "name": "عربية",
     "order": 0,
-    "category": "principale"
+    "category": "principale",
+    "coef": 4
   },
   {
     "id": "subj-3-lettres-francais",
     "yearId": "y-3-lettres",
     "name": "فرنسية",
     "order": 1,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-3-lettres-anglais",
     "yearId": "y-3-lettres",
     "name": "أنڤليزية",
     "order": 2,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-3-lettres-philosophie",
     "yearId": "y-3-lettres",
     "name": "فلسفة",
     "order": 3,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-3-lettres-histoire-geographie",
     "yearId": "y-3-lettres",
     "name": "تاريخ وجغرافيا",
     "order": 4,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 3.0
   },
   {
     "id": "subj-3-lettres-pensee-islamique",
     "yearId": "y-3-lettres",
     "name": "تفكير إسلامي",
     "order": 5,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-3-math-mathematiques",
     "yearId": "y-3-math",
     "name": "رياضيات",
     "order": 0,
-    "category": "principale"
+    "category": "principale",
+    "coef": 4
   },
   {
     "id": "subj-3-math-sciences-physiques",
     "yearId": "y-3-math",
     "name": "علوم فيزيائية",
     "order": 1,
-    "category": "principale"
+    "category": "principale",
+    "coef": 4
   },
   {
     "id": "subj-3-math-sciences-de-la-vie-et-de-la-terre",
     "yearId": "y-3-math",
     "name": "علوم الحياة والأرض",
     "order": 2,
-    "category": "principale"
+    "category": "principale",
+    "coef": 1
   },
   {
     "id": "subj-3-math-philosophie",
     "yearId": "y-3-math",
     "name": "فلسفة",
     "order": 3,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-3-math-francais",
     "yearId": "y-3-math",
     "name": "فرنسية",
     "order": 4,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2
   },
   {
     "id": "subj-3-math-arabe",
     "yearId": "y-3-math",
     "name": "عربية",
     "order": 5,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2
   },
   {
     "id": "subj-3-sci-sciences-physiques",
     "yearId": "y-3-sci",
     "name": "علوم فيزيائية",
     "order": 0,
-    "category": "principale"
+    "category": "principale",
+    "coef": 4
   },
   {
     "id": "subj-3-sci-sciences-de-la-vie-et-de-la-terre",
     "yearId": "y-3-sci",
     "name": "علوم الحياة والأرض",
     "order": 1,
-    "category": "principale"
+    "category": "principale",
+    "coef": 4
   },
   {
     "id": "subj-3-sci-mathematiques",
     "yearId": "y-3-sci",
     "name": "رياضيات",
     "order": 2,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-3-sci-philosophie",
     "yearId": "y-3-sci",
     "name": "فلسفة",
     "order": 3,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-3-sci-francais",
     "yearId": "y-3-sci",
     "name": "فرنسية",
     "order": 4,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2
   },
   {
     "id": "subj-3-sci-anglais",
     "yearId": "y-3-sci",
     "name": "أنڤليزية",
     "order": 5,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2
   },
   {
     "id": "subj-3-tech-technologie",
     "yearId": "y-3-tech",
     "name": "تكنولوجيا",
     "order": 0,
-    "category": "principale"
+    "category": "principale",
+    "coef": 4
   },
   {
     "id": "subj-3-tech-mecanique",
     "yearId": "y-3-tech",
     "name": "ميكانيك",
     "order": 1,
-    "category": "principale"
+    "category": "principale",
+    "coef": 4
   },
   {
     "id": "subj-3-tech-electrique",
     "yearId": "y-3-tech",
     "name": "كهرباء",
     "order": 2,
-    "category": "principale"
+    "category": "principale",
+    "coef": 4
   },
   {
     "id": "subj-3-tech-mathematiques",
     "yearId": "y-3-tech",
     "name": "رياضيات",
     "order": 3,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-3-tech-sciences-physiques",
     "yearId": "y-3-tech",
     "name": "علوم فيزيائية",
     "order": 4,
-    "category": "principale"
+    "category": "principale",
+    "coef": 4
   },
   {
     "id": "subj-3-tech-francais",
     "yearId": "y-3-tech",
     "name": "فرنسية",
     "order": 5,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2
   },
   {
     "id": "subj-3-tech-arabe",
     "yearId": "y-3-tech",
     "name": "عربية",
     "order": 6,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-7-mathematiques",
@@ -641,63 +700,72 @@
     "yearId": "y-bac-eco",
     "name": "Bac Éco - Économie",
     "order": 0,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-bac-eco-gestion",
     "yearId": "y-bac-eco",
     "name": "Bac Éco - Gestion",
     "order": 1,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-bac-eco-mathematiques",
     "yearId": "y-bac-eco",
     "name": "Bac Éco - Maths",
     "order": 2,
-    "category": "principale"
+    "category": "principale",
+    "coef": 2
   },
   {
     "id": "subj-bac-eco-philosophie",
     "yearId": "y-bac-eco",
     "name": "Bac Éco - فلسفة",
     "order": 3,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-eco-histoire",
     "yearId": "y-bac-eco",
     "name": "Bac Éco - تاريخ",
     "order": 4,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-eco-francais",
     "yearId": "y-bac-eco",
     "name": "Bac Éco - Français",
     "order": 5,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-eco-arabe",
     "yearId": "y-bac-eco",
     "name": "Bac Éco - عربية",
     "order": 6,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-eco-anglais",
     "yearId": "y-bac-eco",
     "name": "Bac Éco - Anglais",
     "order": 7,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-eco-geographie",
     "yearId": "y-bac-eco",
     "name": "Bac Éco - جغرافيا",
     "order": 8,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-eco-chinois",
@@ -767,7 +835,8 @@
     "yearId": "y-bac-eco",
     "name": "Bac Éco - Informatique",
     "order": 18,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-eco-italien",
@@ -788,63 +857,72 @@
     "yearId": "y-bac-info",
     "name": "Bac Info - Programmation",
     "order": 0,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-bac-info-algorithmique",
     "yearId": "y-bac-info",
     "name": "Bac Info - Algorithmique",
     "order": 1,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-bac-info-mathematiques",
     "yearId": "y-bac-info",
     "name": "Bac Info - Maths",
     "order": 2,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-bac-info-sciences-physiques",
     "yearId": "y-bac-info",
     "name": "Bac Info - Physique",
     "order": 3,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2
   },
   {
     "id": "subj-bac-info-francais",
     "yearId": "y-bac-info",
     "name": "Bac Info - Français",
     "order": 4,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-info-arabe",
     "yearId": "y-bac-info",
     "name": "Bac Info - Arabe",
     "order": 5,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-info-anglais",
     "yearId": "y-bac-info",
     "name": "Bac Info - Anglais",
     "order": 6,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-info-philosophie",
     "yearId": "y-bac-info",
     "name": "Bac Info - فلسفة",
     "order": 7,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-info-sti",
     "yearId": "y-bac-info",
     "name": "Bac Info - STI",
     "order": 8,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 2
   },
   {
     "id": "subj-bac-info-chinois",
@@ -928,56 +1006,64 @@
     "yearId": "y-bac-lettres",
     "name": "Bac Lettres - عربية",
     "order": 0,
-    "category": "principale"
+    "category": "principale",
+    "coef": 4
   },
   {
     "id": "subj-bac-lettres-francais",
     "yearId": "y-bac-lettres",
     "name": "Bac Lettres - Français",
     "order": 1,
-    "category": "principale"
+    "category": "principale",
+    "coef": 2
   },
   {
     "id": "subj-bac-lettres-anglais",
     "yearId": "y-bac-lettres",
     "name": "Bac Lettres - Anglais",
     "order": 2,
-    "category": "principale"
+    "category": "principale",
+    "coef": 2
   },
   {
     "id": "subj-bac-lettres-philosophie",
     "yearId": "y-bac-lettres",
     "name": "Bac Lettres - فلسفة",
     "order": 3,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 4
   },
   {
     "id": "subj-bac-lettres-histoire",
     "yearId": "y-bac-lettres",
     "name": "Bac Lettres - تاريخ",
     "order": 4,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1.5
   },
   {
     "id": "subj-bac-lettres-informatique",
     "yearId": "y-bac-lettres",
     "name": "Bac Lettres - Informatique",
     "order": 5,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-lettres-pensee-islamique",
     "yearId": "y-bac-lettres",
     "name": "Bac Lettres - تفكير اسلامي",
     "order": 6,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-lettres-geographie",
     "yearId": "y-bac-lettres",
     "name": "Bac Lettres - جغرافيا",
     "order": 7,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1.5
   },
   {
     "id": "subj-bac-lettres-allemand",
@@ -1047,7 +1133,7 @@
     "yearId": "y-bac-lettres",
     "name": "Bac Lettres - SVT",
     "order": 18,
-    "category": "secondaire"
+    "category": "optionnelle"
   },
   {
     "id": "subj-bac-lettres-mae-wael",
@@ -1061,49 +1147,56 @@
     "yearId": "y-bac-math",
     "name": "Bac Math - Maths",
     "order": 0,
-    "category": "principale"
+    "category": "principale",
+    "coef": 4
   },
   {
     "id": "subj-bac-math-sciences-physiques",
     "yearId": "y-bac-math",
     "name": "Bac Math - Physique",
     "order": 1,
-    "category": "principale"
+    "category": "principale",
+    "coef": 4
   },
   {
     "id": "subj-bac-math-sciences-de-la-vie-et-de-la-terre",
     "yearId": "y-bac-math",
     "name": "Bac Math - SVT",
     "order": 2,
-    "category": "principale"
+    "category": "principale",
+    "coef": 1
   },
   {
     "id": "subj-bac-math-philosophie",
     "yearId": "y-bac-math",
     "name": "Bac Math - فلسفة",
     "order": 3,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-math-francais",
     "yearId": "y-bac-math",
     "name": "Bac Math - Français",
     "order": 4,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-math-arabe",
     "yearId": "y-bac-math",
     "name": "Bac Math - عربية",
     "order": 5,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-math-anglais",
     "yearId": "y-bac-math",
     "name": "Bac Math - Anglais",
     "order": 6,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-math-italien",
@@ -1117,7 +1210,8 @@
     "yearId": "y-bac-math",
     "name": "Bac Math - Informatique",
     "order": 8,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-math-chinois",
@@ -1187,56 +1281,64 @@
     "yearId": "y-bac-sci",
     "name": "Bac Sciences - SVT",
     "order": 0,
-    "category": "principale"
+    "category": "principale",
+    "coef": 4
   },
   {
     "id": "subj-bac-sci-sciences-physiques",
     "yearId": "y-bac-sci",
     "name": "Bac Sciences - Physique",
     "order": 1,
-    "category": "principale"
+    "category": "principale",
+    "coef": 4
   },
   {
     "id": "subj-bac-sci-mathematiques",
     "yearId": "y-bac-sci",
     "name": "Bac Sciences - Maths",
     "order": 2,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-bac-sci-philosophie",
     "yearId": "y-bac-sci",
     "name": "Bac Sciences - فلسفة",
     "order": 3,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-sci-francais",
     "yearId": "y-bac-sci",
     "name": "Bac Sciences - Français",
     "order": 4,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-sci-arabe",
     "yearId": "y-bac-sci",
     "name": "Bac Sciences - عربية",
     "order": 5,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-sci-anglais",
     "yearId": "y-bac-sci",
     "name": "Bac Sciences - Anglais",
     "order": 6,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-sci-informatique",
     "yearId": "y-bac-sci",
     "name": "Bac Sciences - Informatique",
     "order": 7,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-sci-espagnol",
@@ -1313,63 +1415,72 @@
     "yearId": "y-bac-tech",
     "name": "Bac Technique - Electrique",
     "order": 0,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-bac-tech-mathematiques",
     "yearId": "y-bac-tech",
     "name": "Bac Technique - Maths",
     "order": 1,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-bac-tech-sciences-physiques",
     "yearId": "y-bac-tech",
     "name": "Bac Technique - Physique",
     "order": 2,
-    "category": "principale"
+    "category": "principale",
+    "coef": 3
   },
   {
     "id": "subj-bac-tech-philosophie",
     "yearId": "y-bac-tech",
     "name": "Bac Technique - فلسفة",
     "order": 3,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-tech-francais",
     "yearId": "y-bac-tech",
     "name": "Bac Technique - Français",
     "order": 4,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-tech-arabe",
     "yearId": "y-bac-tech",
     "name": "Bac Technique - عربية",
     "order": 5,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-tech-anglais",
     "yearId": "y-bac-tech",
     "name": "Bac Technique - Anglais",
     "order": 6,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-tech-mecanique",
     "yearId": "y-bac-tech",
     "name": "Bac Technique - Mécanique",
     "order": 7,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 3
   },
   {
     "id": "subj-bac-tech-informatique",
     "yearId": "y-bac-tech",
     "name": "Bac Technique - Informatique",
     "order": 8,
-    "category": "secondaire"
+    "category": "secondaire",
+    "coef": 1
   },
   {
     "id": "subj-bac-tech-chinois",
@@ -1447,5 +1558,501 @@
     "name": "Bac Technique - مع وائل",
     "order": 19,
     "category": "secondaire"
+  },
+  {
+    "id": "subj-1-informatique",
+    "yearId": "y-1",
+    "name": "إعلامية",
+    "order": 6,
+    "category": "secondaire",
+    "coef": 1.5
+  },
+  {
+    "id": "subj-1-technologie",
+    "yearId": "y-1",
+    "name": "تكنولوجيا",
+    "order": 7,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-1-islamique",
+    "yearId": "y-1",
+    "name": "تفكير إسلامي",
+    "order": 8,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-1-civique",
+    "yearId": "y-1",
+    "name": "تربية مدنية",
+    "order": 9,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-1-histoire-geographie",
+    "yearId": "y-1",
+    "name": "تاريخ وجغرافيا",
+    "order": 10,
+    "category": "principale",
+    "coef": 3.0
+  },
+  {
+    "id": "subj-2-sci-technologie",
+    "yearId": "y-2-sci",
+    "name": "تكنولوجيا",
+    "order": 6,
+    "category": "secondaire",
+    "coef": 1.5
+  },
+  {
+    "id": "subj-2-sci-informatique",
+    "yearId": "y-2-sci",
+    "name": "إعلامية",
+    "order": 7,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-2-sci-islamique",
+    "yearId": "y-2-sci",
+    "name": "تفكير إسلامي",
+    "order": 8,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-2-sci-civique",
+    "yearId": "y-2-sci",
+    "name": "تربية مدنية",
+    "order": 9,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-2-sci-histoire-geographie",
+    "yearId": "y-2-sci",
+    "name": "تاريخ وجغرافيا",
+    "order": 10,
+    "category": "secondaire",
+    "coef": 2
+  },
+  {
+    "id": "subj-2-info-technologie",
+    "yearId": "y-2-info",
+    "name": "تكنولوجيا",
+    "order": 6,
+    "category": "secondaire",
+    "coef": 2
+  },
+  {
+    "id": "subj-2-info-islamique",
+    "yearId": "y-2-info",
+    "name": "تفكير إسلامي",
+    "order": 7,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-2-info-civique",
+    "yearId": "y-2-info",
+    "name": "تربية مدنية",
+    "order": 8,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-2-info-histoire-geographie",
+    "yearId": "y-2-info",
+    "name": "تاريخ وجغرافيا",
+    "order": 9,
+    "category": "secondaire",
+    "coef": 2
+  },
+  {
+    "id": "subj-2-lettres-civique",
+    "yearId": "y-2-lettres",
+    "name": "تربية مدنية",
+    "order": 6,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-2-lettres-maths",
+    "yearId": "y-2-lettres",
+    "name": "رياضيات",
+    "order": 7,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-2-lettres-svt",
+    "yearId": "y-2-lettres",
+    "name": "علوم الحياة والأرض",
+    "order": 8,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-2-eco-islamique",
+    "yearId": "y-2-eco",
+    "name": "تفكير إسلامي",
+    "order": 6,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-2-eco-civique",
+    "yearId": "y-2-eco",
+    "name": "تربية مدنية",
+    "order": 7,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-2-eco-informatique",
+    "yearId": "y-2-eco",
+    "name": "إعلامية",
+    "order": 8,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-2-eco-histoire-geographie",
+    "yearId": "y-2-eco",
+    "name": "تاريخ وجغرافيا",
+    "order": 9,
+    "category": "principale",
+    "coef": 3.0
+  },
+  {
+    "id": "subj-3-math-anglais",
+    "yearId": "y-3-math",
+    "name": "أنڤليزية",
+    "order": 6,
+    "category": "secondaire",
+    "coef": 2
+  },
+  {
+    "id": "subj-3-math-informatique",
+    "yearId": "y-3-math",
+    "name": "إعلامية",
+    "order": 7,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-3-math-islamique",
+    "yearId": "y-3-math",
+    "name": "تفكير إسلامي",
+    "order": 8,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-3-math-histoire-geographie",
+    "yearId": "y-3-math",
+    "name": "تاريخ وجغرافيا",
+    "order": 9,
+    "category": "secondaire",
+    "coef": 2
+  },
+  {
+    "id": "subj-3-sci-arabe",
+    "yearId": "y-3-sci",
+    "name": "عربية",
+    "order": 6,
+    "category": "secondaire",
+    "coef": 2
+  },
+  {
+    "id": "subj-3-sci-informatique",
+    "yearId": "y-3-sci",
+    "name": "إعلامية",
+    "order": 7,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-3-sci-islamique",
+    "yearId": "y-3-sci",
+    "name": "تفكير إسلامي",
+    "order": 8,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-3-sci-histoire-geographie",
+    "yearId": "y-3-sci",
+    "name": "تاريخ وجغرافيا",
+    "order": 9,
+    "category": "secondaire",
+    "coef": 2
+  },
+  {
+    "id": "subj-3-tech-anglais",
+    "yearId": "y-3-tech",
+    "name": "أنڤليزية",
+    "order": 7,
+    "category": "secondaire",
+    "coef": 2
+  },
+  {
+    "id": "subj-3-tech-philo",
+    "yearId": "y-3-tech",
+    "name": "فلسفة",
+    "order": 8,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-3-tech-informatique",
+    "yearId": "y-3-tech",
+    "name": "إعلامية",
+    "order": 9,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-3-tech-histoire-geographie",
+    "yearId": "y-3-tech",
+    "name": "تاريخ وجغرافيا",
+    "order": 10,
+    "category": "secondaire",
+    "coef": 2
+  },
+  {
+    "id": "subj-3-info-sti",
+    "yearId": "y-3-info",
+    "name": "أنظمة وتكنولوجيات المعلومات",
+    "order": 6,
+    "category": "principale",
+    "coef": 3
+  },
+  {
+    "id": "subj-3-info-arabe",
+    "yearId": "y-3-info",
+    "name": "عربية",
+    "order": 7,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-3-info-histoire-geographie",
+    "yearId": "y-3-info",
+    "name": "تاريخ وجغرافيا",
+    "order": 8,
+    "category": "secondaire",
+    "coef": 2
+  },
+  {
+    "id": "subj-3-lettres-civique",
+    "yearId": "y-3-lettres",
+    "name": "تربية مدنية",
+    "order": 6,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-3-lettres-maths",
+    "yearId": "y-3-lettres",
+    "name": "رياضيات",
+    "order": 7,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-3-lettres-svt",
+    "yearId": "y-3-lettres",
+    "name": "علوم الحياة والأرض",
+    "order": 8,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-3-lettres-informatique",
+    "yearId": "y-3-lettres",
+    "name": "إعلامية",
+    "order": 9,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-3-eco-anglais",
+    "yearId": "y-3-eco",
+    "name": "أنڤليزية",
+    "order": 6,
+    "category": "secondaire",
+    "coef": 2
+  },
+  {
+    "id": "subj-3-eco-informatique",
+    "yearId": "y-3-eco",
+    "name": "إعلامية",
+    "order": 7,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-3-eco-histoire-geographie",
+    "yearId": "y-3-eco",
+    "name": "تاريخ وجغرافيا",
+    "order": 8,
+    "category": "principale",
+    "coef": 3.0
+  },
+  {
+    "id": "subj-3-sport-biologie",
+    "yearId": "y-3-sport",
+    "name": "علوم بيولوجية",
+    "order": 1,
+    "category": "principale",
+    "coef": 3
+  },
+  {
+    "id": "subj-3-sport-sport",
+    "yearId": "y-3-sport",
+    "name": "اختصاص رياضي",
+    "order": 2,
+    "category": "principale",
+    "coef": 3
+  },
+  {
+    "id": "subj-3-sport-philo",
+    "yearId": "y-3-sport",
+    "name": "فلسفة",
+    "order": 3,
+    "category": "secondaire",
+    "coef": 1.5
+  },
+  {
+    "id": "subj-3-sport-francais",
+    "yearId": "y-3-sport",
+    "name": "فرنسية",
+    "order": 4,
+    "category": "secondaire",
+    "coef": 1.5
+  },
+  {
+    "id": "subj-3-sport-anglais",
+    "yearId": "y-3-sport",
+    "name": "أنڤليزية",
+    "order": 5,
+    "category": "secondaire",
+    "coef": 1.5
+  },
+  {
+    "id": "subj-3-sport-maths",
+    "yearId": "y-3-sport",
+    "name": "رياضيات",
+    "order": 6,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-3-sport-physique",
+    "yearId": "y-3-sport",
+    "name": "علوم فيزيائية",
+    "order": 7,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-3-sport-arabe",
+    "yearId": "y-3-sport",
+    "name": "عربية",
+    "order": 8,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-3-sport-civique",
+    "yearId": "y-3-sport",
+    "name": "تربية مدنية",
+    "order": 9,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-3-sport-informatique",
+    "yearId": "y-3-sport",
+    "name": "إعلامية",
+    "order": 10,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-3-sport-histoire-geographie",
+    "yearId": "y-3-sport",
+    "name": "تاريخ وجغرافيا",
+    "order": 11,
+    "category": "secondaire",
+    "coef": 2
+  },
+  {
+    "id": "subj-bac-sport-biologie",
+    "yearId": "y-bac-sport",
+    "name": "Bac Sport - علوم بيولوجية",
+    "order": 1,
+    "category": "principale",
+    "coef": 3
+  },
+  {
+    "id": "subj-bac-sport-sport",
+    "yearId": "y-bac-sport",
+    "name": "Bac Sport - اختصاص رياضي",
+    "order": 2,
+    "category": "principale",
+    "coef": 3
+  },
+  {
+    "id": "subj-bac-sport-philo",
+    "yearId": "y-bac-sport",
+    "name": "Bac Sport - فلسفة",
+    "order": 3,
+    "category": "secondaire",
+    "coef": 1.5
+  },
+  {
+    "id": "subj-bac-sport-francais",
+    "yearId": "y-bac-sport",
+    "name": "Bac Sport - فرنسية",
+    "order": 4,
+    "category": "secondaire",
+    "coef": 1.5
+  },
+  {
+    "id": "subj-bac-sport-anglais",
+    "yearId": "y-bac-sport",
+    "name": "Bac Sport - أنڤليزية",
+    "order": 5,
+    "category": "secondaire",
+    "coef": 1.5
+  },
+  {
+    "id": "subj-bac-sport-maths",
+    "yearId": "y-bac-sport",
+    "name": "Bac Sport - رياضيات",
+    "order": 6,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-bac-sport-physique",
+    "yearId": "y-bac-sport",
+    "name": "Bac Sport - علوم فيزيائية",
+    "order": 7,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-bac-sport-arabe",
+    "yearId": "y-bac-sport",
+    "name": "Bac Sport - عربية",
+    "order": 8,
+    "category": "secondaire",
+    "coef": 1
   }
 ]

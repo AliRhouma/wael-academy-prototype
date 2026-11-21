@@ -1,4 +1,5 @@
 import { hash } from "./iso"
+import programme from "@/data/seed/programme.json"
 
 /**
  * « مدينتي » — the town's layout, as data.
@@ -15,7 +16,22 @@ import { hash } from "./iso"
  *   L lamp (grass)   l lamp (plaza)  B bench (grass)  b bench (plaza)
  *   u café parasol (plaza)
  */
-export const MAP_N = 24
+/** The hand-drawn grid below is 24 × 24; the town is that picture SPREAD (see `spread`). */
+const SRC_N = 24
+
+/**
+ * Breathing room: a line of grass is inserted before these source columns /
+ * rows, so blocks get wider and buildings stand further apart. They never sit
+ * just after a road (that would double it) nor inside a fixed building — a
+ * road crossing the inserted line simply continues through it.
+ */
+const INS_X = [4, 7, 10, 14, 19, 22]
+const INS_Y = [3, 5, 11, 15, 17, 21]
+/** Source grid → town grid. */
+const SX = (x: number) => x + INS_X.filter((i) => i <= x).length
+const SY = (y: number) => y + INS_Y.filter((i) => i <= y).length
+
+export const MAP_N = SRC_N + INS_X.length
 
 /**
  * Two shapes for the same town: `island` — the square diorama block floating
@@ -24,12 +40,12 @@ export const MAP_N = 24
  */
 export type TownShape = "island" | "planet"
 
-export const PLANET = { gx: MAP_N / 2, gy: MAP_N / 2, r: 11.7 }
+export const PLANET = { gx: MAP_N / 2, gy: MAP_N / 2, r: 11.7 * (MAP_N / SRC_N) }
 /** Distance (in tiles) from the planet's centre to a grid point. */
 export const planetDist = (gx: number, gy: number) => Math.hypot(gx - PLANET.gx, gy - PLANET.gy)
 
 // prettier-ignore
-const ROWS = [
+const SRC_ROWS = [
   "FFFFFFFFFFFFFFFFFFFFFFFF", // 0
   "FFFFFFFFFFFFFFFFFFFFFFFF", // 1
   "FFF..T.s..FF.....T..FFFF", // 2
@@ -56,6 +72,13 @@ const ROWS = [
   "FFFFFFFFFFFF#FFFFFFFFFFF", // 23 — the road south, out through the forest
 ]
 
+/** An inserted line copies its neighbour's ground (road, plaza, forest) without its props. */
+const bare = (ch: string) => ("F#P.".includes(ch) ? ch : "lbu".includes(ch) ? "P" : ".")
+const ROWS: string[] = (() => {
+  const wide = SRC_ROWS.map((row) => [...row].map((ch, x) => (INS_X.includes(x) ? bare(row[x - 1]) : "") + ch).join("") + (INS_X.includes(SRC_N) ? bare(row[SRC_N - 1]) : ""))
+  return wide.flatMap((row, y) => (INS_Y.includes(y) ? [[...wide[y - 1]].map(bare).join(""), row] : [row]))
+})()
+
 export type Ground = "grass" | "forest" | "road" | "plaza"
 
 export type PropKind = "tree" | "pine" | "bush" | "flowers" | "rocks" | "lamp" | "bench" | "parasol" | "fountain"
@@ -73,7 +96,7 @@ export interface Prop {
 }
 
 /** The fountain: a 2 × 2 basin in the middle of the plaza. */
-export const FOUNTAIN = { x: 15, y: 8, w: 2, h: 2 }
+export const FOUNTAIN = { x: SX(15), y: SY(8), w: 2, h: 2 }
 
 export type BuildingKind =
   | "school"
@@ -87,6 +110,7 @@ export type BuildingKind =
   | "arena"
   | "house"
   | "shop"
+  | "tower"
 
 export interface Building {
   id: string
@@ -105,6 +129,9 @@ export interface Building {
   unlockAt?: number
   subjects: string[]
   blurb: string
+  /** Towers: the programme subject it stands for (`programme.json` tower key) and its coefficient. */
+  subject?: string
+  coef?: number
   /** Base colour for kinds that vary (houses). */
   color?: string
   /**
@@ -116,7 +143,8 @@ export interface Building {
 
 export const SCHOOL_ID = "ecole"
 
-export const BUILDINGS: Building[] = [
+/** The fixed town, placed on the hand-drawn (source) grid; `BUILDINGS` spreads it. */
+const SRC_BUILDINGS: Building[] = [
   {
     id: SCHOOL_ID,
     kind: "school",
@@ -256,6 +284,88 @@ export const BUILDINGS: Building[] = [
   },
 ]
 
+export const BUILDINGS: Building[] = SRC_BUILDINGS.map((b) => ({ ...b, x: SX(b.x), y: SY(b.y) }))
+
+/* ------------------------------------------------------------------------ *
+ * The student's programme: one tower per exam subject of their year and
+ * section (programme officiel — seed/programme.json). The fixed town (school,
+ * stadium = EPS, shop, café, friends' houses, the arena) stays; the subject
+ * towers fill twelve slots around it, the biggest coefficient in the most
+ * central slot. Coefficient ≥ 3 → a 2 × 2 tower, otherwise 1 × 1.
+ * ------------------------------------------------------------------------ */
+
+type Programme = { towers: Record<string, { ar: string; fr: string }>; years: Record<string, (string | number)[][]> }
+const PROGRAMME = programme as unknown as Programme
+
+/** The year shown when nobody is signed in (and on /map before a pick). */
+export const DEFAULT_YEAR = "y-bac-sci"
+
+/** The years that have a programme, for pickers. */
+export const PROGRAMME_YEARS = Object.keys(PROGRAMME.years)
+
+/** Where subject towers stand, most central first (each slot is 2 × 2 free grass). */
+const TOWER_SLOTS: [number, number][] = ([
+  [7, 13], [13, 14], [17, 13], [10, 14], [17, 15], [7, 15],
+  [2, 7], [2, 5], [18, 2], [20, 16], [3, 16], [6, 19],
+] as const).map(([x, y]) => [SX(x), SY(y)])
+
+/** The town's fixed buildings — everything that isn't a subject. */
+const FIXED_KINDS = new Set<BuildingKind>(["school", "stadium", "cafe", "shop", "arena", "house"])
+const FIXED = BUILDINGS.filter((b) => FIXED_KINDS.has(b.kind))
+
+/** A subject's tower name and label, from the programme's tower catalogue. */
+export const towerInfo = (key: string) => PROGRAMME.towers[key] ?? { ar: key, fr: key }
+
+/** The exam subjects of a year, highest coefficient first: [key, coef, estimated?]. */
+export function programmeOf(yearId: string): { key: string; coef: number; est: boolean }[] {
+  const rows = PROGRAMME.years[yearId] ?? PROGRAMME.years[DEFAULT_YEAR]
+  return rows.map(([key, coef, est]) => ({ key: String(key), coef: Number(coef), est: est === "est" })).sort((a, b) => b.coef - a.coef)
+}
+
+const townCache = new Map<string, Building[]>()
+
+/** The whole town for a student of `yearId`: the fixed buildings + their subject towers. */
+export function townFor(yearId: string | null | undefined): Building[] {
+  const id = yearId && PROGRAMME.years[yearId] ? yearId : DEFAULT_YEAR
+  const hit = townCache.get(id)
+  if (hit) return hit
+  const towers: Building[] = programmeOf(id)
+    .slice(0, TOWER_SLOTS.length)
+    .map(({ key, coef, est }, i) => {
+      const [sx, sy] = TOWER_SLOTS[i]
+      const big = coef >= 3
+      // a 1 × 1 tower takes the cell of its slot nearest the town's centre — on the round planet the
+      // outer slots' far corners are past the rim
+      const [ox, oy] = big ? [0, 0] : ([[0, 0], [1, 0], [0, 1], [1, 1]] as const).reduce((a, c) =>
+        Math.hypot(sx + c[0] + 0.5 - PLANET.gx, sy + c[1] + 0.5 - PLANET.gy) < Math.hypot(sx + a[0] + 0.5 - PLANET.gx, sy + a[1] + 0.5 - PLANET.gy) ? c : a,
+      )
+      const t = towerInfo(key)
+      return {
+        id: `tour-${key}`,
+        kind: "tower" as const,
+        name: { ar: `برج ${t.ar}`, fr: `Tour — ${t.fr}` },
+        x: sx + ox,
+        y: sy + oy,
+        w: big ? 2 : 1,
+        h: big ? 2 : 1,
+        // a believable mix: the two heaviest subjects already climbed, the light ones (coef ≤ 1.5) every other
+        // one still the old level-0 tower (its `_l0` art) — the student restores it by working on the subject
+        level: i < 2 ? 2 : coef <= 1.5 && i % 2 === 1 ? 0 : 1,
+        maxLevel: 10,
+        subjects: [t.fr],
+        subject: key,
+        coef,
+        art: `tower_${key}`,
+        blurb: est
+          ? `Coefficient ${coef} (estimé — les sources officielles ne le donnent pas pour ta section). La tour grandit avec tes exercices, vidéos et séances.`
+          : `Coefficient ${coef} dans ta section. La tour grandit avec tes exercices, vidéos et séances.`,
+      }
+    })
+  const town = [...FIXED, ...towers]
+  townCache.set(id, town)
+  return town
+}
+
 /* ------------------------------------------------------------------------ */
 
 const GROUND_OF: Record<string, Ground> = {
@@ -322,7 +432,8 @@ if (import.meta.env.DEV) {
   })
   for (let y = FOUNTAIN.y; y < FOUNTAIN.y + FOUNTAIN.h; y++)
     for (let x = FOUNTAIN.x; x < FOUNTAIN.x + FOUNTAIN.w; x++) taken.set(`${x},${y}`, "fountain")
-  for (const b of BUILDINGS)
+  const slots = TOWER_SLOTS.map(([x, y], i) => ({ id: `slot-${i}`, x, y, w: 2, h: 2 }))
+  for (const b of [...FIXED, ...slots])
     for (let y = b.y; y < b.y + b.h; y++)
       for (let x = b.x; x < b.x + b.w; x++) {
         const k = `${x},${y}`
@@ -330,4 +441,24 @@ if (import.meta.env.DEV) {
           console.warn(`[map] ${b.id} overlaps ${taken.get(k) ?? TOWN.ground[y]?.[x]} at ${k}`)
         taken.set(k, b.id)
       }
+}
+
+/**
+ * Can a w × h building stand with its top corner on (x, y)? Every tile must be
+ * grass or plaza (no road, forest or fountain), on the ground of this shape
+ * (inside the planet's rim), and free of the `others` buildings. Trees, lamps
+ * and benches don't block: the town clears them under a building (`TownMap`).
+ */
+export function spotFree(shape: TownShape, others: readonly Pick<Building, "x" | "y" | "w" | "h">[], x: number, y: number, w: number, h: number): boolean {
+  if (x < 0 || y < 0 || x + w > MAP_N || y + h > MAP_N) return false
+  const ground = TOWNS[shape].ground
+  for (let gy = y; gy < y + h; gy++)
+    for (let gx = x; gx < x + w; gx++) {
+      const g = ground[gy]?.[gx]
+      if (g !== "grass" && g !== "plaza") return false
+      if (gx >= FOUNTAIN.x && gx < FOUNTAIN.x + FOUNTAIN.w && gy >= FOUNTAIN.y && gy < FOUNTAIN.y + FOUNTAIN.h) return false
+    }
+  if (shape === "planet")
+    for (const [cx, cy] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) if (planetDist(cx, cy) > PLANET.r) return false
+  return !others.some((o) => x < o.x + o.w && o.x < x + w && y < o.y + o.h && o.y < y + h)
 }

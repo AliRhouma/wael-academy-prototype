@@ -35,8 +35,16 @@ export interface CameraOptions {
   maxScale?: number
   /** The first view, given the viewport size. */
   initial: (vw: number, vh: number, minScale: number) => { cx: number; cy: number; s: number }
-  onTap?: (target: EventTarget | null) => void
+  /** A tap, with the element it started on and where it landed in world px. */
+  onTap?: (target: EventTarget | null, world: { x: number; y: number }) => void
   onHover?: (target: EventTarget | null) => void
+  /**
+   * Return true to let a one-finger press that starts on `target` DRAG
+   * something instead of panning (the tower being moved); `onGrab` then gets
+   * the pointer in world px while it moves, and once more on release.
+   */
+  grab?: (target: EventTarget | null) => boolean
+  onGrab?: (world: { x: number; y: number }, phase: "move" | "end") => void
   /**
    * A bigger, still finite area the camera may roam (the space around the
    * town). Without it the camera keeps the town itself on screen.
@@ -260,7 +268,7 @@ export function useCamera(opts: CameraOptions) {
     /* ---------- pointers ---------- */
     const pts = new Map<number, { x: number; y: number }>()
     type G = {
-      mode: "idle" | "pending" | "pan" | "pinch"
+      mode: "idle" | "pending" | "pan" | "pinch" | "grab"
       sx: number
       sy: number
       start: Cam
@@ -277,6 +285,7 @@ export function useCamera(opts: CameraOptions) {
       const r = vp.getBoundingClientRect()
       return { x: e.clientX - r.left, y: e.clientY - r.top }
     }
+    const toWorld = (q: { x: number; y: number }) => ({ x: (q.x - cam.current.x) / cam.current.s, y: (q.y - cam.current.y) / cam.current.s })
     const two = () => {
       const [a, b] = [...pts.values()]
       return { mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) }
@@ -298,6 +307,17 @@ export function useCamera(opts: CameraOptions) {
       if (pts.size === 1) {
         g.target = e.target
         g.type = e.pointerType
+        if (optsRef.current.grab?.(e.target)) {
+          g.mode = "grab"
+          vp.dataset.grabbing = "true"
+          try {
+            vp.setPointerCapture(e.pointerId)
+          } catch {
+            /* synthetic pointer */
+          }
+          optsRef.current.onGrab?.(toWorld(q), "move")
+          return
+        }
         beginPan(q.x, q.y, "pending")
       } else if (pts.size === 2) {
         const { mid, dist } = two()
@@ -323,6 +343,10 @@ export function useCamera(opts: CameraOptions) {
       }
       const q = local(e)
       pts.set(e.pointerId, q)
+      if (g.mode === "grab") {
+        optsRef.current.onGrab?.(toWorld(q), "move")
+        return
+      }
       if (g.mode === "pinch" && pts.size >= 2) {
         const { mid, dist } = two()
         const s = g.start.s * (dist / g.dist)
@@ -377,9 +401,17 @@ export function useCamera(opts: CameraOptions) {
 
     const onUp = (e: PointerEvent, cancelled = false) => {
       if (!pts.has(e.pointerId)) return
+      if (g.mode === "grab") {
+        const q = pts.get(e.pointerId)!
+        pts.delete(e.pointerId)
+        g.mode = "idle"
+        delete vp.dataset.grabbing
+        optsRef.current.onGrab?.(toWorld(q), "end")
+        return
+      }
       const wasTap = !cancelled && g.mode === "pending" && pts.size === 1
       pts.delete(e.pointerId)
-      if (wasTap) optsRef.current.onTap?.(g.target)
+      if (wasTap) optsRef.current.onTap?.(g.target, toWorld({ x: g.sx, y: g.sy }))
       if (g.mode === "pinch") {
         if (pts.size === 1) {
           const [rest] = [...pts.values()]

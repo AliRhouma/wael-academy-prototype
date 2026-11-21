@@ -3,15 +3,17 @@ import { diamond, HALF_H, HALF_W, hash, iso, poly, round, TILE_W } from "./iso"
 import { C, shade } from "./palette"
 import { roadMask, roadShape, sidePoint, SIDES, type Side } from "./roads"
 import { PLANET, planetDist, type Ground as GroundKind, type TownShape } from "./townLayout"
+import undersideArt from "@/assets/planet/underside.webp"
 
 /**
  * The ground, in one of two shapes (`TownShape`), with the same tiles on top —
  * grass, forest floor, plaza paving and auto-tiled roads with curbs, lane
  * dashes and zebra crossings:
  *  - `island`: the map's slab, a diorama block with a grass lip and soil sides;
- *  - `planet`: a small round planet — a rounded underside (grass lip, soil
- *    strata, stones), the disc of tiles clipped to its rim, and a soft sphere
- *    shading over the disc so it reads as curved.
+ *  - `planet`: a small round planet — its rocky underside is Scenario art (the
+ *    town's style: grass lip, earth strata, stones, crystals, hanging roots),
+ *    the disc of tiles clipped to its rim, and a soft sphere shading over the
+ *    disc so it reads as curved.
  * Static — memoised once per shape.
  */
 const SLAB = 26
@@ -21,14 +23,27 @@ const SLAB = 26
  * an axis-aligned ellipse: rx = r·√2·HALF_W, ry = r·√2·HALF_H.
  */
 const c0 = iso(PLANET.gx, PLANET.gy)
+const RX = PLANET.r * Math.SQRT2 * HALF_W
+const RY = PLANET.r * Math.SQRT2 * HALF_H
+
+/**
+ * The underside art (`assets/planet/underside.webp`, Scenario): an empty
+ * floating island whose top was rendered as a flat magenta ellipse, then
+ * recoloured to the town's grass. These are that ellipse's centre and radii in
+ * the image's px — the image is scaled so that ellipse lands exactly on the
+ * town's disc, which then covers it.
+ */
+const UNDERSIDE = { w: 1400, h: 1161, cx: 686.8, cy: 317.4, rx: 684.7, ry: 315.4 }
+const US_X = RX / UNDERSIDE.rx
+const US_Y = RY / UNDERSIDE.ry
+
 export const PLANET_PX = {
   cx: c0.x,
   cy: c0.y,
-  rx: PLANET.r * Math.SQRT2 * HALF_W,
-  ry: PLANET.r * Math.SQRT2 * HALF_H,
-  lip: 9, // the grass edge seen under the rim
-  /** how far the round underside hangs below the rim's front edge — rx·0.92 − ry makes it nearly a half-circle, so the whole outline reads as a sphere */
-  depth: PLANET.r * Math.SQRT2 * HALF_W * 0.92 - PLANET.r * Math.SQRT2 * HALF_H,
+  rx: RX,
+  ry: RY,
+  /** how far the underside hangs below the rim's front edge (from the art) */
+  depth: (UNDERSIDE.h - UNDERSIDE.cy) * US_Y - RY,
 }
 
 export const GroundLayer = memo(function GroundLayer({ ground, shape }: { ground: GroundKind[][]; shape: TownShape }) {
@@ -113,73 +128,22 @@ export const GroundLayer = memo(function GroundLayer({ ground, shape }: { ground
 })
 
 /**
- * The planet's rounded underside: the grass lip under the front rim, then
- * soil and rock strata that follow the rim's curve into a deep, round bottom,
- * a few embedded stones, and a sideways light (lit left, shaded right).
+ * The planet's underside — the Scenario art, placed so its (recoloured) top
+ * ellipse sits exactly under the town's disc: the rocky bowl, its strata,
+ * stones, crystals and roots hang below the rim, lit from the top left.
  */
 function PlanetBody() {
-  const { cx, cy, rx, ry, lip, depth } = PLANET_PX
-  const L = cx - rx
-  const R = cx + rx
-  const rb = ry + depth // vertical radius of the round underside, from the rim's centre line
-  // the lower half of an ellipse centred on the axis, from left to right (via the front)
-  const arc = (y: number, w: number, h: number) => `M${round(cx - w)} ${round(y)}A${round(w)} ${round(h)} 0 0 0 ${round(cx + w)} ${round(y)}`
-  // from the rim, around the round bottom, and back
-  const body = `${arc(cy, rx, ry)}A${round(rx)} ${round(rb)} 0 0 1 ${round(L)} ${round(cy)}Z`
-  // where the bowl's edge is at height y below the rim's centre line
-  const halfWidth = (y: number) => rx * Math.sqrt(Math.max(0, 1 - Math.pow((y - cy) / rb, 2)))
-  // strata: arcs parallel to the rim, each starting where it meets the bowl's edge
-  const strata = [
-    { off: 46, color: shade(C.soil, -0.08) },
-    { off: 120, color: shade(C.soil, -0.2) },
-    { off: 210, color: shade(C.wood, 0.12) },
-    { off: 310, color: shade(C.wood, -0.18) },
-    { off: 400, color: shade(C.wood, -0.42) }, // the dark core
-  ]
-  const band = (off: number) => {
-    const y = cy + off
-    const w = halfWidth(y)
-    return `${arc(y, w, ry * (w / rx))}L${round(R + 40)} ${round(cy + rb + 40)}L${round(L - 40)} ${round(cy + rb + 40)}Z`
-  }
-  // stones, scattered between the rim and the bottom
-  const stones: ReactNode[] = []
-  for (let i = 0; i < 30; i++) {
-    const u = (hash(i, 5, 31) * 2 - 1) * 0.82
-    const t = hash(i, 9, 37)
-    const x = cx + u * rx
-    const k = Math.sqrt(Math.max(0, 1 - u * u))
-    const yTop = cy + ry * k + lip + 14
-    const yBot = cy + rb * k - 26
-    if (yBot <= yTop) continue
-    const y = yTop + t * (yBot - yTop)
-    const r = 5 + hash(i, 13, 41) * 10
-    stones.push(<ellipse key={i} cx={round(x)} cy={round(y)} rx={round(r)} ry={round(r * 0.7)} fill={shade(C.rock, t > 0.5 ? -0.6 : -0.3)} stroke={C.ink} strokeOpacity={0.2} strokeWidth={1} />)
-  }
+  const { cx, cy } = PLANET_PX
   return (
-    <g>
-      <defs>
-        <clipPath id="map-planet-body">
-          <path d={body} />
-        </clipPath>
-        {/* a sphere's light: bright upper-left, deep shade lower-right */}
-        <radialGradient id="map-planet-side" cx="0.3" cy="0.15" r="0.95">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.2" />
-          <stop offset="0.45" stopColor="#ffffff" stopOpacity="0" />
-          <stop offset="1" stopColor={C.deep} stopOpacity="0.55" />
-        </radialGradient>
-      </defs>
-      <g clipPath="url(#map-planet-body)">
-        <rect x={L - 10} y={cy - 10} width={rx * 2 + 20} height={rb + 60} fill={C.soil} />
-        {strata.map((st) => (
-          <path key={st.off} d={band(st.off)} fill={st.color} />
-        ))}
-        {stones}
-        {/* the grass lip just under the rim */}
-        <path d={`${arc(cy, rx, ry)}L${round(R)} ${round(cy + lip)}A${round(rx)} ${round(ry)} 0 0 1 ${round(L)} ${round(cy + lip)}Z`} fill={C.grassDeep} />
-        <rect x={L - 10} y={cy - 10} width={rx * 2 + 20} height={rb + 60} fill="url(#map-planet-side)" />
-      </g>
-      <path d={body} fill="none" stroke={C.ink} strokeOpacity={0.22} strokeWidth={1.5} />
-    </g>
+    <image
+      href={undersideArt}
+      x={round(cx - UNDERSIDE.cx * US_X)}
+      y={round(cy - UNDERSIDE.cy * US_Y)}
+      width={round(UNDERSIDE.w * US_X)}
+      height={round(UNDERSIDE.h * US_Y)}
+      preserveAspectRatio="none"
+      pointerEvents="none"
+    />
   )
 }
 

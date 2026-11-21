@@ -83,6 +83,7 @@ export function Wael3D({
   poses,
   blink = true,
   shadow = true,
+  stand = false,
   className,
   imgClassName,
 }: {
@@ -91,6 +92,8 @@ export function Wael3D({
   poses?: readonly WaelPose[]
   blink?: boolean
   shadow?: boolean
+  /** Stand him on a small stone plinth (over busy scenery) instead of a plain floor shadow. */
+  stand?: boolean
   /** Size and place the 2:3 box (give it a height or a width). */
   className?: string
   imgClassName?: string
@@ -102,7 +105,19 @@ export function Wael3D({
     // direction must apply to it; only the inside is physical (dir=ltr) for the shadow maths
     <div className={cn("relative aspect-[2/3]", className)}>
       <div className="absolute inset-0" dir="ltr">
-      {shadow && (
+      {/* his own little plinth — the town's cream stone with the navy tile ring, so he always stands
+          on his spot in front of the town, whatever building the camera puts behind him. Literal
+          colours: they are the town art's (painted, not themed — they must not flip in dark mode). */}
+      {stand && (
+        <div aria-hidden className="absolute left-[16%] top-[89.6%] h-[17%] w-[68%]">
+          <div className="absolute inset-x-[-6%] top-[30%] h-full rounded-[50%] bg-[radial-gradient(closest-side,rgb(0_0_0/.35),transparent)] blur-[3px]" />
+          <div className="absolute inset-x-0 top-[18%] h-[82%] rounded-[50%] bg-[linear-gradient(90deg,#c9b48f,#e8d8b9_45%,#b59d74)]" />
+          <div className="absolute inset-x-0 top-0 h-[82%] rounded-[50%] border-[3px] border-[#22306a] bg-[radial-gradient(70%_70%_at_42%_38%,#fbf3e2,#eadbbd)] shadow-[inset_0_-3px_0_rgb(0_0_0/.08)]">
+            <div className="absolute inset-[16%] rounded-[50%] border-2 border-dashed border-[#22306a]/35" />
+          </div>
+        </div>
+      )}
+      {shadow && !stand && (
         <div
           aria-hidden
           className="absolute left-[27%] top-[93.5%] h-[6%] w-[46%] rounded-[50%]"

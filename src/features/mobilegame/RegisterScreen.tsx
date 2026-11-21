@@ -4,7 +4,7 @@ import { AlertCircle, Eye, EyeOff, MessageSquareText } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { sfx } from "@/features/student-v2/sound"
 import { useAuth } from "@/stores/useAuth"
-import { matiereKey } from "@/data/matiere"
+import { matiereOf } from "@/data/matiere"
 import { DEMO_CODE, LEVELS, MIN_PASSWORD, RESEND_AFTER_S, normalizePhone, phoneTaken, register } from "@/features/auth/auth"
 import { gInput } from "@/features/game/shared/ui"
 import { useGamePlatform } from "./MobileGameLayout"
@@ -161,7 +161,7 @@ export default function RegisterScreen() {
         <WaelAside
           say={
             finished && subject
-              ? `نحفظولك ${matiereKey(subject)} · ${right}/${total} · +${points} نقطة. ما تضيّعش مدينتك!`
+              ? `نحفظولك ${matiereOf(subject)} · ${right}/${total} · +${points} نقطة. ما تضيّعش مدينتك!`
               : "مدينتك، نقاطك والدوري: نحفظوهم في كونط."
           }
           tone="yay"

@@ -31,6 +31,7 @@ export const ART_OF_KIND: Record<BuildingKind, string> = {
   arena: "arena",
   house: "house",
   shop: "shop",
+  tower: "tower", // each tower names its own art: `tower_<subject>` (townLayout.townFor)
 }
 export const artNameOf = (b: Building) => b.art ?? ART_OF_KIND[b.kind]
 
@@ -83,6 +84,7 @@ export function wallHeight(b: Building): number {
     case "lab":
       return 34 + L * 4
     case "mathTower":
+    case "tower":
       return 62 + L * 12
     case "music":
       return 30 + L * 3
@@ -112,6 +114,7 @@ export function topHeight(b: Building): number {
     case "lab":
       return H + 30
     case "mathTower":
+    case "tower":
       return H + 22 + 26
     case "music":
       return H + 24
@@ -148,6 +151,7 @@ export function BuildingArt({ b }: { b: Building }) {
     case "lab":
       return <Lab b={b} f={f} />
     case "mathTower":
+    case "tower": // a subject tower without its delivered art yet: the code-drawn tower
       return <MathTower b={b} f={f} />
     case "music":
       return <Music b={b} f={f} />

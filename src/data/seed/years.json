@@ -84,6 +84,14 @@
     "order": 1205
   },
   {
+    "id": "y-3-sport",
+    "name": "ثالثة ثانوي — رياضة",
+    "cycle": "secondaire",
+    "level": "ثالثة ثانوي",
+    "section": "رياضة",
+    "order": 1206
+  },
+  {
     "id": "y-bac-math",
     "name": "باك — رياضيات",
     "cycle": "bac",
@@ -130,5 +138,13 @@
     "level": "باك",
     "section": "علوم إعلامية",
     "order": 2005
+  },
+  {
+    "id": "y-bac-sport",
+    "name": "باك — رياضة",
+    "cycle": "bac",
+    "level": "باك",
+    "section": "رياضة",
+    "order": 2006
   }
 ]
