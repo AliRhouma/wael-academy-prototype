@@ -1,0 +1,107 @@
+/* ==========================================================================
+   Tous les exercices — all.css  (builds on core.css tokens and pieces)
+   ========================================================================== */
+.exa-page { max-width: 1180px; }
+.exa-back {
+  display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 2px;
+  font-size: 14px; font-weight: 800; color: var(--ex-brand-ink); text-decoration: none;
+}
+.exa-back:hover { text-decoration: underline; }
+
+/* sticky bar: filters + progress */
+.exa-sticky {
+  position: sticky; top: 0; z-index: 20;
+  margin: 0 -16px; padding: max(8px, env(safe-area-inset-top)) 16px 10px;
+  background: rgb(255 255 255 / .86); /* same glass as the gallery's filter bar */
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--ex-line);
+}
+.exa-filters { position: static; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.exa-progress { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.exa-progress .ex-bar { height: 12px; min-width: 60px; }
+.exa-progress-n { flex: none; font-size: 13px; font-weight: 700; color: var(--ex-muted); font-variant-numeric: tabular-nums; }
+.exa-progress-n b { color: var(--ex-ink); font-weight: 900; }
+.exa-progress-n b.is-ok { color: var(--ex-ok); }
+.exa-jump { flex: none; }
+.exa-jump .ex-input { min-height: 40px; padding-block: 6px; font-size: 14px; font-weight: 700; max-width: 210px; }
+@media (max-width: 639px) {
+  .exa-progress { flex-wrap: wrap; row-gap: 6px; }
+  .exa-progress .ex-bar { flex: 1 1 100%; order: -1; }
+  .exa-jump { margin-inline-start: auto; }
+  .exa-jump .ex-input { max-width: 170px; }
+}
+
+/* layout: table of contents on wide screens */
+.exa-layout { display: block; }
+.exa-toc { display: none; }
+@media (min-width: 1080px) {
+  .exa-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; align-items: start; }
+  .exa-toc {
+    display: block; position: sticky; top: var(--exa-sticky-h, 150px);
+    max-height: calc(100vh - var(--exa-sticky-h, 150px) - 16px); overflow-y: auto;
+    padding: 22px 4px 16px 0; scrollbar-width: thin;
+  }
+  .exa-progress .exa-jump { display: none; }
+}
+.exa-toc-fam + .exa-toc-fam { margin-top: 14px; }
+.exa-toc-fam .ex-label { margin: 0 0 4px; }
+.exa-toc-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 10px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--ex-ink); text-decoration: none;
+}
+.exa-toc-link b { font-size: 12px; font-weight: 800; color: var(--ex-muted); font-variant-numeric: tabular-nums; }
+.exa-toc-link:hover { background: #e6f6f8; color: var(--ex-brand-ink); }
+
+/* families and types */
+.exa-main { min-width: 0; max-width: 760px; }
+.exa-family { margin-top: 28px; }
+.exa-famsub { margin: -6px 0 6px; }
+.exa-type { margin-top: 22px; scroll-margin-top: calc(var(--exa-sticky-h, 150px) + 12px); }
+.exa-type-head {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 0 12px; border-top: 2px solid var(--ex-line);
+}
+.exa-typeicon { width: 48px; height: 48px; border-radius: 14px; }
+.exa-typeicon svg { width: 28px; height: 28px; }
+.exa-type[data-family="maths-sciences"] .exa-typeicon { background: #edeafc; color: #5a35ae; }
+.exa-type[data-family="langues-humanites"] .exa-typeicon { background: var(--ex-cream); color: var(--ex-edge-gold); }
+.exa-type[data-family="tech-eco-sport"] .exa-typeicon { background: #e9eef8; color: var(--ex-navy); }
+.exa-type-head .ex-blurb { margin-top: 2px; }
+.exa-typemeta { margin: 4px 0 0; display: flex; gap: 10px; align-items: baseline; }
+.exa-typecount { font-size: 12.5px; font-weight: 800; color: var(--ex-brand-ink); }
+
+/* one exercise card */
+.exa-items { display: flex; flex-direction: column; gap: 14px; }
+.exa-card {
+  background: var(--ex-card); border: 2px solid var(--ex-line); border-radius: 20px;
+  box-shadow: 0 4px 0 var(--ex-edge-tile);
+  overflow: hidden;
+  transition: border-color 200ms;
+}
+.exa-card.is-ok { border-color: var(--ex-edge-ok); }
+.exa-card.is-ko { border-color: var(--ex-red); }
+.exa-meta { padding: 14px 16px 0; }
+.exa-n { font-size: 12px; font-weight: 800; color: var(--ex-muted); font-variant-numeric: tabular-nums; }
+.exa-stage { padding: 10px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+.exa-stage .ex-prompt { font-size: 18px; }
+.exa-card.is-rtl .ex-prompt { font-size: 19px; }
+.exa-card .ex-host { min-height: 80px; }
+.exa-foot {
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 12px 16px 14px; border-top: 2px solid var(--ex-line); background: #fafcfd;
+}
+.exa-foot:empty { display: none; }
+.exa-foot.is-ok { background: var(--ex-ok-bg); border-color: transparent; }
+.exa-foot.is-ko { background: var(--ex-ko-bg); border-color: transparent; }
+.exa-check { width: 100%; min-height: 48px; text-transform: uppercase; letter-spacing: .04em; }
+.exa-foot .ex-verdict-text { max-height: none; }
+.exa-foot .ex-verdict h3 { font-size: 18px; }
+.exa-foot .ex-verdict-icon { width: 40px; height: 40px; }
+.exa-foot .ex-verdict-icon svg { width: 22px; height: 22px; }
+.exa-again { align-self: flex-start; }
+@media (min-width: 640px) {
+  .exa-foot { flex-direction: row; align-items: center; justify-content: space-between; }
+  .exa-check { width: auto; min-width: 180px; margin-inline-start: auto; }
+  .exa-foot .ex-verdict { flex: 1; }
+  .exa-again { align-self: center; flex: none; }
+}

@@ -838,10 +838,16 @@
     addItems: addItems,
     dnd: dnd,
     sfx: function (n) { Sound.play(n); },
+    isMuted: function () { return Sound.isMuted(); },
+    setMuted: function (m) { Sound.setMuted(m); },
     types: function () { return order.map(function (t) { return types[t]; }); },
     open: openPlayer,
     subjects: SUBJECTS,
+    subjectOrder: SUBJECT_ORDER,
     levels: LEVELS,
+    families: FAMILIES,
+    icons: ICONS,
+    glyphs: GLYPH,
     util: { h: h, svg: svg, shuffle: shuffle, norm: norm, parseNum: parseNum, fmt: fmt, approx: approx, uid: uid, clamp: clamp }
   };
 

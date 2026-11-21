@@ -142,6 +142,9 @@
     }
     function onKey(e) {
       if (host.classList.contains('ex-locked')) return;
+      // on the all-in-one page many MCQs share the document: only the one holding focus listens
+      var scope = host.closest('[data-ex-keyscope]');
+      if (scope && !scope.contains(document.activeElement)) return;
       var tg = e.target && e.target.tagName;
       if (tg === 'INPUT' || tg === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
       var d = parseInt(e.key, 10);

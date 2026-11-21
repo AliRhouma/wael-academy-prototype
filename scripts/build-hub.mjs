@@ -60,7 +60,8 @@ for (const file of walk(DOCS)) {
   } else if (ext === ".html") {
     hubUrl.set(file, url)
     htmlPages.push({ src: file, out: join(OUT, rel(file)) })
-  } else if (!SKIP_EXT.has(ext)) {
+  } else if (!SKIP_EXT.has(ext) || rel(file).startsWith("docs/exercises/")) {
+    // .js under docs/exercises/ is the Atelier's own page code (core.js, kits) — copied so it plays from /hub/
     hubUrl.set(file, url)
     assets.push({ src: file, out: join(OUT, rel(file)) })
   }
@@ -560,6 +561,7 @@ footer{margin-top:48px;padding-top:18px;border-top:2px solid var(--line);font-si
   <div class="starts">
     <a class="start primary" href="/student-v2"><span class="ico" aria-hidden="true">🎓</span><b>Espace élève</b><span>Le cœur du produit, refonte Figma</span></a>
     <a class="start" href="/mobilegame"><span class="ico" aria-hidden="true">🎮</span><b>Le jeu — téléphone</b><span>En paysage, wael en 3D, le défi puis la ville</span></a>
+    <a class="start" href="/hub/docs/exercises/all.html"><span class="ico" aria-hidden="true">🧩</span><b>Tous les exercices</b><span>Les 209 exercices jouables, à la suite sur une page</span></a>
     <a class="start" href="/webgame"><span class="ico" aria-hidden="true">🕹️</span><b>Le jeu — web</b><span>La même aventure dans le navigateur</span></a>
     <a class="start" href="/mobile"><span class="ico" aria-hidden="true">📱</span><b>Les deux téléphones</b><span>iPhone 13 Pro Max et Galaxy A55</span></a>
     <a class="start" href="/roles"><span class="ico" aria-hidden="true">👥</span><b>Choisir un rôle</b><span>Admin, prof, parent, élève</span></a>

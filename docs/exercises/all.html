@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tous les exercices — Wael Academy</title>
+  <meta name="description" content="Les 209 exercices de l'atelier, jouables à la suite sur une seule page.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="core.css">
+  <link rel="stylesheet" href="all.css">
+</head>
+<body>
+  <div class="ex-page exa-page" data-exa-app>
+    <header class="ex-top">
+      <div>
+        <a class="exa-back" href="index.html">← Retour à la galerie</a>
+        <h1 class="ex-title">Tous les exercices</h1>
+        <p class="ex-sub">Les exercices de l’atelier à la suite, sur une seule page. Fais-les dans l’ordre que tu veux : chacun se vérifie seul et peut se recommencer.</p>
+      </div>
+      <div class="ex-row" style="gap:10px">
+        <div class="ex-counters" data-exa-counters></div>
+        <button class="ex-btn ex-btn--icon ex-btn--ghost" type="button" data-exa-mute></button>
+      </div>
+    </header>
+
+    <div class="exa-sticky" data-exa-sticky>
+      <nav class="ex-filters exa-filters" data-exa-filters aria-label="Filtres"></nav>
+      <div class="exa-progress">
+        <div class="ex-bar" role="progressbar" aria-label="Exercices faits" data-exa-bar><div class="ex-bar-fill"></div></div>
+        <span class="exa-progress-n" data-exa-progress></span>
+        <label class="exa-jump">
+          <span class="ex-sr">Aller à un type d’exercice</span>
+          <select class="ex-input" data-exa-jump></select>
+        </label>
+      </div>
+    </div>
+
+    <div class="exa-layout">
+      <aside class="exa-toc" data-exa-toc aria-label="Sommaire"></aside>
+      <main class="exa-main" data-exa-list></main>
+    </div>
+
+    <p class="ex-foot">Prototype local · sans réseau ni compte · les réponses ne sont pas enregistrées.</p>
+  </div>
+
+  <script src="core.js"></script>
+  <script src="kit/generic.js"></script>
+  <script src="kit/maths-sciences.js"></script>
+  <script src="kit/langues-humanites.js"></script>
+  <script src="kit/tech-eco-sport.js"></script>
+  <script src="all.js"></script>
+</body>
+</html>
