@@ -55,6 +55,8 @@ const STONES = ["الترحيب", "المستوى", "المادة", "التحد�
 
 export function WorldStage() {
   const seg = useLocation().pathname.split("/")[2] ?? "bienvenue"
+  // the account step is a pop-up with its own وائل peeking over it: the stage's وائل, line and tower step aside
+  const solo = seg === "inscription"
   const cam = CAMERA[seg] ?? CAMERA.bienvenue
   const [wael, setWael] = useState<Say>({ say: "", tone: "calm", pose: "wave" })
   const [step, setStep] = useState(1)
@@ -112,7 +114,7 @@ export function WorldStage() {
           style={{ paddingTop: "var(--gs-top)", paddingLeft: "var(--gs-left)", paddingRight: "var(--gs-right)", paddingBottom: "var(--gs-bottom)" }}
         >
           {/* the quest path — four stones, lit as the student goes */}
-          <ol aria-label="التقدّم" className="world-quest pointer-events-none absolute inset-x-0 top-[calc(var(--gs-top)+12px)] z-20 mx-auto flex w-max items-center gap-1.5">
+          <ol aria-label="التقدّم" hidden={solo} className="world-quest pointer-events-none absolute inset-x-0 top-[calc(var(--gs-top)+12px)] z-20 mx-auto flex w-max items-center gap-1.5">
             {STONES.map((label, k) => {
               const lit = k < done
               const current = k === done && done < 4
@@ -135,27 +137,29 @@ export function WorldStage() {
           </ol>
 
           {/* وائل — on the end side, the same spot on every step; his line above him */}
-          <WaelLine say={wael.say} tone={wael.tone} />
+          {!solo && <WaelLine say={wael.say} tone={wael.tone} />}
           {/* he stands on his own plinth: the town behind him moves with the camera, his ground doesn't.
               Once a subject is picked, ITS tower rises behind him (same art as the town), a touch toward
               the side his « present » hand points to; keyed by tower, so another pick raises another. */}
           {/* the tower takes وائل's spot (same box) UNDER the step's content (no z-index, before the
               Outlet): the choice tiles stay on top of it. وائل steps inward off its plinth and turns to
               present it (mirrored: his « present » hand then points at the tower). */}
-          {towerSrc && (
+          {towerSrc && !solo && (
             <div className="pointer-events-none absolute bottom-[calc(var(--gs-bottom)+6%)] end-[calc(var(--gs-left)+1%)] aspect-[2/3] h-[60%]">
               <TowerBehind key={towerKey} src={towerSrc} knocks={knocks} />
             </div>
           )}
-          <Wael3D
-            pose={wael.pose}
-            poses={wael.poses}
-            stand
-            className={cn(
-              "world-wael pointer-events-none absolute bottom-[calc(var(--gs-bottom)+6%)] end-[calc(var(--gs-left)+1%)] z-10 h-[60%] motion-safe:transition-[translate,scale] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(.2,.8,.2,1)]",
-              towerSrc && "-scale-x-100 rtl:translate-x-[36%] ltr:-translate-x-[36%]",
-            )}
-          />
+          {!solo && (
+            <Wael3D
+              pose={wael.pose}
+              poses={wael.poses}
+              stand
+              className={cn(
+                "world-wael pointer-events-none absolute bottom-[calc(var(--gs-bottom)+6%)] end-[calc(var(--gs-left)+1%)] z-10 h-[60%] motion-safe:transition-[translate,scale] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(.2,.8,.2,1)]",
+                towerSrc && "-scale-x-100 rtl:translate-x-[36%] ltr:-translate-x-[36%]",
+              )}
+            />
+          )}
 
           <Outlet />
         </div>

@@ -560,7 +560,7 @@ footer{margin-top:48px;padding-top:18px;border-top:2px solid var(--line);font-si
   <p class="host" id="host"></p>
   <div class="starts">
     <a class="start primary" href="/student-v2"><span class="ico" aria-hidden="true">🎓</span><b>Espace élève</b><span>Le cœur du produit, refonte Figma</span></a>
-    <a class="start" href="/mobilegame"><span class="ico" aria-hidden="true">🎮</span><b>Le jeu — téléphone</b><span>En paysage, wael en 3D, le défi puis la ville</span></a>
+    <a class="start" href="/mobilegame"><span class="ico" aria-hidden="true">🎮</span><b>Le jeu — téléphone</b><span>Écran de chargement, ton niveau, puis Wael te fait restaurer ta première tour</span></a>
     <a class="start" href="/hub/docs/exercises/all.html"><span class="ico" aria-hidden="true">🧩</span><b>Tous les exercices</b><span>Les 209 exercices jouables, à la suite sur une page</span></a>
     <a class="start" href="/webgame"><span class="ico" aria-hidden="true">🕹️</span><b>Le jeu — web</b><span>La même aventure dans le navigateur</span></a>
     <a class="start" href="/mobile"><span class="ico" aria-hidden="true">📱</span><b>Les deux téléphones</b><span>iPhone 13 Pro Max et Galaxy A55</span></a>

@@ -143,7 +143,7 @@ function useFitScale(platform: GamePlatform) {
   const { spec } = LANDSCAPE[platform]
   const ow = spec.screen.h + spec.bezel.top + spec.bezel.bottom
   const oh = spec.screen.w + 2 * spec.bezel.side
-  const calc = () => Math.min(1, (window.innerWidth - 48) / ow, (window.innerHeight - 170) / oh)
+  const calc = () => Math.min(1, (window.innerWidth - 48) / ow, (window.innerHeight - 110) / oh)
   const [scale, setScale] = useState(calc)
   useEffect(() => {
     const on = () => setScale(calc())
@@ -175,10 +175,10 @@ export default function MobileGameLayout() {
   const framed = useMedia("(hover: hover) and (pointer: fine) and (min-width: 960px) and (min-height: 540px)")
   const portrait = useMedia("(orientation: portrait)")
   const [pastRotate, setPastRotate] = useState(false)
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   // Seeded from « ?device=galaxy » (shareable), then kept in state: the layout
   // stays mounted while the screens change, so links needn't carry the param.
-  const [chosen, setChosen] = useState<GamePlatform>(() => (params.get("device") === "galaxy" ? "android" : "ios"))
+  const [chosen] = useState<GamePlatform>(() => (params.get("device") === "galaxy" ? "android" : "ios"))
   const scale = useFitScale(chosen)
   const realPlatform: GamePlatform = /android/i.test(navigator.userAgent) ? "android" : "ios"
 
@@ -187,30 +187,7 @@ export default function MobileGameLayout() {
     return (
       <PlatformCtx.Provider value={chosen}>
         <div className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-v2-chapter px-6 py-8">
-          <div role="radiogroup" aria-label="الجهاز" className="flex rounded-2xl border-2 border-white/15 bg-white/10 p-1">
-            {(["ios", "android"] as const).map((p) => (
-              <button
-                key={p}
-                type="button"
-                role="radio"
-                aria-checked={chosen === p}
-                data-uisfx="select"
-                onClick={() => {
-                  setChosen(p)
-                  const next = new URLSearchParams(params)
-                  if (p === "android") next.set("device", "galaxy")
-                  else next.delete("device")
-                  setParams(next, { replace: true })
-                }}
-                className={cn(
-                  "min-h-10 rounded-xl px-4 text-[calc(8.5px*var(--ts))] font-bold transition",
-                  chosen === p ? "bg-v2-cta text-v2-on-cta shadow-[0_3px_0_var(--v2-edge-cta,#5bcd3f)]" : "text-white/75 hover:text-white",
-                )}
-              >
-                {LANDSCAPE[p].label}
-              </button>
-            ))}
-          </div>
+          {/* the iPhone / Galaxy switch is hidden for the demo; the device still comes from « ?device=galaxy » */}
           <LandscapePhone platform={chosen} scale={scale}>
             <Outlet />
           </LandscapePhone>

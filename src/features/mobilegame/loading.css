@@ -1,0 +1,56 @@
+/*
+ * The loading screen (LoadingScreen.tsx): the key art drifts in very slowly,
+ * the logo drops in, the level question rises over the bar, the bar shimmers.
+ * Only transform / opacity animate; nothing moves under reduced motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .ld-art {
+    animation: ld-drift 18s ease-out both;
+  }
+  .ld-logo {
+    animation: ld-drop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 120ms both;
+  }
+  .ld-pick {
+    animation: ld-rise 320ms cubic-bezier(0.22, 0.9, 0.3, 1) both;
+  }
+  .ld-pick .ld-tile {
+    animation: ld-rise 260ms cubic-bezier(0.22, 0.9, 0.3, 1) both;
+    animation-delay: calc(80ms + var(--i, 0) * 50ms);
+  }
+  /* a soft light running along the filled bar */
+  .ld-fill {
+    background-image: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%);
+    background-size: 200% 100%;
+    animation: ld-shine 1.4s linear infinite;
+  }
+}
+
+@keyframes ld-drift {
+  from {
+    scale: 1.08;
+  }
+  to {
+    scale: 1;
+  }
+}
+@keyframes ld-drop {
+  from {
+    opacity: 0;
+    translate: 0 -14px;
+    scale: 0.9;
+  }
+}
+@keyframes ld-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@keyframes ld-shine {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}

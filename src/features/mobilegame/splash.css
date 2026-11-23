@@ -20,10 +20,20 @@
   .sp-enter .sp-wael {
     animation: sp-wael 320ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
     transform-origin: 50% 100%;
+    animation-delay: calc(var(--i, 0) * 70ms);
   }
   .sp-enter .sp-text {
     animation: sp-rise 240ms cubic-bezier(0.22, 0.9, 0.3, 1) backwards;
     animation-delay: calc(120ms + var(--i, 0) * 40ms);
+  }
+  /* the dialogue pops in from وائل's side once he is up */
+  .sp-enter .sp-say {
+    animation: sp-pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    animation-delay: 320ms;
+    transform-origin: 40% 100%;
+  }
+  [dir="ltr"] .sp-enter .sp-say {
+    transform-origin: 60% 100%;
   }
   .sp-enter .sp-chip {
     animation: sp-pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;

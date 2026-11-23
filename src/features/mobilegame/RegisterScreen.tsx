@@ -7,9 +7,11 @@ import { useAuth } from "@/stores/useAuth"
 import { matiereOf } from "@/data/matiere"
 import { DEMO_CODE, LEVELS, MIN_PASSWORD, RESEND_AFTER_S, normalizePhone, phoneTaken, register } from "@/features/auth/auth"
 import { gInput } from "@/features/game/shared/ui"
+import waelPeek from "@/assets/characters/web/wael_peek.webp"
 import { useGamePlatform } from "./MobileGameLayout"
 import { usePlatformUi } from "./platformUi"
-import { FlowScreen, STEPS, WaelAside, useGameShake, usePlatformCorners } from "./onboarding/parts"
+import { GameDialog } from "./GameDialog"
+import { FlowScreen, STEPS, useGameShake, usePlatformCorners } from "./onboarding/parts"
 import { useOnboarding, useScore } from "./onboarding/flow"
 
 /**
@@ -23,10 +25,23 @@ import { useOnboarding, useScore } from "./onboarding/flow"
  *      left-to-right; the "SMS" arrives as a banner at the top of the phone
  *      (tap it to fill, as the system's code suggestion would); paste fills
  *      all six; a wrong code shakes and clears; « أرجع ابعث الكود » after 60 s
- *   3. a password (the app signs in with it, like /connexion) and, under 18,
- *      a parent's number — consent is the law's ask (docs/onboarding/ux-best-practices.md)
- * The level comes from the game; asked only when the student skipped it.
+ *   3. a password (the app signs in with it, like /connexion) and, optional,
+ *      a parent's number (docs/onboarding/ux-best-practices.md)
+ * The level comes from the loading screen's question, pre-filled on the first
+ * step and changeable there.
+ *
+ * Laid out as a pop-up in the middle of the dimmed town, وائل peeking over its
+ * top edge (a Scenario render: head, shoulders and fingers curled over the
+ * edge) — his line is the card's subtitle.
  */
+/** The peek render (560 × 429): the straight cut under his shirt sits at 90.6 % of its height — the card's top edge. */
+const PEEK = { w: 124, ratio: 429 / 560, edge: 0.9056 }
+/** What وائل says beside his head, per step — one short line. */
+const SAYS: Record<"phone" | "code" | "finish", string> = {
+  phone: "مدينتك ونقاطك نحفظوهم في كونط.",
+  code: "شوف الميساج، فيه الكود.",
+  finish: "آخر حاجة، وتولّي مدينتك متاعك!",
+}
 type Step = "phone" | "code" | "finish"
 const STEP_N: Record<Step, number> = { phone: 1, code: 2, finish: 3 }
 
@@ -51,7 +66,6 @@ export default function RegisterScreen() {
   const [code, setCode] = useState("")
   const [password, setPassword] = useState("")
   const [shown, setShown] = useState(false)
-  const [minor, setMinor] = useState(false)
   const [parent, setParent] = useState("")
   const [levelId, setLevelId] = useState(yearId ?? "")
   const [error, setError] = useState<string | null>(null)
@@ -79,6 +93,7 @@ export default function RegisterScreen() {
     if (name.trim().length < 2) return fail("أكتب اسمك.")
     if (normalizePhone(phone).length !== 8) return fail("نومرو التليفون فيه 8 أرقام.")
     if (phoneTaken(phone)) return fail("النومرو هذا عندو كونط. أدخل بيه.")
+    if (!levelId) return fail("اختار المستوى متاعك.")
     setError(null)
     sfx("send")
     setStep("code")
@@ -109,7 +124,8 @@ export default function RegisterScreen() {
 
   function create(e: FormEvent) {
     e.preventDefault()
-    if (minor && normalizePhone(parent).length !== 8) return fail("أكتب نومرو وليّك (8 أرقام).")
+    // optional — but if it's there, it must be a full number
+    if (parent && normalizePhone(parent).length !== 8) return fail("نومرو الولي فيه 8 أرقام.")
     const res = register({ fullName: name, phone, levelId, password })
     if (!res.ok) return fail(res.error)
     sfx("connect")
@@ -120,7 +136,7 @@ export default function RegisterScreen() {
   const label = "mb-1 block text-[calc(8px*var(--ts))] font-bold text-v2-ink"
   const field = cn(gInput, ui.input, ui.inputText)
   const titles: Record<Step, [string, ReactNode]> = {
-    phone: ["احفظ نتيجتك", "اسمك ونومرو تليفونك، وبرّا."],
+    phone: ["تسجيل الدخول", "اسمك، نومرو تليفونك والمستوى متاعك."],
     code: [
       "ثبّت النومرو",
       <>
@@ -134,14 +150,11 @@ export default function RegisterScreen() {
     <FlowScreen
       step={STEPS.result}
       progress={(STEP_N[step] - 0.5) / 3}
+      center
       back={step === "phone" ? (finished ? "/mobilegame/resultat" : "/mobilegame") : undefined}
       backLabel="رجوع"
       end={
-        step === "phone" ? (
-          <Link viewTransition to="/mobilegame/connexion" data-uisfx="forward" className={cn(ui.link, "text-[calc(8px*var(--ts))] text-v2-cta!")}>
-            عندي كونط
-          </Link>
-        ) : (
+        step === "phone" ? null : (
           <button
             type="button"
             data-uisfx="back"
@@ -155,19 +168,6 @@ export default function RegisterScreen() {
             {step === "code" ? "بدّل النومرو" : "رجوع"}
           </button>
         )
-      }
-      aside={
-        // وائل presents what is being saved, thinks with you while the SMS comes, nods at the last step
-        <WaelAside
-          say={
-            finished && subject
-              ? `نحفظولك ${matiereOf(subject)} · ${right}/${total} · +${points} نقطة. ما تضيّعش مدينتك!`
-              : "مدينتك، نقاطك والدوري: نحفظوهم في كونط."
-          }
-          tone="yay"
-          pose={step === "phone" ? "present" : step === "code" ? "think" : "nod"}
-          poses={["present", "think", "nod"]}
-        />
       }
       overlay={
         sms && (
@@ -198,13 +198,41 @@ export default function RegisterScreen() {
         )
       }
     >
-      {/* the account is a sheet over the town — « don't lose your town » (docs/video-research) */}
-      <div className={cn("min-h-0 flex-1 overflow-y-auto rounded-[22px] border-2 border-v2-ink/20 bg-v2-surface p-3 shadow-[0_10px_28px_rgb(0_0_0/.3)] motion-safe:animate-[game-sheet-up_400ms_cubic-bezier(.2,.8,.2,1)]", shake)}>
+      {/* the account is a pop-up over the dimmed town — « don't lose your town » (docs/video-research) — with
+          وائل peeking over its top edge: the straight cut of the render on the card's border, his fingers over it */}
+      <div className="relative w-[min(560px,84%)]" style={{ marginTop: PEEK.w * PEEK.ratio * PEEK.edge }}>
+        <img
+          src={waelPeek}
+          alt="وائل يطلّ من فوق"
+          draggable={false}
+          className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 select-none motion-safe:animate-[game-rise_420ms_cubic-bezier(.2,.8,.2,1)_120ms_both]"
+          style={{ width: PEEK.w, top: -PEEK.w * PEEK.ratio * PEEK.edge }}
+        />
+        {/* his voice: a small bubble beside his head (the Scenario bubble, whole and mirrored so its tail points
+            back at him), its line following the step; it sits just left of his face, never over it */}
+        <GameDialog
+          key={step}
+          flip
+          className="tut-say-sm pointer-events-none !absolute z-10 motion-safe:animate-[game-pop_320ms_cubic-bezier(.34,1.56,.64,1)_380ms_both]"
+          style={{ width: 160, right: `calc(50% + ${PEEK.w * 0.16}px)`, bottom: `calc(100% + ${PEEK.w * PEEK.ratio * 0.24}px)` }}
+        >
+          <p className="text-[calc(8px*var(--ts))] font-extrabold leading-snug text-[#172e5b]">{SAYS[step]}</p>
+        </GameDialog>
+      <div
+        className={cn(
+          "max-h-[calc(100cqh-210px)] overflow-y-auto rounded-[24px] border-2 border-[#172e5b] bg-white p-3 pt-3 text-center shadow-[0_5px_0_#172e5b] motion-safe:animate-[game-pop_320ms_cubic-bezier(.34,1.56,.64,1)]",
+          // the play skin's panel: white, a flat 2 px navy outline and a solid navy base (#172e5b, light-theme ink
+          // as a literal — the pop-up keeps its colours over the painted town)
+          shake,
+        )}
+      >
         <h1 className="text-[calc(12.5px*var(--ts))] font-black leading-tight text-v2-ink">{titles[step][0]}</h1>
-        <p className="mb-2 text-[calc(7.5px*var(--ts))] text-v2-ink-2">{titles[step][1]}</p>
+        <p className="mb-2 text-[calc(7.5px*var(--ts))] text-v2-ink-2">
+          {step === "phone" && finished && subject ? `نحفظولك ${matiereOf(subject)} · ${right}/${total} · +${points} نقطة. ما تضيّعش مدينتك!` : titles[step][1]}
+        </p>
 
         {step === "phone" && (
-          <form onSubmit={sendCode} noValidate className="grid grid-cols-2 gap-x-3 gap-y-2">
+          <form onSubmit={sendCode} noValidate className="grid grid-cols-2 gap-x-3 gap-y-2 text-start">
             <div>
               <label htmlFor={ids.name} className={label}>
                 اسمك
@@ -229,13 +257,31 @@ export default function RegisterScreen() {
                 />
               </div>
             </div>
-            {error && <ErrorLine text={error} className="col-span-2" />}
-            <div className="col-span-2 flex items-center gap-3">
+            <div>
+              <label htmlFor={ids.level} className={label}>
+                المستوى
+              </label>
+              {/* pre-filled with the level picked on the loading screen; the student can change it here */}
+              <select id={ids.level} className={field} value={levelId} onChange={(e) => setLevelId(e.target.value)}>
+                <option value="">اختار المستوى</option>
+                {LEVELS.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {/* on the level's row (one row less: the pop-up fits the shorter phones) */}
+            <div className="flex items-end justify-between gap-3">
               <button type="submit" className={cn(ui.cta, "text-[calc(9.5px*var(--ts))]")}>
                 ابعثلي الكود
               </button>
-              <span className="text-[calc(7.1px*var(--ts))] text-v2-ink-2">بلا إيميل. النومرو ما يتنشرش.</span>
+              <Link viewTransition to="/mobilegame/connexion" data-uisfx="forward" className={cn(ui.link, "text-[calc(8px*var(--ts))] font-bold text-[#036b7a]!")}>
+                {/* teal as text #036b7a (light-theme --v2-brand-text as a literal: the white card never flips) */}
+                عندي كونط
+              </Link>
             </div>
+            {error && <ErrorLine text={error} className="col-span-2" />}
           </form>
         )}
 
@@ -244,7 +290,7 @@ export default function RegisterScreen() {
             <label htmlFor={ids.code} className="sr-only">
               كود التأكيد
             </label>
-            <div dir="ltr" className="relative flex w-fit gap-2" onClick={() => codeRef.current?.focus()}>
+            <div dir="ltr" className="relative mx-auto flex w-fit gap-2" onClick={() => codeRef.current?.focus()}>
               {Array.from({ length: 6 }, (_, k) => {
                 const active = k === Math.min(code.length, 5)
                 return (
@@ -289,8 +335,8 @@ export default function RegisterScreen() {
         )}
 
         {step === "finish" && (
-          <form onSubmit={create} noValidate className="grid grid-cols-2 gap-x-3 gap-y-2">
-            <div className={cn(!yearId && "col-span-1", yearId && "col-span-2 max-w-[60%]")}>
+          <form onSubmit={create} noValidate className="grid grid-cols-2 gap-x-3 gap-y-2 text-start">
+            <div>
               <label htmlFor={ids.pw} className={label}>
                 كلمة السر
               </label>
@@ -315,54 +361,23 @@ export default function RegisterScreen() {
                 </button>
               </div>
             </div>
-            {!yearId && (
-              <div>
-                <label htmlFor={ids.level} className={label}>
-                  المستوى
-                </label>
-                <select id={ids.level} className={field} value={levelId} onChange={(e) => setLevelId(e.target.value)}>
-                  <option value="">اختار</option>
-                  {LEVELS.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-            <div className="col-span-2 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                aria-pressed={minor}
-                data-uisfx={minor ? "toggle-off" : "toggle-on"}
-                onClick={() => setMinor((m) => !m)}
-                className={cn(
-                  "inline-flex items-center gap-2 rounded-full border-2 px-3 text-[calc(7.5px*var(--ts))] font-bold transition-colors",
-                  ui.target,
-                  minor ? "border-[#5bcd3f] bg-v2-cta text-v2-on-cta" : "border-v2-ink/15 bg-v2-surface text-v2-ink",
-                )}
-              >
-                عمري أقل من 18
-              </button>
-              {minor && (
-                <div className="min-w-[180px] flex-1">
-                  <label htmlFor={ids.parent} className="sr-only">
-                    نومرو الولي
-                  </label>
-                  <input
-                    id={ids.parent}
-                    dir="ltr"
-                    type="tel"
-                    inputMode="numeric"
-                    placeholder="نومرو الولي"
-                    className={cn(field, "tabular-nums")}
-                    value={groupPhone(parent)}
-                    onChange={(e) => setParent(e.target.value.replace(/\D/g, "").slice(0, 8))}
-                  />
-                </div>
-              )}
+            {/* the parent's number: always there, optional (no « under 18 » switch to flip first) */}
+            <div>
+              <label htmlFor={ids.parent} className={label}>
+                نومرو الولي <span className="font-semibold text-v2-ink-2">(اختياري)</span>
+              </label>
+              <input
+                id={ids.parent}
+                dir="ltr"
+                type="tel"
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="29 340 118"
+                className={cn(field, "tabular-nums")}
+                value={groupPhone(parent)}
+                onChange={(e) => setParent(e.target.value.replace(/\D/g, "").slice(0, 8))}
+              />
             </div>
-            {minor && <p className="col-span-2 -mt-1 text-[calc(7.1px*var(--ts))] text-v2-ink-2">نبعثو لوليّك ميساج باش يوافق. تنجم تلعب من توّا.</p>}
             {error && <ErrorLine text={error} className="col-span-2" />}
             <div className="col-span-2">
               <button type="submit" className={cn(ui.cta, "text-[calc(9.5px*var(--ts))]")}>
@@ -371,6 +386,7 @@ export default function RegisterScreen() {
             </div>
           </form>
         )}
+      </div>
       </div>
     </FlowScreen>
   )

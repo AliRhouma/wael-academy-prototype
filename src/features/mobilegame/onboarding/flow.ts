@@ -98,6 +98,9 @@ const MATIERE_OF_TOWER: Record<string, string> = {
   sport: "اختصاص رياضي",
 }
 
+/** The matière a town tower stands for (« maths » → « رياضيات »), as the quiz names it. */
+export const matiereOfTower = (key: string): string => MATIERE_OF_TOWER[key] ?? PROGRAMME.towers[key]?.ar ?? key
+
 /** The town tower of a matière (« تاريخ » → « histoire »), to show it beside وائل. */
 export function towerOf(name: string | null): string | null {
   if (!name) return null

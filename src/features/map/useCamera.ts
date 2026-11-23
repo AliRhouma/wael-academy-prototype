@@ -244,6 +244,12 @@ export function useCamera(opts: CameraOptions) {
     [animateTo],
   )
 
+  /** Glide so world point (wx, wy) lands on screen point (sx, sy) at zoom s — scripted shots (the tutorial). */
+  const flyTo = useCallback(
+    (wx: number, wy: number, s: number, sx: number, sy: number, ms = 700) => animateTo(centredOn(wx, wy, s, sx, sy), ms),
+    [animateTo],
+  )
+
   useEffect(() => {
     const vp = viewportRef.current
     if (!vp) return
@@ -480,5 +486,5 @@ export function useCamera(opts: CameraOptions) {
     }
   }, [animateTo, initialCam, set, zoomAt, zoomIn, zoomOut])
 
-  return { viewportRef, worldRef, zoomIn, zoomOut, recenter, focus, getCam: () => cam.current, getSize: () => size.current }
+  return { viewportRef, worldRef, zoomIn, zoomOut, recenter, focus, flyTo, getCam: () => cam.current, getSize: () => size.current }
 }

@@ -34,6 +34,7 @@ export function FlowScreen({
   aside,
   children,
   overlay,
+  center = false,
 }: {
   step: number
   /** Kept for callers; the world's quest path shows the progress now. */
@@ -44,6 +45,8 @@ export function FlowScreen({
   aside?: ReactNode
   children: ReactNode
   overlay?: ReactNode
+  /** The content in the middle of the screen (a pop-up), instead of beside وائل. */
+  center?: boolean
 }) {
   const ui = usePlatformUi()
   const ios = useGamePlatform() === "ios"
@@ -67,7 +70,7 @@ export function FlowScreen({
           <div className="flex shrink-0 items-center text-white">{end}</div>
         </header>
         {/* the end side belongs to وائل: the content keeps clear of him */}
-        <main className="flex min-h-0 min-w-0 flex-1 flex-col pe-[32%] pb-1">{children}</main>
+        <main className={cn("flex min-h-0 min-w-0 flex-1 flex-col pb-1", center ? "items-center justify-center" : "pe-[32%]")}>{children}</main>
       </div>
       {aside}
       {overlay}

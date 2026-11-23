@@ -1,81 +1,69 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState, type CSSProperties } from "react"
 import { Link } from "react-router-dom"
-import { Gamepad2, Sparkles } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/stores/useAuth"
-import { GameLogo } from "@/features/game/shared/parts"
 import townIsland from "@/assets/splash/town_island.webp"
-import { Wael3D } from "@/features/game/shared/Wael3D"
+import teacher from "@/assets/characters/web/wael_outfit_teacher.webp"
+import hoodie from "@/assets/characters/web/wael_outfit_hoodie.webp"
+import tunisian from "@/assets/characters/web/wael_outfit_tunisian.webp"
+import sport from "@/assets/characters/web/wael_outfit_sport.webp"
 import { MobileScreen } from "./MobileGameLayout"
 import { usePlatformUi } from "./platformUi"
 import { useOnboarding } from "./onboarding/flow"
 import "./splash.css"
 
 /**
- * The app's first screen — Option B of docs/3d/3d-characters-and-ui-effects.md
- * § 6, « presenter beside his town »: the floating 3D town at the end side,
- * وائل in 3D at the inner edge of the art, turned toward the CTA, the text and
- * one lime CTA at the start side under the right thumb.
+ * The app's first screen — « مرحبا بيك في Wael Academy ».
+ * Four وائل side by side on the START side (right in Arabic), each in another
+ * outfit (Scenario renders of the « present » pose on the shared 512 × 768
+ * canvas), all turned toward the END side, where the big cream dialogue sits
+ * above the floating town. One lime « التالي » inside the dialogue.
  *
  * - First paint = the flat --v2-deep (the OS launch colour); the chapter
- *   gradient and the glow fade in. The CTA is tappable from frame one. No fake
- *   loading bar: the splash is a door, not a wait.
- * - Entrance under 600 ms (splash.css), first visit of the session only. One
- *   ambient loop (the island bob), a blink every 4–7 s, and for a new guest one
- *   gaze nudge: after ~5 s وائل turns from waving at you to presenting the CTA.
- *   All of it stops after 20 s idle or when the page is hidden, and none of it
- *   runs under reduced motion (the final composite is simply there).
- * - Who sees what: a new guest gets the wave + « يلّا نبداو »; a guest who
- *   finished the 3 questions and a signed-in student get the presenting pose.
- * - Per platform (wael-mobile-ios / -android): the CTA's size (50 pt capsule
- *   vs 56 dp) and the secondary (white-tinted fill vs outlined).
+ *   gradient and the glow fade in. The CTA is tappable from frame one.
+ * - Entrance under 600 ms (splash.css), first visit of the session only: the
+ *   four rise one after the other, then the dialogue pops. One ambient loop
+ *   (the island bob), asleep after 20 s; nothing moves under reduced motion.
+ * - « التالي » goes where the student is in the story: a new guest → the
+ *   welcome step, a guest who played the 3 questions → their result, a
+ *   signed-in student → their town. « عندي كونط » lives on the welcome step.
+ * - Per platform (wael-mobile-ios / -android): the CTA's size (50 pt capsule vs 56 dp).
  */
 
 // the entrance plays once per session; coming back to the splash just shows it
 let enteredThisSession = false
 
-type Pose = "wave" | "present"
+// right → left in Arabic: the one nearest the dialogue's tail comes last
+const OUTFITS = [
+  { src: sport, label: "رياضة", alt: "وائل في لبسة رياضة" },
+  { src: tunisian, label: "تونسي", alt: "وائل بالشاشية والفرملة" },
+  { src: hoodie, label: "كاجوال", alt: "وائل بالسويت" },
+  { src: teacher, label: "أستاذ", alt: "وائل بالجاكيتة" },
+]
 
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
-
-/** The wave→present nudge once; after 20 s the bob and the blink go to sleep. */
-function useWaelLife(startPose: Pose, nudge: boolean) {
-  const [pose, setPose] = useState<Pose>(startPose)
+/** After 20 s the island's bob goes to sleep. */
+function useAsleep() {
   const [asleep, setAsleep] = useState(false)
-  const timers = useRef<number[]>([])
-
-  useEffect(() => setPose(startPose), [startPose])
-
   useEffect(() => {
-    if (reducedMotion()) return
-    const t = timers.current
-    let alive = true
-    const later = (fn: () => void, ms: number) => t.push(window.setTimeout(() => alive && fn(), ms))
-    if (nudge) later(() => setPose("present"), 5000)
-    later(() => {
-      alive = false
-      setAsleep(true)
-    }, 20000)
-    return () => {
-      alive = false
-      t.forEach(clearTimeout)
-      timers.current = []
-    }
-  }, [nudge])
-
-  return { pose, asleep }
+    const t = window.setTimeout(() => setAsleep(true), 20000)
+    return () => clearTimeout(t)
+  }, [])
+  return asleep
 }
 
 export default function SplashScreen() {
   const user = useAuth((s) => s.currentUser)
   const finished = useOnboarding((s) => s.finished)
   const ui = usePlatformUi()
-  const newGuest = !user && !finished
-  const { pose, asleep } = useWaelLife(newGuest ? "wave" : "present", newGuest)
+  const asleep = useAsleep()
   const [enter] = useState(() => !enteredThisSession)
   useEffect(() => {
     enteredThisSession = true
   }, [])
+
+  // one way forward, wherever the student is in the story
+  const next = user ? "/mobilegame/accueil" : finished ? "/mobilegame/resultat" : "/mobilegame/bienvenue"
 
   return (
     <MobileScreen className={cn("bg-v2-deep text-white", enter && "sp-enter")}>
@@ -88,79 +76,87 @@ export default function SplashScreen() {
       />
       <div
         aria-hidden
-        className="sp-glow pointer-events-none absolute inset-y-0 end-0 w-[60%]"
-        style={{ background: "radial-gradient(48% 52% at 42% 40%, color-mix(in oklab, var(--v2-cta) 22%, transparent), transparent 70%)" }}
+        className="sp-glow pointer-events-none absolute inset-y-0 end-0 w-[50%]"
+        style={{ background: "radial-gradient(52% 56% at 46% 56%, color-mix(in oklab, var(--v2-cta) 22%, transparent), transparent 70%)" }}
       />
 
-      <div className="relative grid h-full grid-cols-[1fr_1.12fr] items-center gap-4 ps-4 pe-2">
-        {/* L6 — the words and the one way in */}
-        <div className="flow-step relative z-10">
-          <GameLogo light className="sp-text h-9 w-[4.2rem]" />
-          <span
-            className="sp-text mt-4 inline-flex items-center gap-1.5 rounded-full bg-v2-cta px-2.5 py-1 text-[calc(7.1px*var(--ts))] font-extrabold text-v2-on-cta"
-            style={{ ["--i" as string]: 1 }}
-          >
-            <Gamepad2 className="size-3.5" strokeWidth={2.4} /> وضع اللعب
-          </span>
-          <h1 className="sp-text mt-2 text-[calc(22px*var(--ts))] font-black leading-[1.1] text-white" style={{ ["--i" as string]: 2 }}>
-            مدينة وائل
-          </h1>
-          <p className="sp-text mt-2 max-w-[30ch] text-[calc(8.5px*var(--ts))] leading-relaxed text-white/80" style={{ ["--i" as string]: 3 }}>
-            كل تمرين، فيديو ولا حصّة يجيبلك نقاط. بالنقاط تبني مدينتك وتطلع في الدوري.
-          </p>
-          <div className="sp-text mt-5 flex items-center gap-3" style={{ ["--i" as string]: 2 }}>
-            {user ? (
-              <Link viewTransition to="/mobilegame/accueil" data-uisfx="open" className={cn(ui.cta, "text-[calc(10px*var(--ts))]")}>
-                ادخل لمدينتك
-              </Link>
-            ) : (
-              <>
-                {/* First launch plays before it asks: the game, then the account. */}
-                <Link viewTransition
-                  to={finished ? "/mobilegame/resultat" : "/mobilegame/bienvenue"}
-                  data-uisfx="open"
-                  className={cn(ui.cta, "text-[calc(10px*var(--ts))]")}
-                >
-                  {finished ? "شوف نتيجتك" : "يلّا نبداو"}
-                </Link>
-                <Link viewTransition to="/mobilegame/connexion" data-uisfx="forward" className={cn(ui.secondaryDark, "text-[calc(9px*var(--ts))]")}>
-                  عندي كونط
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* The art: the town floats behind, وائل stands at its inner edge, turned toward the words */}
-        <div className="relative h-full">
-          {/* L3 — the island, behind and above his shoulder, never behind his face */}
-          {/* view-transition-name world-island: on « يلّا نبداو » the town flies to its place in the flow */}
-          <div className={cn("sp-bob absolute end-[-6%] top-[6%] w-[72%]", asleep && "sp-paused")} style={{ viewTransitionName: "world-island" }}>
-            <img
-              src={townIsland}
-              alt="مدينة وائل: المدرسة، المكتبة، برج الرياضيات والبيت الأخضر"
-              className="sp-island w-full select-none"
-              // a soft contact shadow tinted with the deep teal, not black (A3)
-              style={{ filter: "drop-shadow(0 18px 22px color-mix(in oklab, var(--v2-deep) 70%, black))" }}
-              draggable={false}
-            />
-          </div>
-
-          {/* L4 — وائل at the art's START edge (next to the words): the shared 3D pose set, a blink, a tinted contact shadow */}
-          <Wael3D
-            pose={pose}
-            poses={["wave", "present"]}
-            blink={!asleep}
-            className="sp-wael world-wael absolute bottom-[2px] start-[-4%] h-[86%] origin-bottom"
-          />
-
-          {/* L5 — one flat chip: it isn't tappable, so no lip (A4) */}
-          <span className="sp-chip absolute end-[4%] top-[8%] inline-flex items-center gap-1 rounded-xl border-2 border-v2-ink bg-v2-surface px-2 py-1 text-[calc(7.1px*var(--ts))] font-extrabold text-v2-ink">
-            <Sparkles className="size-3.5 text-v2-brand" strokeWidth={2.4} /> <bdi dir="ltr">+30</bdi> نقطة
-          </span>
-        </div>
+      {/* L3 — the town floats at the END side (left in Arabic) */}
+      {/* view-transition-name world-island: on « التالي » the town flies to its place in the flow */}
+      <div
+        className={cn("sp-bob absolute end-[calc(var(--gs-left)-1%)] top-[50%] w-[27%]", asleep && "sp-paused")}
+        style={{ viewTransitionName: "world-island" }}
+      >
+        <img
+          src={townIsland}
+          alt="مدينة وائل: المدرسة، المكتبة، برج الرياضيات والبيت الأخضر"
+          className="sp-island w-full select-none"
+          // a soft contact shadow tinted with the deep teal, not black (A3)
+          style={{ filter: "drop-shadow(0 18px 22px color-mix(in oklab, var(--v2-deep) 70%, black))" }}
+          draggable={false}
+        />
       </div>
-      <p className="absolute bottom-[calc(var(--gs-bottom)+6px)] start-[calc(var(--gs-right)+16px)] text-[calc(7.1px*var(--ts))] text-white/60">نسخة تجريبية</p>
+
+      {/* L4 — the four وائل, standing in a row on the START side, all turned toward the town.
+          The pose art faces the image's right, so each box is mirrored (on the wrapper, so the
+          entrance's own scale animation doesn't undo it). */}
+      <ul className="absolute bottom-[calc(var(--gs-bottom)-10px)] start-[calc(var(--gs-right)-2%)] h-[76%] w-[68%]">
+        {OUTFITS.map((o, i) => (
+          <li key={o.label} className="absolute bottom-0 h-full" style={{ insetInlineStart: `${i * 16.5}%`, zIndex: 4 - i }}>
+            <div className="h-full" style={{ transform: "scaleX(-1)" }}>
+              <div className="sp-wael relative aspect-[2/3] h-full origin-bottom" style={{ "--i": i } as CSSProperties}>
+                <div
+                  aria-hidden
+                  className="absolute left-[27%] top-[93.5%] h-[6%] w-[46%] rounded-[50%]"
+                  style={{ background: "radial-gradient(closest-side, color-mix(in oklab, var(--v2-deep) 62%, black), transparent)" }}
+                />
+                <img src={o.src} alt={o.alt} className="absolute inset-0 h-full w-full select-none" draggable={false} />
+              </div>
+            </div>
+            {/* one flat name chip at his feet — not tappable, so no lip; centring is direction-neutral, hence left/translate */}
+            <span className="sp-text absolute bottom-[1%] left-1/2 -translate-x-1/2 rounded-full border-2 border-[#172e5b] bg-[#fbf3e4] px-2 py-px text-[calc(7.4px*var(--ts))] font-black whitespace-nowrap text-[#172e5b]" style={{ "--i": i + 2 } as CSSProperties}>
+              {o.label}
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      {/* L6 — the big dialogue above the town (END side), its tail pointing at the four of them */}
+      <section
+        aria-labelledby="sp-hello"
+        className="sp-say absolute end-[calc(var(--gs-left)+0.5%)] top-[calc(var(--gs-top)+2%)] z-10 w-[34%] min-w-[260px]"
+      >
+        <div
+          className="relative rounded-[24px] border-[3px] border-[#172e5b] bg-[#fbf3e4] px-5 pb-4 pt-6 text-[#172e5b] shadow-[0_6px_0_rgb(23_46_91/.45),0_18px_30px_rgb(0_0_0/.25)]"
+          // a painted game piece: the town plinths' cream #fbf3e4 (tileClass) with light-theme ink #172e5b /
+          // teal #036b7a as literals, so dark mode can't flip them on the cream
+        >
+          {/* the tail, on the START edge, pointing at the four of them */}
+          <span aria-hidden className="absolute -start-[20px] bottom-[34px] size-0 border-y-[14px] border-y-transparent border-e-[20px] border-e-[#172e5b]" />
+          <span aria-hidden className="absolute -start-[13px] bottom-[38.5px] size-0 border-y-[9.5px] border-y-transparent border-e-[14px] border-e-[#fbf3e4]" />
+          <span className="absolute -top-3.5 start-6 rounded-full border-2 border-[#172e5b] bg-v2-cta px-3 py-0.5 text-[calc(8px*var(--ts))] font-black text-v2-on-cta">
+            وائل
+          </span>
+
+          <div className="flex flex-col gap-3">
+            <div className="min-w-0">
+              <h1 id="sp-hello" className="sp-text text-[calc(15.5px*var(--ts))] font-black leading-[1.15]" style={{ ["--i" as string]: 1 }}>
+                مرحبا بيك في{" "}
+                <bdi dir="ltr" className="whitespace-nowrap text-[#036b7a]">
+                  Wael Academy
+                </bdi>
+              </h1>
+              <p className="sp-text mt-1.5 text-[calc(9.4px*var(--ts))] font-semibold leading-relaxed text-[#172e5b]/80" style={{ ["--i" as string]: 2 }}>
+                التطبيق لي يعاونك تتطوّر في قرايتك، خطوة بخطوة.
+              </p>
+            </div>
+            <Link viewTransition to={next} data-uisfx="open" className={cn(ui.cta, "sp-text self-end gap-2 px-8 text-[calc(10.5px*var(--ts))]")} style={{ ["--i" as string]: 3 }}>
+              التالي
+              {/* forward is to the LEFT in Arabic */}
+              <ArrowLeft className="size-[1.1em]" strokeWidth={2.8} aria-hidden />
+            </Link>
+          </div>
+        </div>
+      </section>
     </MobileScreen>
   )
 }

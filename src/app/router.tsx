@@ -72,6 +72,8 @@ import V2SubjectScreen from "@/features/student-v2/matieres/SubjectScreen"
 import DeviceGallery from "@/features/mobile/DeviceGallery"
 import MobileGameLayout from "@/features/mobilegame/MobileGameLayout"
 import MobileSplash from "@/features/mobilegame/SplashScreen"
+import MobileTutorial from "@/features/mobilegame/tutorial/TownTutorial"
+import MobileLoading from "@/features/mobilegame/LoadingScreen"
 import MobileLogin from "@/features/mobilegame/LoginScreen"
 import { MobileSoon, MobileTown } from "@/features/mobilegame/screens"
 import MobileWelcome from "@/features/mobilegame/onboarding/WelcomeScreen"
@@ -247,7 +249,12 @@ export const router = createBrowserRouter([
     path: "/mobilegame",
     element: <MobileGameLayout />,
     children: [
-      { index: true, element: <MobileSplash /> },
+      /* first launch: the loading screen asks the level before anything else… */
+      { index: true, element: <MobileLoading /> },
+      /* …then وائل's guided tour of THAT town — earn points, restore its first tower */
+      { path: "visite", element: <MobileTutorial /> },
+      /* the earlier greeting, with the four outfit options of وائل side by side (to compare) */
+      { path: "tenues", element: <MobileSplash /> },
       /* first launch: welcome → level → matière → 3 questions → result → account —
          one world (the town, وائل, the quest path) mounted once around every step */
       {
