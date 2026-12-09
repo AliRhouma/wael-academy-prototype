@@ -12,7 +12,7 @@ import { Wael3D, type WaelPose } from "@/features/game/shared/Wael3D"
 import { TownMap, WORLDS, buildingAnchor } from "@/features/map/TownMap"
 import { SPACES, SpaceLayer, flatMinScale } from "@/features/map/Space"
 import { iso } from "@/features/map/iso"
-import { DEFAULT_YEAR, MAP_N, townFor } from "@/features/map/townLayout"
+import { DEFAULT_YEAR, FLAT_N, MAP_N, townFor } from "@/features/map/townLayout"
 import { useCamera } from "@/features/map/useCamera"
 import { towerArt } from "../onboarding/art3d"
 import { tileClass, GameBurst } from "../onboarding/parts"
@@ -133,7 +133,7 @@ export default function TownTutorial() {
   /* ---- the town: a newcomer's — every subject tower still the old level-0 one */
   const buildings = useMemo(
     () => {
-      const town = townFor(year)
+      const town = townFor(year, "flat")
       const firstId = town.some((b) => b.id === FIRST_TOWER) ? FIRST_TOWER : (town.find((b) => b.kind === "tower")?.id ?? FIRST_TOWER)
       return town.map((b) => (b.kind === "tower" ? { ...b, level: b.id === firstId ? mathsLevel : 0 } : b))
     },
@@ -160,7 +160,7 @@ export default function TownTutorial() {
     maxScale: 3.2,
     initial: (vw, vh, minS) => {
       const K = MAP_N / 24
-      const c = iso(MAP_N / 2, MAP_N / 2)
+      const c = iso(FLAT_N / 2, FLAT_N / 2)
       return { cx: c.x - 40 * K, cy: c.y - 10 * K, s: Math.max(minS, Math.min(vw / (1220 * K), vh / (740 * K))) }
     },
   })

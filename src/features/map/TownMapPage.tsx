@@ -9,7 +9,7 @@ import { BuildingPanel, KIND_UI, type UpgradeState } from "./BuildingPanel"
 import { BuildingVisual, topHeight } from "./BuildingArt"
 import { diamond, iso, toGrid } from "./iso"
 import { C } from "./palette"
-import { DEFAULT_YEAR, MAP_N, PROGRAMME_YEARS, SCHOOL_ID, spotFree, townFor, type Building } from "./townLayout"
+import { DEFAULT_YEAR, MAP_N, PROGRAMME_YEARS, SCHOOL_ID, gridN, spotFree, townFor, type Building } from "./townLayout"
 import { useTownEdits, type Spot } from "./townEdits"
 import yearsSeed from "@/data/seed/years.json"
 import { TownMap, WORLDS, buildingAnchor } from "./TownMap"
@@ -58,7 +58,8 @@ export default function TownMapPage({
 }) {
   // the programme the town is built from — the student's, or picked on /map to preview any filière
   const [year, setYear] = useState(() => (yearId && PROGRAMME_YEARS.includes(yearId) ? yearId : DEFAULT_YEAR))
-  const BUILDINGS = useMemo(() => townFor(year), [year])
+  const BUILDINGS = useMemo(() => townFor(year, shape), [year, shape])
+  const N = gridN(shape)
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const location = useLocation()
@@ -143,7 +144,7 @@ export default function TownMapPage({
     initial: (vw, vh, minS) => {
       // the framings below were tuned on the 24-tile town; K keeps them as the grid grows
       const K = MAP_N / 24
-      const mid = MAP_N / 2
+      const mid = N / 2
       // the game app (landscape frame): close enough to read and move the towers, the planet's
       // rounded underside and the stars still in view — zoom out to see the whole little world
       if ((shape === "planet" || shape === "flat") && framed) {
@@ -234,8 +235,8 @@ export default function TownMapPage({
     const b = m && byId.get(m.id)
     if (!m || !b) return
     const g = toGrid(world.x, world.y)
-    const x = Math.min(MAP_N - b.w, Math.max(0, Math.floor(g.x - b.w / 2 + 0.5)))
-    const y = Math.min(MAP_N - b.h, Math.max(0, Math.floor(g.y - b.h / 2 + 0.5)))
+    const x = Math.min(N - b.w, Math.max(0, Math.floor(g.x - b.w / 2 + 0.5)))
+    const y = Math.min(N - b.h, Math.max(0, Math.floor(g.y - b.h / 2 + 0.5)))
     if (x !== m.x || y !== m.y) setMoving({ id: m.id, x, y })
     if (how === "move") return
     const ok = spotFree(shape, buildings.filter((o) => o.id !== b.id), x, y, b.w, b.h)
@@ -279,7 +280,7 @@ export default function TownMapPage({
           const b = m && byId.get(m.id)
           if (!m || !b) return m
           const [dx, dy] = step[e.key]
-          return { id: m.id, x: Math.min(MAP_N - b.w, Math.max(0, m.x + dx)), y: Math.min(MAP_N - b.h, Math.max(0, m.y + dy)) }
+          return { id: m.id, x: Math.min(N - b.w, Math.max(0, m.x + dx)), y: Math.min(N - b.h, Math.max(0, m.y + dy)) }
         })
       } else if (e.key === "Enter") {
         e.preventDefault()

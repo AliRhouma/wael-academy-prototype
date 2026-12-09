@@ -5,7 +5,7 @@ import { GroundLayer, PLANET_PX } from "./Ground"
 import { diamond, HALF_W, iso, round, TILE_H } from "./iso"
 import { C, SHADOW } from "./palette"
 import { PropArt, propShadow } from "./Props"
-import { FOUNTAIN, MAP_N, TOWNS, type Building, type Prop, type TownShape } from "./townLayout"
+import { FLAT_N, FOUNTAIN, MAP_N, TOWNS, type Building, type Prop, type TownShape } from "./townLayout"
 
 /**
  * The town, as one SVG in world pixels. Layers, back to front:
@@ -23,12 +23,12 @@ export const WORLDS: Record<TownShape, { minX: number; maxX: number; minY: numbe
     minY: -90,
     maxY: MAP_N * TILE_H + 48,
   },
-  // flat land: the same square as the island (the forest around it is background)
+  // flat land: its own bigger square of grass (the forest around it is background)
   flat: {
-    minX: -MAP_N * HALF_W - 24,
-    maxX: MAP_N * HALF_W + 24,
+    minX: -FLAT_N * HALF_W - 24,
+    maxX: FLAT_N * HALF_W + 24,
     minY: -90,
-    maxY: MAP_N * TILE_H + 48,
+    maxY: FLAT_N * TILE_H + 48,
   },
   // the round planet, its underside, and room above for tall buildings
   planet: {

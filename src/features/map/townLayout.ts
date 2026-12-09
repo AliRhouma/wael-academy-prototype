@@ -45,6 +45,15 @@ export type TownShape = "island" | "planet" | "flat"
 /** The flat town's front border: rows of real trees outside the grid (the canopy texture does the rest). */
 const FLAT_BAND = 2
 
+/**
+ * The flat town is the game's: a bare square of grass, bigger than the hand-drawn town, with only the
+ * subject towers grouped in its middle (no roads, trees or fixed buildings yet). 36 tiles: a 2 × 2 tower is
+ * 1/18 of its width — a city-builder's first base, where the buildings are small on a big field.
+ */
+export const FLAT_N = 36
+/** The grid size of a shape. */
+export const gridN = (shape: TownShape) => (shape === "flat" ? FLAT_N : MAP_N)
+
 export const PLANET = { gx: MAP_N / 2, gy: MAP_N / 2, r: 11.7 * (MAP_N / SRC_N) }
 /** Distance (in tiles) from the planet's centre to a grid point. */
 export const planetDist = (gx: number, gy: number) => Math.hypot(gx - PLANET.gx, gy - PLANET.gy)
@@ -329,19 +338,46 @@ export function programmeOf(yearId: string): { key: string; coef: number; est: b
 
 const townCache = new Map<string, Building[]>()
 
-/** The whole town for a student of `yearId`: the fixed buildings + their subject towers. */
-export function townFor(yearId: string | null | undefined): Building[] {
+/**
+ * The flat town's tower spots: biggest coefficient first, each one at the free spot nearest the middle of the
+ * field, a tile of grass kept between two towers — a tight group in the centre of a big empty field.
+ */
+function flatSpots(sizes: number[]): [number, number][] {
+  const c = FLAT_N / 2
+  const placed: { x: number; y: number; w: number }[] = []
+  return sizes.map((w) => {
+    let best: [number, number] = [0, 0]
+    let bestD = Infinity
+    for (let y = 1; y + w < FLAT_N; y++)
+      for (let x = 1; x + w < FLAT_N; x++) {
+        if (placed.some((o) => x < o.x + o.w + 1 && o.x < x + w + 1 && y < o.y + o.w + 1 && o.y < y + w + 1)) continue
+        // nearest the middle; ties go to the front (larger x + y), so the group grows toward the camera
+        const d = Math.hypot(x + w / 2 - c, y + w / 2 - c) - (x + y) * 1e-3
+        if (d < bestD) {
+          bestD = d
+          best = [x, y]
+        }
+      }
+    placed.push({ x: best[0], y: best[1], w })
+    return best
+  })
+}
+
+/** The whole town for a student of `yearId`: the fixed buildings + their subject towers (on the flat town, the towers only). */
+export function townFor(yearId: string | null | undefined, shape: TownShape = "island"): Building[] {
   const id = yearId && PROGRAMME.years[yearId] ? yearId : DEFAULT_YEAR
-  const hit = townCache.get(id)
+  const flat = shape === "flat"
+  const hit = townCache.get(`${flat ? "flat" : "town"}:${id}`)
   if (hit) return hit
-  const towers: Building[] = programmeOf(id)
-    .slice(0, TOWER_SLOTS.length)
+  const rows = programmeOf(id).slice(0, TOWER_SLOTS.length)
+  const spots = flat ? flatSpots(rows.map((r) => (r.coef >= 3 ? 2 : 1))) : null
+  const towers: Building[] = rows
     .map(({ key, coef, est }, i) => {
-      const [sx, sy] = TOWER_SLOTS[i]
+      const [sx, sy] = spots ? spots[i] : TOWER_SLOTS[i]
       const big = coef >= 3
       // a 1 × 1 tower takes the cell of its slot nearest the town's centre — on the round planet the
       // outer slots' far corners are past the rim
-      const [ox, oy] = big ? [0, 0] : ([[0, 0], [1, 0], [0, 1], [1, 1]] as const).reduce((a, c) =>
+      const [ox, oy] = big || spots ? [0, 0] : ([[0, 0], [1, 0], [0, 1], [1, 1]] as const).reduce((a, c) =>
         Math.hypot(sx + c[0] + 0.5 - PLANET.gx, sy + c[1] + 0.5 - PLANET.gy) < Math.hypot(sx + a[0] + 0.5 - PLANET.gx, sy + a[1] + 0.5 - PLANET.gy) ? c : a,
       )
       const t = towerInfo(key)
@@ -366,8 +402,8 @@ export function townFor(yearId: string | null | undefined): Building[] {
           : `Coefficient ${coef} dans ta section. La tour grandit avec tes exercices, vidéos et séances.`,
       }
     })
-  const town = [...FIXED, ...towers]
-  townCache.set(id, town)
+  const town = flat ? towers : [...FIXED, ...towers]
+  townCache.set(`${flat ? "flat" : "town"}:${id}`, town)
   return town
 }
 
@@ -399,6 +435,24 @@ export interface TownLayout {
   props: Prop[]
 }
 
+/** The flat town's ground: all grass, its border trees outside the grid (see `FLAT_BAND`). */
+function buildFlat(): TownLayout {
+  const n = FLAT_N
+  const ground: Ground[][] = Array.from({ length: n }, () => Array.from({ length: n }, () => "grass" as Ground))
+  const props: Prop[] = []
+  // the field's two FRONT edges get real trees outside the grid: they stand in front of the grass and hide
+  // where the forest texture (drawn under everything) meets it; the back edges need none
+  for (let gy = -FLAT_BAND; gy < n + FLAT_BAND; gy++)
+    for (let gx = -FLAT_BAND; gx < n + FLAT_BAND; gx++) {
+      if (gx < n && gy < n) continue // the field itself, or behind it
+      const r1 = hash(gx + 97, gy + 97, 1)
+      const r2 = hash(gx + 97, gy + 97, 2)
+      const kind: PropKind = r1 < 0.22 ? "pine" : "tree"
+      props.push({ id: `fb-${gx}-${gy}`, kind, gx, gy, dx: (r2 - 0.5) * 0.4, dy: (hash(gx + 97, gy + 97, 3) - 0.5) * 0.4, scale: 0.95 + r1 * 0.35, variant: Math.floor(r2 * 3) })
+    }
+  return { ground, props }
+}
+
 function build(shape: TownShape): TownLayout {
   const onPlanet = (gx: number, gy: number, margin: number) => shape !== "planet" || planetDist(gx, gy) <= PLANET.r - margin
   const ground: Ground[][] = ROWS.map((row) => [...row].map((ch) => GROUND_OF[ch] ?? "grass"))
@@ -423,23 +477,10 @@ function build(shape: TownShape): TownLayout {
     }),
   )
   props.push({ id: "fountain", kind: "fountain", gx: FOUNTAIN.x, gy: FOUNTAIN.y, dx: 0, dy: 0, scale: 1, variant: 0 })
-  if (shape === "flat") {
-    // the town's two FRONT edges get real trees outside the grid: they stand in front of the ground and
-    // hide where the forest texture (drawn under everything) meets it; the back edges need none
-    const n = MAP_N
-    for (let gy = -FLAT_BAND; gy < n + FLAT_BAND; gy++)
-      for (let gx = -FLAT_BAND; gx < n + FLAT_BAND; gx++) {
-        if (gx < n && gy < n) continue // the grid itself, or behind it
-        const r1 = hash(gx + 97, gy + 97, 1)
-        const r2 = hash(gx + 97, gy + 97, 2)
-        const kind: PropKind = r1 < 0.22 ? "pine" : "tree"
-        props.push({ id: `fb-${gx}-${gy}`, kind, gx, gy, dx: (r2 - 0.5) * 0.4, dy: (hash(gx + 97, gy + 97, 3) - 0.5) * 0.4, scale: 0.95 + r1 * 0.35, variant: Math.floor(r2 * 3) })
-      }
-  }
   return { ground, props }
 }
 
-export const TOWNS: Record<TownShape, TownLayout> = { island: build("island"), planet: build("planet"), flat: build("flat") }
+export const TOWNS: Record<TownShape, TownLayout> = { island: build("island"), planet: build("planet"), flat: buildFlat() }
 const TOWN = TOWNS.island
 
 /* Dev check: footprints must sit on free, non-road tiles. */
@@ -468,13 +509,14 @@ if (import.meta.env.DEV) {
  * and benches don't block: the town clears them under a building (`TownMap`).
  */
 export function spotFree(shape: TownShape, others: readonly Pick<Building, "x" | "y" | "w" | "h">[], x: number, y: number, w: number, h: number): boolean {
-  if (x < 0 || y < 0 || x + w > MAP_N || y + h > MAP_N) return false
+  const n = gridN(shape)
+  if (x < 0 || y < 0 || x + w > n || y + h > n) return false
   const ground = TOWNS[shape].ground
   for (let gy = y; gy < y + h; gy++)
     for (let gx = x; gx < x + w; gx++) {
       const g = ground[gy]?.[gx]
       if (g !== "grass" && g !== "plaza") return false
-      if (gx >= FOUNTAIN.x && gx < FOUNTAIN.x + FOUNTAIN.w && gy >= FOUNTAIN.y && gy < FOUNTAIN.y + FOUNTAIN.h) return false
+      if (shape !== "flat" && gx >= FOUNTAIN.x && gx < FOUNTAIN.x + FOUNTAIN.w && gy >= FOUNTAIN.y && gy < FOUNTAIN.y + FOUNTAIN.h) return false
     }
   if (shape === "planet")
     for (const [cx, cy] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) if (planetDist(cx, cy) > PLANET.r) return false
