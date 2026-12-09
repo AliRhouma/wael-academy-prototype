@@ -286,6 +286,7 @@ export const router = createBrowserRouter([
   /* The game's isometric town (« مدينتي »), drawn in code — pan, zoom, tap a building. */
   { path: "/map", element: <TownMapPage /> },
   { path: "/map/planete", element: <TownMapPage key="planet" shape="planet" /> },
+  { path: "/map/plat", element: <TownMapPage key="flat" shape="flat" /> },
   { path: "/map/atelier", element: <ArtAtelier /> },
   /* The front door — « Log In », and the register / reset screens the real
      élève space reaches from it. Outside every shell: no rail, no top bar. */

@@ -13,11 +13,11 @@ import { usePlatformUi } from "./platformUi"
  * The round back button returns to the door.
  */
 export function MobileTown() {
-  // the town is a little round planet (كوكب) floating in space; its towers follow the student's programme:
+  // the town lies on flat land, a forest all around it (no more space); its towers follow the student's programme:
   // their account's year, else the level picked in the first-launch game
   const userYear = useAuth((s) => s.currentUser?.yearIds?.[0])
   const guestYear = useOnboarding((s) => s.yearId)
-  return <TownMapPage framed shape="planet" back="/mobilegame" yearId={userYear ?? guestYear} />
+  return <TownMapPage framed shape="flat" back="/mobilegame" yearId={userYear ?? guestYear} />
 }
 
 const SOON: Record<string, string> = {

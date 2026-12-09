@@ -26,11 +26,11 @@ import "./tutorial.css"
  * The game's first launch, right after the loading screen picked the level —
  * a guided tour of THAT student's town, told by وائل (`/mobilegame/visite`).
  *
- * The real town (the same isometric planet as `/mobilegame/accueil`) is the
+ * The real town (the same flat town in its forest as `/mobilegame/accueil`) is the
  * stage; a scripted camera and وائل's dialogue walk the newcomer through the
  * game's one loop — work on a subject → earn points → upgrade its tower:
  *
- *   hello  → « مرحبا بيك في وائل أكاديمي! »                     (the whole planet)
+ *   hello  → « مرحبا بيك في وائل أكاديمي! »                     (the whole town)
  *   mine   → « كل تلميذ في وائل أكاديمي عندو مدينة خاصّة بيه! »  (the camera comes closer)
  *   mission→ « والتحدّي متاعك هو إنّك تبني مدينة أكبر وأقوى من مدن بقية التلامذة! »
  *   towers → the camera glides onto the OLD maths tower: « خلّينا نبدأو في بناء برج الرياضيات متاعك! »
@@ -95,7 +95,7 @@ const POSES: WaelPose[] = ["wave", "present", "think", "curious", "cheer", "prou
  * so it's the town that moves behind him (the camera) and the light that moves (the Shade's holes).
  */
 const SHOTS: Record<Step, { x: number; y: number; zoom: number } | null> = {
-  // the welcome: the whole planet behind him
+  // the welcome: the whole town behind him
   hello: null,
   mine: { x: 0.34, y: 0.6, zoom: 0.16 },
   mission: { x: 0.34, y: 0.62, zoom: 0.21 },
@@ -153,8 +153,8 @@ export default function TownTutorial() {
 
   /* ---- the scripted camera */
   const camera = useCamera({
-    bounds: WORLDS.planet,
-    space: SPACES.planet,
+    bounds: WORLDS.flat,
+    space: SPACES.flat,
     minFit: 0.5,
     maxScale: 3.2,
     initial: (vw, vh, minS) => {
@@ -367,12 +367,12 @@ export default function TownTutorial() {
   return (
     <div ref={rootRef} className="tut relative h-full w-full overflow-clip bg-v2-deep [container-type:size]" dir="rtl" lang="ar">
       {/* L1 — the town (camera-scripted: no hand panning here, every tap belongs to the tour) */}
-      <div className="map-space-bg absolute inset-0" dir="ltr">
+      <div className="map-land-bg absolute inset-0" dir="ltr">
         <div ref={camera.viewportRef} className="map-viewport pointer-events-none absolute inset-0" aria-hidden>
           <div ref={camera.worldRef} className="map-world">
-            <SpaceLayer shape="planet" />
+            <SpaceLayer shape="flat" />
             <TownMap
-              shape="planet"
+              shape="flat"
               buildings={buildings}
               selectedId={step === "tap" || step === "card" || step === "tap2" || step === "ready" ? TOWER_ID : null}
               hoveredId={null}

@@ -4,6 +4,7 @@ import { C } from "./palette"
 import { PLANET_PX } from "./Ground"
 import { WORLDS } from "./TownMap"
 import type { TownShape } from "./townLayout"
+import forestCanopy from "@/assets/town/forest_canopy.webp"
 
 /**
  * The space the town floats in: a finite field of stars, a few soft nebulae,
@@ -24,7 +25,46 @@ function spaceAround(world: Rect): Rect {
   const H = world.maxY - world.minY
   return { minX: world.minX - W * 1.1, maxX: world.maxX + W * 1.1, minY: world.minY - H * 1.3, maxY: world.maxY + H * 1.3 }
 }
-export const SPACES: Record<TownShape, Rect> = { island: spaceAround(WORLDS.island), planet: spaceAround(WORLDS.planet) }
+/** The flat town: a smaller roam — past the trees there's nothing to find, the forest just goes on. */
+function landAround(world: Rect): Rect {
+  const W = world.maxX - world.minX
+  const H = world.maxY - world.minY
+  return { minX: world.minX - W * 0.45, maxX: world.maxX + W * 0.45, minY: world.minY - H * 0.55, maxY: world.maxY + H * 0.55 }
+}
+export const SPACES: Record<TownShape, Rect> = {
+  island: spaceAround(WORLDS.island),
+  planet: spaceAround(WORLDS.planet),
+  flat: landAround(WORLDS.flat),
+}
+
+/**
+ * The forest texture (`scripts/town-art/canopy.py`): 512 × 256 world px, its trees on the tile centres of
+ * the grid, so its origin must sit on the world origin — the background position is that offset.
+ */
+const CANOPY = { w: 512, h: 256 }
+const mod = (a: number, m: number) => ((a % m) + m) % m
+
+/** The flat town's surroundings: the forest, everywhere the camera can go (the town's ground covers its part). */
+const ForestLayer = memo(function ForestLayer() {
+  const world = WORLDS.flat
+  const land = SPACES.flat
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute"
+      style={{
+        left: land.minX - world.minX,
+        top: land.minY - world.minY,
+        width: land.maxX - land.minX,
+        height: land.maxY - land.minY,
+        backgroundColor: C.forest,
+        backgroundImage: `url(${forestCanopy})`,
+        backgroundSize: `${CANOPY.w}px ${CANOPY.h}px`,
+        backgroundPosition: `${mod(-land.minX, CANOPY.w)}px ${mod(-land.minY, CANOPY.h)}px`,
+      }}
+    />
+  )
+})
 
 type Star = { x: number; y: number; r: number; o: number; tint: string }
 type Sparkle = { x: number; y: number; r: number; delay: number }
@@ -66,6 +106,7 @@ const sparklePath = (r: number) => {
 }
 
 export const SpaceLayer = memo(function SpaceLayer({ shape }: { shape: TownShape }) {
+  if (shape === "flat") return <ForestLayer />
   const world = WORLDS[shape]
   const space = SPACES[shape]
   const sky = SKIES[shape]

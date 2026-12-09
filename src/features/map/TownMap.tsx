@@ -23,6 +23,13 @@ export const WORLDS: Record<TownShape, { minX: number; maxX: number; minY: numbe
     minY: -90,
     maxY: MAP_N * TILE_H + 48,
   },
+  // flat land: the same square as the island (the forest around it is background)
+  flat: {
+    minX: -MAP_N * HALF_W - 24,
+    maxX: MAP_N * HALF_W + 24,
+    minY: -90,
+    maxY: MAP_N * TILE_H + 48,
+  },
   // the round planet, its underside, and room above for tall buildings
   planet: {
     minX: Math.floor(PLANET_PX.cx - PLANET_PX.rx - 40),

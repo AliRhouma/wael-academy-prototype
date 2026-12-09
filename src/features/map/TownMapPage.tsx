@@ -145,7 +145,7 @@ export default function TownMapPage({
       const mid = MAP_N / 2
       // the game app (landscape frame): close enough to read and move the towers, the planet's
       // rounded underside and the stars still in view — zoom out to see the whole little world
-      if (shape === "planet" && framed) {
+      if ((shape === "planet" || shape === "flat") && framed) {
         const c = iso(mid, mid)
         return { cx: c.x, cy: c.y - 10 * K, s: Math.max(minS, Math.min(vw / (1220 * K), vh / (740 * K))) }
       }
@@ -345,7 +345,7 @@ export default function TownMapPage({
       // overflow-CLIP, not hidden: a hidden box still scrolls when the browser brings a focused
       // element into view (the tapped building), which slid the « Entrer » overlay off the screen.
       // The camera owns all movement, so this box must never scroll.
-      className={cn("map-space-bg relative w-full overflow-clip", framed ? "h-full" : "h-dvh")}
+      className={cn(shape === "flat" ? "map-land-bg" : "map-space-bg", "relative w-full overflow-clip", framed ? "h-full" : "h-dvh")}
       // in the phone frame the safe areas are the frame's insets (MobileGameLayout)
       style={framed ? ({ "--sai-top": "var(--gs-top)", "--sai-bottom": "var(--gs-bottom)" } as CSSProperties) : undefined}
     >

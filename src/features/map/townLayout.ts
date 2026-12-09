@@ -34,11 +34,16 @@ const SY = (y: number) => y + INS_Y.filter((i) => i <= y).length
 export const MAP_N = SRC_N + INS_X.length
 
 /**
- * Two shapes for the same town: `island` — the square diorama block floating
+ * Three shapes for the same town: `island` — the square diorama block floating
  * in space (`/map`); `planet` — a small round planet (`/map/planete`), where
- * only the disc of tiles within `r` of the centre is ground (see `Ground.tsx`).
+ * only the disc of tiles within `r` of the centre is ground (see `Ground.tsx`);
+ * `flat` — no space: the town lies on flat land, its border a forest that runs
+ * to the edge of the world (`/map/plat`, the game app's town).
  */
-export type TownShape = "island" | "planet"
+export type TownShape = "island" | "planet" | "flat"
+
+/** The flat town's front border: rows of real trees outside the grid (the canopy texture does the rest). */
+const FLAT_BAND = 2
 
 export const PLANET = { gx: MAP_N / 2, gy: MAP_N / 2, r: 11.7 * (MAP_N / SRC_N) }
 /** Distance (in tiles) from the planet's centre to a grid point. */
@@ -418,10 +423,23 @@ function build(shape: TownShape): TownLayout {
     }),
   )
   props.push({ id: "fountain", kind: "fountain", gx: FOUNTAIN.x, gy: FOUNTAIN.y, dx: 0, dy: 0, scale: 1, variant: 0 })
+  if (shape === "flat") {
+    // the town's two FRONT edges get real trees outside the grid: they stand in front of the ground and
+    // hide where the forest texture (drawn under everything) meets it; the back edges need none
+    const n = MAP_N
+    for (let gy = -FLAT_BAND; gy < n + FLAT_BAND; gy++)
+      for (let gx = -FLAT_BAND; gx < n + FLAT_BAND; gx++) {
+        if (gx < n && gy < n) continue // the grid itself, or behind it
+        const r1 = hash(gx + 97, gy + 97, 1)
+        const r2 = hash(gx + 97, gy + 97, 2)
+        const kind: PropKind = r1 < 0.22 ? "pine" : "tree"
+        props.push({ id: `fb-${gx}-${gy}`, kind, gx, gy, dx: (r2 - 0.5) * 0.4, dy: (hash(gx + 97, gy + 97, 3) - 0.5) * 0.4, scale: 0.95 + r1 * 0.35, variant: Math.floor(r2 * 3) })
+      }
+  }
   return { ground, props }
 }
 
-export const TOWNS: Record<TownShape, TownLayout> = { island: build("island"), planet: build("planet") }
+export const TOWNS: Record<TownShape, TownLayout> = { island: build("island"), planet: build("planet"), flat: build("flat") }
 const TOWN = TOWNS.island
 
 /* Dev check: footprints must sit on free, non-road tiles. */

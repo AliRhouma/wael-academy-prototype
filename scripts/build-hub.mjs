@@ -283,6 +283,7 @@ const APP = [
       ...game("/webgame").map((p) => ({ ...p, group: "Jeu — web" })),
       page("/map", "La ville — île", "Page de test", "test"),
       page("/map/planete", "La ville — planète", "Page de test", "test"),
+      page("/map/plat", "La ville — à plat, dans la forêt", "Page de test (la forme du jeu)", "test"),
       page("/map/atelier", "Atelier des assets", "Vérifie les PNG de l'artiste contre le guide", "test"),
     ],
     variants: [

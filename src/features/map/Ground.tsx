@@ -6,14 +6,16 @@ import { PLANET, planetDist, type Ground as GroundKind, type TownShape } from ".
 import undersideArt from "@/assets/planet/underside.webp"
 
 /**
- * The ground, in one of two shapes (`TownShape`), with the same tiles on top —
+ * The ground, in one of three shapes (`TownShape`), with the same tiles on top —
  * grass, forest floor, plaza paving and auto-tiled roads with curbs, lane
  * dashes and zebra crossings:
  *  - `island`: the map's slab, a diorama block with a grass lip and soil sides;
  *  - `planet`: a small round planet — its rocky underside is Scenario art (the
  *    town's style: grass lip, earth strata, stones, crystals, hanging roots),
  *    the disc of tiles clipped to its rim, and a soft sphere shading over the
- *    disc so it reads as curved.
+ *    disc so it reads as curved;
+ *  - `flat`: just the tiles, lying on the land — the forest around them is the
+ *    background (`Space.tsx`), with no edge to show.
  * Static — memoised once per shape.
  */
 const SLAB = 26
@@ -78,6 +80,16 @@ export const GroundLayer = memo(function GroundLayer({ ground, shape }: { ground
         }
       }
     }
+
+  if (shape === "flat")
+    return (
+      <g>
+        {/* an under-layer the tiles sit on, so no seam ever shows */}
+        <polygon points={diamond(0, 0, n, n)} fill={C.grass} />
+        {tiles}
+        {marks}
+      </g>
+    )
 
   if (shape === "island") {
     const L = iso(0, n)

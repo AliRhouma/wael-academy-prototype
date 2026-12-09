@@ -25,6 +25,10 @@
 
 /* the space the town floats in. Hex because no token is this dark: both stops
    are --v2-ink (#172e5b) pushed toward night, so the sky stays the brand navy. */
+/* the flat town's backdrop: the forest floor (palette C.forest), under the forest texture */
+.map-land-bg {
+  background: #79c46a;
+}
 .map-space-bg {
   background:
     radial-gradient(120% 90% at 50% 45%, #1b3566 0%, #0f2147 45%, #081530 100%);
