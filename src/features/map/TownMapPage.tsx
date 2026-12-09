@@ -13,7 +13,7 @@ import { DEFAULT_YEAR, MAP_N, PROGRAMME_YEARS, SCHOOL_ID, spotFree, townFor, typ
 import { useTownEdits, type Spot } from "./townEdits"
 import yearsSeed from "@/data/seed/years.json"
 import { TownMap, WORLDS, buildingAnchor } from "./TownMap"
-import { SPACES, SpaceLayer } from "./Space"
+import { SPACES, SpaceLayer, flatMinScale } from "./Space"
 import type { TownShape } from "./townLayout"
 import { useCamera } from "./useCamera"
 import { TowerInside } from "./TowerInside"
@@ -138,6 +138,7 @@ export default function TownMapPage({
     bounds: WORLDS[shape],
     space: SPACES[shape],
     minFit: 0.5,
+    minScaleAt: shape === "flat" ? flatMinScale : undefined,
     maxScale: 2.6,
     initial: (vw, vh, minS) => {
       // the framings below were tuned on the 24-tile town; K keeps them as the grid grows

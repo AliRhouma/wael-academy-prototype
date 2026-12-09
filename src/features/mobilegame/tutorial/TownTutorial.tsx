@@ -10,7 +10,7 @@ import quizSeed from "@/data/seed/onboarding-quiz.json"
 import { matiereOfTower, quizFor, useOnboarding } from "../onboarding/flow"
 import { Wael3D, type WaelPose } from "@/features/game/shared/Wael3D"
 import { TownMap, WORLDS, buildingAnchor } from "@/features/map/TownMap"
-import { SPACES, SpaceLayer } from "@/features/map/Space"
+import { SPACES, SpaceLayer, flatMinScale } from "@/features/map/Space"
 import { iso } from "@/features/map/iso"
 import { DEFAULT_YEAR, MAP_N, townFor } from "@/features/map/townLayout"
 import { useCamera } from "@/features/map/useCamera"
@@ -156,6 +156,7 @@ export default function TownTutorial() {
     bounds: WORLDS.flat,
     space: SPACES.flat,
     minFit: 0.5,
+    minScaleAt: flatMinScale,
     maxScale: 3.2,
     initial: (vw, vh, minS) => {
       const K = MAP_N / 24

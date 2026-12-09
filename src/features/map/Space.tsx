@@ -1,9 +1,9 @@
 import { memo } from "react"
-import { hash, round } from "./iso"
+import { hash, round, TILE_H } from "./iso"
 import { C } from "./palette"
 import { PLANET_PX } from "./Ground"
 import { WORLDS } from "./TownMap"
-import type { TownShape } from "./townLayout"
+import { TOWNS, type TownShape } from "./townLayout"
 import forestCanopy from "@/assets/town/forest_canopy.webp"
 
 /**
@@ -36,6 +36,26 @@ export const SPACES: Record<TownShape, Rect> = {
   planet: spaceAround(WORLDS.planet),
   flat: landAround(WORLDS.flat),
 }
+
+/**
+ * The flat town's farthest zoom: its diamond fills the screen's height — the top and bottom corners just
+ * past the edges, the forest showing at the sides (a city-builder's « whole base » view).
+ */
+export const flatMinScale = (_w: number, h: number) => h / (CLEARING_H * 0.97)
+
+/** The clearing's height in world px: the grid's outer rows are forest, so measure the open ground (gx + gy). */
+const CLEARING_H = (() => {
+  let lo = Infinity
+  let hi = -Infinity
+  TOWNS.flat.ground.forEach((row, gy) =>
+    row.forEach((g, gx) => {
+      if (g === "forest") return
+      lo = Math.min(lo, gx + gy)
+      hi = Math.max(hi, gx + gy)
+    }),
+  )
+  return (hi - lo + 2) * (TILE_H / 2)
+})()
 
 /**
  * The forest texture (`scripts/town-art/canopy.py`): 512 × 256 world px, its trees on the tile centres of

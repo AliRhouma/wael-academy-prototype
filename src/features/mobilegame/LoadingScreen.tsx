@@ -25,7 +25,7 @@ const levelTile = (on: boolean) =>
 
 /**
  * The game's very first screen — a loading screen, like a store game's: the
- * key art (وائل waving beside his floating town, Scenario), the logo in the
+ * key art (وائل waving beside his town in its forest clearing, Scenario), the logo in the
  * sky, a loading bar with a line under it at the bottom.
  *
  * Before anything else is shown, the bar makes room for ONE question — « في
@@ -101,7 +101,7 @@ export default function LoadingScreen() {
   return (
     <div className="ld relative h-full w-full overflow-clip bg-v2-deep text-white" dir="rtl" lang="ar">
       {/* the key art, full bleed, drifting very slowly */}
-      <img src={keyArt} alt="وائل يسلّم عليك قدّام مدينته العايمة وأبراجها" className="ld-art absolute inset-0 h-full w-full select-none object-cover" draggable={false} />
+      <img src={keyArt} alt="وائل يسلّم عليك قدّام مدينته وأبراجها، والغابة دايرة بيها" className="ld-art absolute inset-0 h-full w-full select-none object-cover" draggable={false} />
       {/* the bottom grows darker so the bar and the question read over the art */}
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-[58%] bg-[linear-gradient(to_top,rgb(4_30_36/.92),rgb(4_30_36/.55)_45%,transparent)]" />
       {/* #041e24 = the deep teal darkened (no token is that dark) — a scrim over painted art */}

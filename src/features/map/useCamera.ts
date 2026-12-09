@@ -52,6 +52,8 @@ export interface CameraOptions {
   space?: Bounds
   /** How far out the zoom goes, as a share of "the whole town fits" (default 0.92). */
   minFit?: number
+  /** A floor for the zoom, from the screen size — e.g. "the town's diamond always fills the screen's height". */
+  minScaleAt?: (w: number, h: number) => number
   /**
    * Told when the town leaves / comes back on screen. While it is away,
    * `angle` (radians, screen space) points from the screen centre to the town.
@@ -73,9 +75,9 @@ export function useCamera(opts: CameraOptions) {
   const idleTimer = useRef(0)
 
   const minScale = () => {
-    const { bounds, space, minFit = 0.92 } = optsRef.current
+    const { bounds, space, minFit = 0.92, minScaleAt } = optsRef.current
     const { w, h } = size.current
-    const town = Math.min(w / (bounds.maxX - bounds.minX), h / (bounds.maxY - bounds.minY)) * minFit
+    const town = Math.max(Math.min(w / (bounds.maxX - bounds.minX), h / (bounds.maxY - bounds.minY)) * minFit, minScaleAt?.(w, h) ?? 0)
     // with a space, never zoom out past the point where it stops covering the screen
     return space ? Math.max(town, w / (space.maxX - space.minX), h / (space.maxY - space.minY)) : town
   }
