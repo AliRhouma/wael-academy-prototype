@@ -31,8 +31,10 @@ import "./tutorial.css"
  * game's one loop — work on a subject → earn points → upgrade its tower:
  *
  *   hello  → « مرحبا بيك في Wael Academy »             (the whole town, wide)
- *   goal   → « الهدف الأوّل: تطوّر مدينتك »
- *   towers → the camera glides onto the OLD maths tower: « كل برج يمثّل مادّة »
+ *   town   → « هذي مدينة Wael Academy »                  (the whole planet)
+ *   mine   → « كل تلميذ عندو مدينتو » — this one is yours   (the camera comes closer)
+ *   mission→ it grows as you study; the mission: a town better than every other student's
+ *   towers → the camera glides onto the OLD maths tower: « يلّا نبداو نطوّرو برج الرياضيات! »
  *   tap    → a bouncing arrow + a light ring: tap the maths tower
  *   card   → its card: level 0 → 1 needs 30 points, « طوّر » is locked, « العب واربح »
  *   play   → 3 maths questions, +10 per right answer, coins fly to the counter
@@ -47,7 +49,7 @@ import "./tutorial.css"
  * screen's state (a refresh replays the tour, like every store in the prototype).
  */
 
-type Step = "hello" | "goal" | "towers" | "tap" | "card" | "play" | "collect" | "won" | "tap2" | "ready" | "build" | "done"
+type Step = "hello" | "town" | "mine" | "mission" | "towers" | "tap" | "card" | "play" | "collect" | "won" | "tap2" | "ready" | "build" | "done"
 
 /** The subject with its article, for « برج … » in وائل's lines (the programme names them bare). */
 const DEFINITE: Record<string, string> = {
@@ -81,8 +83,27 @@ const linesFor = (tower: string): Record<Step, { title?: ReactNode; body?: React
     pose: "wave",
     next: true,
   },
-  goal: { title: "الهدف الأوّل: تطوّر مدينتك", body: "كل ما تقرا وتخدم تمارين، مدينتك تكبر وتشبح.", pose: "present", next: true },
-  towers: { title: "كل برج يمثّل مادّة", body: "والبرج يتطوّر على حسب تطوّرك في المادّة.", pose: "present", next: true },
+  town: {
+    title: (
+      <>
+        هذي مدينة{" "}
+        <bdi dir="ltr" className="whitespace-nowrap text-[#036b7a]">
+          Wael Academy
+        </bdi>
+      </>
+    ),
+    body: "مدينة التلاميذ لي يقراو معانا.",
+    pose: "present",
+    next: true,
+  },
+  mine: { title: "كل تلميذ عندو مدينتو", body: "وهذي هي مدينتك إنت!", pose: "present", next: true },
+  mission: {
+    title: "مدينتك تكبر كل ما تقرا أكثر",
+    body: "والمهمّة متاعك: تولّي مدينتك أحسن من مدن التلاميذ الكل!",
+    pose: "cheer",
+    next: true,
+  },
+  towers: { title: `يلّا نبداو نطوّرو ${tower}!`, body: "كل برج في مدينتك يمثّل مادّة.", pose: "present", next: true },
   tap: { title: `هذا ${tower}`, body: "مازال قديم… اضغط عليه باش نطوّروه!", pose: "present" },
   card: { title: "لازمك 30 نقطة", body: "باش يطلع للمستوى 1. العب واربح النقاط!", pose: "think" },
   play: { pose: "curious" },
@@ -106,7 +127,10 @@ const POSES: WaelPose[] = ["wave", "present", "think", "curious", "cheer", "prou
 const SHOTS: Record<Step, { x: number; y: number; zoom: number } | null> = {
   // the welcome: the whole planet behind him
   hello: null,
-  goal: { x: 0.34, y: 0.6, zoom: 0.19 },
+  // « هذي مدينة Wael Academy »: the whole planet again
+  town: null,
+  mine: { x: 0.34, y: 0.6, zoom: 0.16 },
+  mission: { x: 0.34, y: 0.62, zoom: 0.21 },
   towers: { x: 0.3, y: 0.68, zoom: 0.3 },
   tap: { x: 0.3, y: 0.68, zoom: 0.3 },
   // the tower's card holds the left side: the tower moves to the middle
@@ -188,7 +212,7 @@ export default function TownTutorial() {
       }
       // size the tower to a share of the screen height
       const s = (h * shot.zoom) / TW
-      camera.flyTo(anchor.x, anchor.y, s, w * shot.x, h * shot.y, step === "towers" || step === "goal" ? 1200 : 600)
+      camera.flyTo(anchor.x, anchor.y, s, w * shot.x, h * shot.y, step === "towers" || step === "mine" || step === "mission" ? 1200 : 600)
     }
     take(step === "hello")
     return () => cancelAnimationFrame(raf)
@@ -275,8 +299,10 @@ export default function TownTutorial() {
 
   const go = useCallback((s: Step) => setStep(s), [])
   const next = () => {
-    if (step === "hello") go("goal")
-    else if (step === "goal") go("towers")
+    if (step === "hello") go("town")
+    else if (step === "town") go("mine")
+    else if (step === "mine") go("mission")
+    else if (step === "mission") go("towers")
     else if (step === "towers") go("tap")
     else if (step === "won") go("tap2")
     else if (step === "done") navigate(user ? "/mobilegame/accueil" : "/mobilegame/inscription", { viewTransition: true })
@@ -325,7 +351,7 @@ export default function TownTutorial() {
   }
 
   const line = LINES[step]
-  const showHud = step !== "hello" && step !== "goal"
+  const showHud = step !== "hello" && step !== "town" && step !== "mine" && step !== "mission"
   // وائل keeps his place in the start corner on every step (the town and the light move, not him);
   // he only steps away while the questions and the coins hold the screen
   const outside = true
@@ -351,7 +377,9 @@ export default function TownTutorial() {
     const pick = (...hs: (Hole | null)[]) => hs.filter((h): h is Hole => !!h)
     switch (step) {
       case "hello":
-      case "goal":
+      case "town":
+      case "mine":
+      case "mission":
       case "won":
         return [waelHole]
       case "towers":
