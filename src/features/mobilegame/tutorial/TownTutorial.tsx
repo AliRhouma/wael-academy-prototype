@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react"
 import { useNavigate } from "react-router-dom"
-import { ArrowLeft, ChevronLeft, Hammer, Lock, Sigma, Sparkles } from "lucide-react"
+import { ArrowLeft, ChevronLeft, Hammer, Sigma } from "lucide-react"
 import waelCoin from "@/assets/ui/wael_coin.webp"
 import tapArrow from "@/assets/ui/tap_arrow.webp"
 import { cn } from "@/lib/utils"
@@ -671,7 +671,6 @@ function TowerCard({
         </span>
         <div className="min-w-0">
           <h2 className="text-[calc(12px*var(--ts))] font-black leading-tight">{name}</h2>
-          <p className="text-[calc(7.6px*var(--ts))] font-bold text-[#172e5b]/65">المستوى 0 · برج قديم</p>
         </div>
       </header>
 
@@ -718,7 +717,6 @@ function TowerCard({
           aria-disabled={!enough || undefined}
           className={cn(ui.cta, "w-full gap-2 text-[calc(9.5px*var(--ts))]", !enough && "bg-[#172e5b]/12 text-[#172e5b]/50 shadow-none")}
         >
-          {enough ? <Hammer className="size-[1.1em]" strokeWidth={2.6} /> : <Lock className="size-[1.1em]" strokeWidth={2.6} />}
           طوّر البرج
           <bdi dir="ltr" className="flex items-center gap-1 rounded-full bg-black/10 py-px pe-2 ps-0.5 text-[0.85em] tabular-nums">
             <Coin className="size-[1.5em]" /> {COST}
@@ -726,7 +724,7 @@ function TowerCard({
         </button>
         {!ready && (
           <button ref={playRef} type="button" onClick={onPlay} className={cn(ui.cta, "w-full gap-2 text-[calc(9.5px*var(--ts))]")}>
-            <Sparkles className="size-[1.1em]" strokeWidth={2.6} /> العب واربح
+            العب واربح
           </button>
         )}
         {/* the arrow points at the one thing to do now */}
