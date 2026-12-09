@@ -109,10 +109,17 @@ export default function TownMapPage({
     [levels, BUILDINGS, year, moved, moving],
   )
   const byId = useMemo(() => new Map(buildings.map((b) => [b.id, b])), [buildings])
+  const byIdRef = useRef(byId)
+  byIdRef.current = byId
   const schoolLevel = levels[SCHOOL_ID]
   const townLevel = buildings.reduce((sum, b) => sum + b.level, 0)
 
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const selIdRef = useRef(selectedId)
+  selIdRef.current = selectedId
+  /** The game app's direct drag: where on the tower it was grabbed, where it is now, whether it left its tile. */
+  const dragRef = useRef<{ id: string; ox: number; oy: number; x: number; y: number; moved: boolean } | null>(null)
+  const quickDragRef = useRef<(world: { x: number; y: number }, phase: "move" | "end") => void>(() => {})
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [touched, setTouched] = useState(false)
   /** null while the town is on screen; the direction to it while you are out in space */
@@ -167,8 +174,11 @@ export default function TownMapPage({
     },
     onTap: (t, world) => (movingRef.current ? placeRef.current(world, "tap") : editingRef.current ? pickRef.current(idFrom(t)) : selectRef.current(idFrom(t))),
     // move mode: a press on the lifted tower drags it instead of panning the map
-    grab: (t) => !!movingRef.current && idFrom(t) === movingRef.current.id,
-    onGrab: (world, phase) => placeRef.current(world, phase),
+    grab: (t) =>
+      (!!movingRef.current && idFrom(t) === movingRef.current.id) ||
+      // the game app: the selected tower is picked up straight away, no « Déplacer » first
+      (framed && !editingRef.current && !!selIdRef.current && idFrom(t) === selIdRef.current && byIdRef.current.get(selIdRef.current)?.kind === "tower"),
+    onGrab: (world, phase) => (dragRef.current || (framed && !movingRef.current) ? quickDragRef.current(world, phase) : placeRef.current(world, phase)),
     onHover: (t) => {
       const id = idFrom(t)
       setHoveredId((prev) => (prev === id ? prev : id))
@@ -194,10 +204,10 @@ export default function TownMapPage({
       // keep the building in the part of the screen the card does not cover
       const { w, h } = camera.getSize()
       const a = buildingAnchor(b)
-      const region = w < 768 ? { x: 0, y: 64, w, h: h * 0.5 - 64 } : { x: 0, y: 64, w: w - 400, h: h - 64 }
+      const region = framed ? { x: 0, y: 64, w, h: h - 64 - 110 } : w < 768 ? { x: 0, y: 64, w, h: h * 0.5 - 64 } : { x: 0, y: 64, w: w - 400, h: h - 64 }
       camera.focus(a.x, a.y, region, w < 768 ? 0.8 : 0)
     },
-    [byId, camera, selectedId],
+    [byId, camera, selectedId, framed],
   )
   selectRef.current = select
   const onKeySelect = useCallback((id: string) => selectRef.current(id), [])
@@ -242,6 +252,47 @@ export default function TownMapPage({
     const ok = spotFree(shape, buildings.filter((o) => o.id !== b.id), x, y, b.w, b.h)
     sfx(ok ? (how === "end" ? "drop" : "snap") : "invalid-drop")
   }
+  /**
+   * The game app: press the selected tower and drag — it lifts as soon as it leaves its tile, follows the
+   * finger (keeping the point where it was grabbed), and lands on release: on free grass it stays there,
+   * anywhere else it slides back. No « Valider » bar.
+   */
+  quickDragRef.current = (world, phase) => {
+    const g = toGrid(world.x, world.y)
+    const d = dragRef.current
+    if (!d) {
+      const b = selIdRef.current ? byId.get(selIdRef.current) : null
+      if (!b || phase === "end") return
+      dragRef.current = { id: b.id, ox: g.x - (b.x + b.w / 2), oy: g.y - (b.y + b.h / 2), x: b.x, y: b.y, moved: false }
+      return
+    }
+    const b = byId.get(d.id)
+    if (!b) return
+    if (phase === "move") {
+      const x = Math.min(N - b.w, Math.max(0, Math.floor(g.x - d.ox - b.w / 2 + 0.5)))
+      const y = Math.min(N - b.h, Math.max(0, Math.floor(g.y - d.oy - b.h / 2 + 0.5)))
+      if (x === d.x && y === d.y) return
+      if (!d.moved) sfx("drag-start")
+      dragRef.current = { ...d, x, y, moved: true }
+      setMoving({ id: d.id, x, y })
+      setTouched(true)
+      return
+    }
+    dragRef.current = null
+    if (!d.moved) return
+    const ok = spotFree(shape, buildings.filter((o) => o.id !== d.id), d.x, d.y, b.w, b.h)
+    if (ok) {
+      const home = BUILDINGS.find((o) => o.id === d.id)
+      if (home && home.x === d.x && home.y === d.y) unmoveTower(year, d.id)
+      else moveTower(year, d.id, { x: d.x, y: d.y })
+      sfx("drop")
+    } else {
+      sfx("invalid-drop")
+      say("Pas ici : la tour revient à sa place")
+    }
+    setMoving(null)
+  }
+
   const [barShake, setBarShake] = useState(0)
   const confirmMove = () => {
     if (!moving || !movingB) return
@@ -485,7 +536,17 @@ export default function TownMapPage({
         </div>
       )}
 
-      {selected && (
+      {/* the game app: no card — the selected tower's name and its two actions, bottom centre */}
+      {framed && selected && !moving && !editing && (
+        <TowerActions
+          b={selected}
+          upgrade={upgradeOf(selected)}
+          onEnter={() => setParams({ entrer: selected.id })}
+          onUpgrade={() => upgrade(selected)}
+        />
+      )}
+
+      {selected && !framed && (
         <BuildingPanel
           key={selected.id}
           b={selected}
@@ -528,7 +589,7 @@ export default function TownMapPage({
       )}
 
       {/* move mode: what to do, whether the spot works, and the three ways out */}
-      {movingB && (
+      {movingB && !dragRef.current && (
         <div
           className="pointer-events-none absolute inset-x-0 bottom-[max(1rem,calc(var(--sai-bottom)+0.5rem))] z-40 flex justify-center px-3"
           style={framed ? { bottom: "calc(var(--gs-bottom) + 10px)", paddingLeft: "calc(var(--gs-left) + 12px)", paddingRight: "calc(var(--gs-right) + 76px)" } : undefined}
@@ -589,6 +650,45 @@ export default function TownMapPage({
         ) : (
           <Interior b={enterB} onBack={leave} framed={framed} />
         ))}
+    </div>
+  )
+}
+
+/**
+ * The game app's selection: the tower's name and its two actions at the bottom centre — « Entrer » and the
+ * upgrade (lime when it can happen, quiet when a rule holds it; a press then says why).
+ */
+function TowerActions({ b, upgrade, onEnter, onUpgrade }: { b: Building; upgrade: UpgradeState; onEnter: () => void; onUpgrade: () => void }) {
+  const can = upgrade.kind === "ok"
+  return (
+    <div
+      className="pointer-events-none absolute inset-x-0 z-40 flex flex-col items-center gap-2 px-3"
+      style={{ bottom: "calc(var(--gs-bottom) + 10px)" }}
+    >
+      <p
+        key={`name-${b.id}`}
+        className="rounded-full border-2 border-v2-ink/10 bg-v2-surface/95 px-3.5 py-1 text-[calc(8.5px*var(--ts))] font-extrabold text-v2-ink shadow-[0_4px_14px_rgb(21_58_45/0.14)] backdrop-blur motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-150"
+      >
+        <bdi dir="rtl" lang="ar">{b.name.ar}</bdi> · niv. <span className="tabular-nums">{b.level}</span>
+      </p>
+      <div
+        key={b.id}
+        className="pointer-events-auto flex items-center gap-2.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-200"
+      >
+        <button type="button" onClick={onEnter} data-uisfx="open" className={cn(gBtn, "h-12 min-w-36 px-6 text-[calc(9.5px*var(--ts))]")}>
+          Entrer
+        </button>
+        {upgrade.kind !== "max" && (
+          <button
+            type="button"
+            onClick={onUpgrade}
+            aria-disabled={!can || undefined}
+            className={cn(gCta, "h-12 min-w-36 px-6 text-[calc(9.5px*var(--ts))]", !can && "bg-v2-ink/10 text-v2-ink-2 shadow-[0_4px_0_rgb(23_46_91/0.14)]")}
+          >
+            {upgrade.label}
+          </button>
+        )}
+      </div>
     </div>
   )
 }
