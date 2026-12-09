@@ -30,11 +30,10 @@ import "./tutorial.css"
  * stage; a scripted camera and وائل's dialogue walk the newcomer through the
  * game's one loop — work on a subject → earn points → upgrade its tower:
  *
- *   hello  → « مرحبا بيك في Wael Academy »             (the whole town, wide)
- *   town   → « هذي مدينة Wael Academy »                  (the whole planet)
- *   mine   → « كل تلميذ عندو مدينتو » — this one is yours   (the camera comes closer)
- *   mission→ it grows as you study; the mission: a town better than every other student's
- *   towers → the camera glides onto the OLD maths tower: « يلّا نبداو نطوّرو برج الرياضيات! »
+ *   hello  → « مرحبا بيك في وائل أكاديمي! »                     (the whole planet)
+ *   mine   → « كل تلميذ في وائل أكاديمي عندو مدينة خاصّة بيه! »  (the camera comes closer)
+ *   mission→ « والتحدّي متاعك هو إنّك تبني مدينة أكبر وأقوى من مدن بقية التلامذة! »
+ *   towers → the camera glides onto the OLD maths tower: « خلّينا نبدأو في بناء برج الرياضيات متاعك! »
  *   tap    → a bouncing arrow + a light ring: tap the maths tower
  *   card   → its card: level 0 → 1 needs 30 points, « طوّر » is locked, « العب واربح »
  *   play   → 3 maths questions, +10 per right answer, coins fly to the counter
@@ -49,7 +48,7 @@ import "./tutorial.css"
  * screen's state (a refresh replays the tour, like every store in the prototype).
  */
 
-type Step = "hello" | "town" | "mine" | "mission" | "towers" | "tap" | "card" | "play" | "collect" | "won" | "tap2" | "ready" | "build" | "done"
+type Step = "hello" | "mine" | "mission" | "towers" | "tap" | "card" | "play" | "collect" | "won" | "tap2" | "ready" | "build" | "done"
 
 /** The subject with its article, for « برج … » in وائل's lines (the programme names them bare). */
 const DEFINITE: Record<string, string> = {
@@ -70,40 +69,11 @@ const FALLBACK: Q[] = ((quizSeed as { entries: { id: string; questions: Q[] }[] 
 
 /** What وائل says and does on each step (his line + the pose of the shared 3D set). */
 const linesFor = (tower: string): Record<Step, { title?: ReactNode; body?: ReactNode; pose: WaelPose; next?: boolean }> => ({
-  hello: {
-    title: (
-      <>
-        مرحبا بيك في{" "}
-        <bdi dir="ltr" className="whitespace-nowrap text-[#036b7a]">
-          Wael Academy
-        </bdi>
-      </>
-    ),
-    body: "أنا وائل، وباش نعاونك تتطوّر في قرايتك خطوة بخطوة.",
-    pose: "wave",
-    next: true,
-  },
-  town: {
-    title: (
-      <>
-        هذي مدينة{" "}
-        <bdi dir="ltr" className="whitespace-nowrap text-[#036b7a]">
-          Wael Academy
-        </bdi>
-      </>
-    ),
-    body: "مدينة التلاميذ لي يقراو معانا.",
-    pose: "present",
-    next: true,
-  },
-  mine: { title: "كل تلميذ عندو مدينتو", body: "وهذي هي مدينتك إنت!", pose: "present", next: true },
-  mission: {
-    title: "مدينتك تكبر كل ما تقرا أكثر",
-    body: "والمهمّة متاعك: تولّي مدينتك أحسن من مدن التلاميذ الكل!",
-    pose: "cheer",
-    next: true,
-  },
-  towers: { title: `يلّا نبداو نطوّرو ${tower}!`, body: "كل برج في مدينتك يمثّل مادّة.", pose: "present", next: true },
+  // the opening, one line per scene (the client's wording)
+  hello: { title: "مرحبا بيك في وائل أكاديمي!", pose: "wave", next: true },
+  mine: { title: "كل تلميذ في وائل أكاديمي عندو مدينة خاصّة بيه!", pose: "present", next: true },
+  mission: { title: "والتحدّي متاعك هو إنّك تبني مدينة أكبر وأقوى من مدن بقية التلامذة!", pose: "cheer", next: true },
+  towers: { title: `خلّينا نبدأو في بناء ${tower} متاعك!`, pose: "present", next: true },
   tap: { title: `هذا ${tower}`, body: "مازال قديم… اضغط عليه باش نطوّروه!", pose: "present" },
   card: { title: "لازمك 30 نقطة", body: "باش يطلع للمستوى 1. العب واربح النقاط!", pose: "think" },
   play: { pose: "curious" },
@@ -127,8 +97,6 @@ const POSES: WaelPose[] = ["wave", "present", "think", "curious", "cheer", "prou
 const SHOTS: Record<Step, { x: number; y: number; zoom: number } | null> = {
   // the welcome: the whole planet behind him
   hello: null,
-  // « هذي مدينة Wael Academy »: the whole planet again
-  town: null,
   mine: { x: 0.34, y: 0.6, zoom: 0.16 },
   mission: { x: 0.34, y: 0.62, zoom: 0.21 },
   towers: { x: 0.3, y: 0.68, zoom: 0.3 },
@@ -299,8 +267,7 @@ export default function TownTutorial() {
 
   const go = useCallback((s: Step) => setStep(s), [])
   const next = () => {
-    if (step === "hello") go("town")
-    else if (step === "town") go("mine")
+    if (step === "hello") go("mine")
     else if (step === "mine") go("mission")
     else if (step === "mission") go("towers")
     else if (step === "towers") go("tap")
@@ -351,7 +318,7 @@ export default function TownTutorial() {
   }
 
   const line = LINES[step]
-  const showHud = step !== "hello" && step !== "town" && step !== "mine" && step !== "mission"
+  const showHud = step !== "hello" && step !== "mine" && step !== "mission"
   // وائل keeps his place in the start corner on every step (the town and the light move, not him);
   // he only steps away while the questions and the coins hold the screen
   const outside = true
@@ -377,7 +344,6 @@ export default function TownTutorial() {
     const pick = (...hs: (Hole | null)[]) => hs.filter((h): h is Hole => !!h)
     switch (step) {
       case "hello":
-      case "town":
       case "mine":
       case "mission":
       case "won":
@@ -480,7 +446,18 @@ export default function TownTutorial() {
           }
         >
           <GameDialog flip={outside}>
-            {line.title && <h1 className="text-[calc(12.5px*var(--ts))] font-black leading-[1.2]">{line.title}</h1>}
+            {line.title && (
+              <h1
+                className={cn(
+                  "font-black leading-[1.2]",
+                  // a one-line scene that runs long (the challenge) steps down a size so it stays inside the board's face
+                  typeof line.title === "string" && line.title.length > 40 ? "text-[calc(10.6px*var(--ts))]" : "text-[calc(12.5px*var(--ts))]",
+                )}
+              >
+                {line.title}
+                {!line.body && line.next && <ChevronLeft aria-hidden className="tut-more ms-1 inline size-[0.9em] align-[-0.12em] text-[#0491a5]" strokeWidth={3} />}
+              </h1>
+            )}
             {line.body && (
               <p className="mt-0.5 text-[calc(8.8px*var(--ts))] font-semibold leading-snug text-[#172e5b]/80">
                 {line.body}
