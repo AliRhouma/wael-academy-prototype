@@ -1,4 +1,10 @@
 [
+  { "id": "y-p1", "name": "أولى ابتدائي", "cycle": "primaire", "level": "أولى ابتدائي", "order": -1000 },
+  { "id": "y-p2", "name": "ثانية ابتدائي", "cycle": "primaire", "level": "ثانية ابتدائي", "order": -900 },
+  { "id": "y-p3", "name": "ثالثة ابتدائي", "cycle": "primaire", "level": "ثالثة ابتدائي", "order": -800 },
+  { "id": "y-p4", "name": "رابعة ابتدائي", "cycle": "primaire", "level": "رابعة ابتدائي", "order": -700 },
+  { "id": "y-p5", "name": "خامسة ابتدائي", "cycle": "primaire", "level": "خامسة ابتدائي", "order": -600 },
+  { "id": "y-p6", "name": "سادسة ابتدائي", "cycle": "primaire", "level": "سادسة ابتدائي", "order": -500 },
   { "id": "y-7", "name": "سابعة أساسي", "cycle": "college", "level": "سابعة أساسي", "order": 0 },
   { "id": "y-8", "name": "ثامنة أساسي", "cycle": "college", "level": "ثامنة أساسي", "order": 100 },
   { "id": "y-9", "name": "تاسعة أساسي", "cycle": "college", "level": "تاسعة أساسي", "order": 200 },

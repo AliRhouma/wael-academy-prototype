@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils"
 import { useAlpha } from "@/features/map/art"
+import { TOWER_ART_OF } from "@/features/map/townLayout"
 import { matiereKey, matiereOf } from "@/data/matiere"
 import { SubjectIcon } from "@/components/icons/subjects"
 
@@ -67,7 +68,8 @@ const SUBJECT_KEY: Record<string, string> = {
 
 const towers = import.meta.glob("/src/assets/town/building_tower_*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>
 /** A subject tower's art (the town's): restored, or its old level-0 look — a tower you haven't unlocked yet. */
-export const towerArt = (key: string | null, old = false) => (key ? towers[`/src/assets/town/building_tower_${key}${old ? "_l0" : ""}.webp`] : undefined)
+export const towerArt = (key: string | null, old = false) =>
+  key ? towers[`/src/assets/town/building_tower_${TOWER_ART_OF[key] ?? key}${old ? "_l0" : ""}.webp`] : undefined
 
 const inside = import.meta.glob(["/src/assets/towers-inside/*.webp", "/src/assets/towers-inside/*.mp4"], { eager: true, query: "?url", import: "default" }) as Record<
   string,
@@ -101,6 +103,7 @@ const BADGE_OF_TOWER: Record<string, string> = {
   maths: "math", physique: "physique", svt: "svt", arabe: "arabe", francais: "francais", anglais: "anglais", philo: "philo",
   histoire: "histoire", geographie: "geographie", islamique: "islamique", civique: "civique", informatique: "info",
   technologie: "mecanique", algo: "algo", sti: "sti", economie: "economie", gestion: "gestion", biologie: "biologie", sport: "sport",
+  eveil: "svt",
 }
 export const subjectBadge = (towerKey: string) => url("subjects3d", BADGE_OF_TOWER[towerKey] ?? "")
 

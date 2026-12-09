@@ -1,5 +1,5 @@
 {
-  "_source": "Programmes officiels — C:/Projects/Doc project/programme-tunisie (ministry grids, CNP manuals, Bac 2025 exam headers). Exam subjects only: a subject is listed when it carries a coefficient; options (3rd language, arts, project) and EPS (the stadium) are not towers. `est` marks a coefficient estimated from the nearest section because the sources give none.",
+  "_source": "Programmes officiels — C:/Projects/Doc project/programme-tunisie (ministry grids, CNP manuals, Bac 2025 exam headers). Exam subjects only: a subject is listed when it carries a coefficient; options (3rd language, arts, project) and EPS (the stadium) are not towers. `sans` marks a primary-school subject: the primaire has NO coefficients, the number only orders the towers (weekly-hours weight: arabe and maths first). Primaire and collège (7ème–9ème, décret 2019-1085 grid via tawjih.tn) added 2026-12-09 from programme-tunisie/parts/01–03. `est` marks a coefficient estimated from the nearest section because the sources give none.",
   "towers": {
     "maths": { "ar": "رياضيات", "fr": "Mathématiques" },
     "physique": { "ar": "علوم فيزيائية", "fr": "Sciences physiques" },
@@ -19,9 +19,21 @@
     "economie": { "ar": "اقتصاد", "fr": "Économie" },
     "gestion": { "ar": "تصرّف", "fr": "Gestion" },
     "biologie": { "ar": "علوم بيولوجية", "fr": "Sciences biologiques" },
-    "sport": { "ar": "اختصاص رياضي", "fr": "Spécialité sportive" }
+    "sport": { "ar": "اختصاص رياضي", "fr": "Spécialité sportive" },
+    "eveil": { "ar": "إيقاظ علمي", "fr": "Éveil scientifique" }
   },
   "years": {
+    "y-p1": [["arabe", 4, "sans"], ["maths", 4, "sans"], ["eveil", 2, "sans"], ["islamique", 1, "sans"], ["technologie", 1, "sans"]],
+    "y-p2": [["arabe", 4, "sans"], ["maths", 4, "sans"], ["francais", 3, "sans"], ["eveil", 2, "sans"], ["islamique", 1, "sans"], ["technologie", 1, "sans"]],
+    "y-p3": [["arabe", 4, "sans"], ["maths", 4, "sans"], ["francais", 3, "sans"], ["eveil", 2, "sans"], ["islamique", 1, "sans"], ["technologie", 1, "sans"]],
+    "y-p4": [["arabe", 4, "sans"], ["maths", 4, "sans"], ["francais", 3, "sans"], ["eveil", 2, "sans"], ["anglais", 1.5, "sans"], ["islamique", 1, "sans"], ["technologie", 1, "sans"]],
+    "y-p5": [["arabe", 4, "sans"], ["maths", 4, "sans"], ["francais", 3, "sans"], ["eveil", 2, "sans"], ["anglais", 1.5, "sans"], ["histoire", 1, "sans"], ["geographie", 1, "sans"], ["civique", 1, "sans"], ["islamique", 1, "sans"], ["technologie", 1, "sans"]],
+    "y-p6": [["arabe", 4, "sans"], ["maths", 4, "sans"], ["francais", 3, "sans"], ["eveil", 2, "sans"], ["anglais", 1.5, "sans"], ["histoire", 1, "sans"], ["geographie", 1, "sans"], ["civique", 1, "sans"], ["islamique", 1, "sans"], ["technologie", 1, "sans"]],
+
+    "y-7": [["arabe", 4], ["francais", 4], ["maths", 3], ["anglais", 1.5], ["physique", 1], ["svt", 1], ["histoire", 1], ["geographie", 1], ["islamique", 1], ["civique", 1], ["informatique", 1], ["technologie", 1]],
+    "y-8": [["arabe", 4], ["francais", 4], ["maths", 3], ["anglais", 1.5], ["physique", 1], ["svt", 1], ["histoire", 1], ["geographie", 1], ["islamique", 1], ["civique", 1], ["informatique", 1], ["technologie", 1]],
+    "y-9": [["arabe", 4], ["francais", 4], ["maths", 3], ["anglais", 1.5], ["physique", 1], ["svt", 1], ["histoire", 1], ["geographie", 1], ["islamique", 1], ["civique", 1], ["informatique", 1], ["technologie", 1]],
+
     "y-1": [["arabe", 3], ["maths", 3], ["francais", 2.5], ["physique", 2.5], ["anglais", 1.5], ["svt", 1.5], ["histoire", 1.5], ["geographie", 1.5], ["informatique", 1.5], ["technologie", 1], ["islamique", 1], ["civique", 1]],
 
     "y-2-sci": [["maths", 4, "est"], ["physique", 3, "est"], ["svt", 2, "est"], ["arabe", 2, "est"], ["francais", 2, "est"], ["anglais", 2, "est"], ["technologie", 1.5, "est"], ["informatique", 1, "est"], ["histoire", 1, "est"], ["geographie", 1, "est"], ["islamique", 1, "est"], ["civique", 1, "est"]],

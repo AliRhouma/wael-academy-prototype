@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 import { mountSound, sfx } from "@/features/student-v2/sound"
 import { GameLogo } from "@/features/game/shared/parts"
 import keyArt from "@/assets/splash/loading_keyart.webp"
-import { LEVEL_GROUPS, groupOf, useOnboarding, yearById, type LevelGroup } from "./onboarding/flow"
+import { STAGES, groupOf, groupsOfStage, stageOf, useOnboarding, yearById, type LevelGroup, type Stage } from "./onboarding/flow"
 import { levelArt, sectionArt } from "./onboarding/art3d"
 import "./loading.css"
 
@@ -29,8 +29,9 @@ const levelTile = (on: boolean) =>
  * sky, a loading bar with a line under it at the bottom.
  *
  * Before anything else is shown, the bar makes room for ONE question — « في
- * أنا سنة تقرا؟ » — four level tiles (أولى · ثانية · ثالثة · باك), the
- * sections opening in place. The answer decides which towers the town is
+ * أنا سنة تقرا؟ » — a three-way switch (ابتدائي · إعدادي · ثانوي, ثانوي
+ * first) over that stage's level tiles (1ère → 6ème primaire, 7ème → 9ème,
+ * أولى → باك), the sections opening in place. The answer decides which towers the town is
  * built with, so the bar then finishes « نبنيو مدينتك… » and the guided tour
  * of THAT town starts (`/mobilegame/visite`).
  *
@@ -49,6 +50,9 @@ export default function LoadingScreen() {
   const [phase, setPhase] = useState<Phase>("load")
   const [progress, setProgress] = useState(0)
   const [open, setOpen] = useState<LevelGroup | null>(() => groupOf(yearById(yearId)))
+  // the stage switch opens on the lycée (most of Wael Academy's students), or on the picked year's stage
+  const [stage, setStage] = useState<Stage>(() => stageOf(yearById(yearId)?.cycle))
+  const groups = groupsOfStage(stage)
   const timer = useRef(0)
   useEffect(() => mountSound(), [])
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -79,6 +83,12 @@ export default function LoadingScreen() {
     clearTimeout(timer.current)
     // the lime lands, then the bar takes over again
     timer.current = window.setTimeout(() => setPhase("build"), 450)
+  }
+  function pickStage(st: Stage) {
+    if (st === stage) return
+    setStage(st) // its cue rides on the button (data-uisfx)
+    // the opened level stays only if it belongs to the new stage
+    setOpen((o) => (o && stageOf(o.cycle) === st ? o : null))
   }
   function pickGroup(g: LevelGroup) {
     setOpen(g)
@@ -111,13 +121,45 @@ export default function LoadingScreen() {
             // the play skin's panel on painted art: white, a flat 2 px navy outline (#172e5b = light-theme ink as a
             // literal — the key art doesn't flip in dark mode, so neither does its panel) and a solid navy base
           >
-            <h1 id="ld-q" className="mb-2.5 text-center text-[calc(12px*var(--ts))] font-black text-[#172e5b]">
-              قبل ما نبداو: في أنا سنة تقرا؟
-            </h1>
-            <div role="radiogroup" aria-label="المستوى" className="grid grid-cols-4 gap-2">
-              {LEVEL_GROUPS.map((g, i) => {
+            <div className="mb-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
+              <h1 id="ld-q" className="text-center text-[calc(12px*var(--ts))] font-black text-[#172e5b]">
+                قبل ما نبداو: في أنا سنة تقرا؟
+              </h1>
+              {/* the stage switch — quiet navy, so the lime stays for the level picked */}
+              <div role="radiogroup" aria-label="المرحلة" className="flex rounded-full border-2 border-[#172e5b]/15 bg-[#172e5b]/[.05] p-0.5">
+                {STAGES.map((st) => {
+                  const on = st.key === stage
+                  return (
+                    <button
+                      key={st.key}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      data-uisfx="toggle-on"
+                      onClick={() => pickStage(st.key)}
+                      className={cn(
+                        "min-h-9 rounded-full px-3.5 text-[calc(8px*var(--ts))] font-extrabold transition-colors duration-150",
+                        "focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#0491a5]",
+                        on ? "bg-[#172e5b] text-white shadow-[0_2px_0_rgb(0_0_0/.25)]" : "text-[#586989] hover:text-[#172e5b]",
+                      )}
+                    >
+                      {st.label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+            <div
+              key={stage}
+              role="radiogroup"
+              aria-label="المستوى"
+              className="grid gap-2"
+              style={{ gridTemplateColumns: `repeat(${groups.length}, minmax(0, 1fr))` }}
+            >
+              {groups.map((g, i) => {
                 const on = open?.level === g.level
                 const art = levelArt(g.mark)
+                const many = groups.length > 4 // six primary tiles: the number sits above the word
                 return (
                   <button
                     key={g.level}
@@ -126,13 +168,27 @@ export default function LoadingScreen() {
                     aria-checked={on}
                     onClick={() => pickGroup(g)}
                     style={{ "--i": i } as CSSProperties}
-                    className={cn(levelTile(on), "ld-tile group min-h-[64px] flex-row gap-1.5 rounded-2xl px-2 py-1.5")}
+                    className={cn(levelTile(on), "ld-tile group min-h-[64px] gap-1.5 rounded-2xl px-1.5 py-1.5", many ? "flex-col" : "flex-row")}
                   >
-                    {art && <img src={art} alt="" aria-hidden draggable={false} className="size-12 shrink-0 select-none object-contain" />}
-                    <span className="flex flex-col items-start leading-tight">
+                    {art ? (
+                      <img src={art} alt="" aria-hidden draggable={false} className="size-12 shrink-0 select-none object-contain" />
+                    ) : (
+                      // no 3D icon for this level yet: its number on a teal chip (#0491a5 = the light theme's teal)
+                      <bdi
+                        dir="ltr"
+                        className={cn(
+                          "grid shrink-0 place-items-center rounded-xl font-black leading-none",
+                          many ? "size-8 text-[calc(10px*var(--ts))]" : "size-11 text-[calc(13px*var(--ts))]",
+                          on ? "bg-white/60 text-[#172e5b]" : "bg-[#0491a5]/12 text-[#0491a5]",
+                        )}
+                      >
+                        {g.num}
+                      </bdi>
+                    )}
+                    <span className={cn("flex flex-col leading-tight", many ? "items-center" : "items-start")}>
                       <span className="text-[calc(9.5px*var(--ts))] font-black">{g.short}</span>
                       <span className={cn("text-[calc(6.8px*var(--ts))] font-bold", on ? "text-[#172e5b]/80" : "text-[#586989]")}>
-                        {g.years.length === 1 ? "جذع مشترك" : `${g.years.length} شعب`}
+                        {g.cycle === "primaire" ? "ابتدائي" : g.cycle === "college" ? "أساسي" : g.years.length === 1 ? "جذع مشترك" : `${g.years.length} شعب`}
                       </span>
                     </span>
                   </button>

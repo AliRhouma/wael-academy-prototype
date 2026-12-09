@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { cn } from "@/lib/utils"
 import { sfx } from "@/features/student-v2/sound"
 import { FlowScreen, STEPS, WaelAside, tileClass, usePlatformCorners } from "./parts"
-import { LEVEL_GROUPS, groupOf, useOnboarding, yearById, type LevelGroup } from "./flow"
+import { groupOf, groupsOfStage, useOnboarding, yearById, type LevelGroup } from "./flow"
 import { levelArt, sectionArt } from "./art3d"
 
 /**
@@ -55,7 +55,7 @@ export default function LevelScreen() {
       <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto ps-2 pb-2 [scrollbar-width:none]">
         <h1 className="text-[calc(14px*var(--ts))] font-black leading-tight text-white">في أنا سنة تقرا؟</h1>
         <div role="radiogroup" aria-label="المستوى" className="deal grid grid-cols-4 gap-2.5">
-          {LEVEL_GROUPS.map((g, i) => {
+          {groupsOfStage("lycee").map((g, i) => {
             const on = open?.level === g.level
             const art = levelArt(g.mark)
             // the likely one (باك) glows until the student picks: « accept or change », not « compare »

@@ -3,7 +3,7 @@ import yearsSeed from "@/data/seed/years.json"
 import programmeSeed from "@/data/seed/programme.json"
 import quizSeed from "@/data/seed/onboarding-quiz.json"
 import { matiereKey, matiereOf } from "@/data/matiere"
-import type { Year } from "@/data/types"
+import type { Cycle, Year } from "@/data/types"
 
 /**
  * The game app's first launch — « تعرّف على وائل » — before any account:
@@ -15,7 +15,7 @@ import type { Year } from "@/data/types"
  * never asks twice, and the town greets the new account with the score.
  */
 
-const YEARS = (yearsSeed as unknown as Year[]).filter((y) => y.cycle === "secondaire" || y.cycle === "bac")
+const YEARS = yearsSeed as unknown as Year[]
 type Programme = { towers: Record<string, { ar: string; fr: string }>; years: Record<string, (string | number)[][]> }
 const PROGRAMME = programmeSeed as unknown as Programme
 
@@ -26,27 +26,49 @@ const PROGRAMME = programmeSeed as unknown as Programme
 export interface LevelGroup {
   /** « أولى ثانوي », « باك »… as seeded. */
   level: string
+  /** The cycle it belongs to — the loading screen's first switch. */
+  cycle: Cycle
   /** What the big tile says. */
   short: string
-  /** The digit on the tile, or « Bac ». */
+  /** The 3D icon's key (« 1 », « 2 », « 3 », « Bac »); the levels without one show `num`. */
   mark: string
+  /** The number on a tile that has no 3D icon yet. */
+  num: string
   /** The years of the group; one with no section → no section step. */
   years: Year[]
 }
 
-const SHORT: Record<string, [string, string]> = {
-  "أولى ثانوي": ["أولى", "1"],
-  "ثانية ثانوي": ["ثانية", "2"],
-  "ثالثة ثانوي": ["ثالثة", "3"],
-  "باك": ["باك", "Bac"],
-}
+/** [level as seeded, tile word, 3D icon key, number] — in the order they're taught. */
+const SHORT: [string, string, string, string][] = [
+  ["أولى ابتدائي", "أولى", "p1", "1"],
+  ["ثانية ابتدائي", "ثانية", "p2", "2"],
+  ["ثالثة ابتدائي", "ثالثة", "p3", "3"],
+  ["رابعة ابتدائي", "رابعة", "p4", "4"],
+  ["خامسة ابتدائي", "خامسة", "p5", "5"],
+  ["سادسة ابتدائي", "سادسة", "p6", "6"],
+  ["سابعة أساسي", "سابعة", "7", "7"],
+  ["ثامنة أساسي", "ثامنة", "8", "8"],
+  ["تاسعة أساسي", "تاسعة", "9", "9"],
+  ["أولى ثانوي", "أولى", "1", "1"],
+  ["ثانية ثانوي", "ثانية", "2", "2"],
+  ["ثالثة ثانوي", "ثالثة", "3", "3"],
+  ["باك", "باك", "Bac", "Bac"],
+]
 
-export const LEVEL_GROUPS: LevelGroup[] = Object.entries(SHORT).map(([level, [short, mark]]) => ({
-  level,
-  short,
-  mark,
-  years: YEARS.filter((y) => y.level === level).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
-}))
+export const LEVEL_GROUPS: LevelGroup[] = SHORT.flatMap(([level, short, mark, num]) => {
+  const years = YEARS.filter((y) => y.level === level).sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+  return years.length ? [{ level, cycle: years[0].cycle, short, mark, num, years }] : []
+})
+
+/** The loading screen's three stages: ابتدائي · إعدادي · ثانوي (the bac sits with the lycée). */
+export type Stage = "primaire" | "college" | "lycee"
+export const STAGES: { key: Stage; label: string }[] = [
+  { key: "primaire", label: "ابتدائي" },
+  { key: "college", label: "إعدادي" },
+  { key: "lycee", label: "ثانوي" },
+]
+export const stageOf = (cycle: Cycle | undefined): Stage => (cycle === "primaire" ? "primaire" : cycle === "college" ? "college" : "lycee")
+export const groupsOfStage = (stage: Stage) => LEVEL_GROUPS.filter((g) => stageOf(g.cycle) === stage)
 
 export const yearById = (id: string | null) => YEARS.find((y) => y.id === id) ?? null
 export const groupOf = (year: Year | null) => LEVEL_GROUPS.find((g) => g.level === year?.level) ?? null
@@ -96,6 +118,7 @@ const MATIERE_OF_TOWER: Record<string, string> = {
   gestion: "تصرّف",
   biologie: "علوم بيولوجية",
   sport: "اختصاص رياضي",
+  eveil: "إيقاظ علمي",
 }
 
 /** The matière a town tower stands for (« maths » → « رياضيات »), as the quiz names it. */
@@ -114,8 +137,8 @@ export function matieresOf(yearId: string | null): Matiere[] {
     .map(([key, coef]) => ({ key: String(key), coef: Number(coef) }))
     .sort((a, b) => b.coef - a.coef)
     .map(({ key, coef }) => {
-      // 1ère and 2ème call it « تربية إسلامية »; from 3ème it is « تفكير إسلامي »
-      const name = key === "islamique" && /^y-[12]($|-)/.test(yearId ?? "") ? "تربية إسلامية" : (MATIERE_OF_TOWER[key] ?? PROGRAMME.towers[key]?.ar ?? key)
+      // the primaire, the collège, 1ère and 2ème call it « تربية إسلامية »; from 3ème it is « تفكير إسلامي »
+      const name = key === "islamique" && /^y-([12789]|p\d)($|-)/.test(yearId ?? "") ? "تربية إسلامية" : (MATIERE_OF_TOWER[key] ?? PROGRAMME.towers[key]?.ar ?? key)
       const label = key === "islamique" ? name : (PROGRAMME.towers[key]?.ar ?? name)
       return { name, label, principal: coef >= 3, coef }
     })
