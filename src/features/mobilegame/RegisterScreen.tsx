@@ -36,11 +36,10 @@ import { useOnboarding, useScore } from "./onboarding/flow"
  */
 /** The peek render (560 × 429): the straight cut under his shirt sits at 90.6 % of its height — the card's top edge. */
 const PEEK = { w: 124, ratio: 429 / 560, edge: 0.9056 }
-/** What وائل says beside his head, per step — one short line. */
-const SAYS: Record<"phone" | "code" | "finish", string> = {
+/** What وائل says beside his head, per step — one short line; on the last step the card's own « آخر حاجة » is enough. */
+const SAYS: Partial<Record<"phone" | "code" | "finish", string>> = {
   phone: "اعمل كونط باش تطوّر مدينتك!",
   code: "شوف الميساج، فيه الكود.",
-  finish: "آخر حاجة، وتولّي مدينتك متاعك!",
 }
 type Step = "phone" | "code" | "finish"
 const STEP_N: Record<Step, number> = { phone: 1, code: 2, finish: 3 }
@@ -210,6 +209,7 @@ export default function RegisterScreen() {
         />
         {/* his voice: a small bubble beside his head (the Scenario bubble, whole and mirrored so its tail points
             back at him), its line following the step; it sits just left of his face, never over it */}
+        {SAYS[step] && (
         <GameDialog
           key={step}
           flip
@@ -218,6 +218,7 @@ export default function RegisterScreen() {
         >
           <p className="text-[calc(8px*var(--ts))] font-extrabold leading-snug text-[#172e5b]">{SAYS[step]}</p>
         </GameDialog>
+        )}
       <div
         className={cn(
           "max-h-[calc(100cqh-210px)] overflow-y-auto rounded-[24px] border-2 border-[#172e5b] bg-white p-3 pt-3 text-center shadow-[0_5px_0_#172e5b] motion-safe:animate-[game-pop_320ms_cubic-bezier(.34,1.56,.64,1)]",
@@ -232,7 +233,7 @@ export default function RegisterScreen() {
         </p>
 
         {step === "phone" && (
-          <form onSubmit={sendCode} noValidate className="grid grid-cols-2 gap-x-3 gap-y-2 text-start">
+          <form onSubmit={sendCode} noValidate className="grid grid-cols-3 gap-x-2.5 gap-y-2 text-start">
             <div>
               <label htmlFor={ids.name} className={label}>
                 اسمك
@@ -271,9 +272,10 @@ export default function RegisterScreen() {
                 ))}
               </select>
             </div>
-            {/* on the level's row (one row less: the pop-up fits the shorter phones) */}
-            <div className="flex items-end justify-between gap-3">
-              <button type="submit" className={cn(ui.cta, "text-[calc(9.5px*var(--ts))]")}>
+            {error && <ErrorLine text={error} className="col-span-3" />}
+            {/* the footer, the same on every step: the one action centred, the way back to login beside it */}
+            <div className="col-span-3 mt-1 flex items-center justify-center gap-4">
+              <button type="submit" className={cn(ui.cta, "min-w-[46%] text-[calc(9.5px*var(--ts))]")}>
                 ابعثلي الكود
               </button>
               <Link viewTransition to="/mobilegame/connexion" data-uisfx="forward" className={cn(ui.link, "text-[calc(8px*var(--ts))] font-bold text-[#036b7a]!")}>
@@ -281,7 +283,6 @@ export default function RegisterScreen() {
                 عندي كونط
               </Link>
             </div>
-            {error && <ErrorLine text={error} className="col-span-2" />}
           </form>
         )}
 
@@ -379,8 +380,8 @@ export default function RegisterScreen() {
               />
             </div>
             {error && <ErrorLine text={error} className="col-span-2" />}
-            <div className="col-span-2">
-              <button type="submit" className={cn(ui.cta, "text-[calc(9.5px*var(--ts))]")}>
+            <div className="col-span-2 mt-1 flex justify-center">
+              <button type="submit" className={cn(ui.cta, "min-w-[46%] text-[calc(9.5px*var(--ts))]")}>
                 اعمل الكونط
               </button>
             </div>
