@@ -42,7 +42,8 @@
     rotate: 90deg;
     animation: tut-bob-side 900ms ease-in-out infinite;
   }
-  [dir="ltr"] .tut-arrow-side {
+  /* :dir(), not [dir="ltr"] — the phone frame's outer box is dir="ltr", which flipped the arrow away */
+  .tut-arrow-side:dir(ltr) {
     rotate: -90deg;
   }
   /* a ring of light pulsing at the tower's foot */

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSPrope
 import { useNavigate } from "react-router-dom"
 import { ArrowLeft, ChevronLeft, Hammer, Lock, Sigma, Sparkles } from "lucide-react"
 import waelCoin from "@/assets/ui/wael_coin.webp"
+import tapArrow from "@/assets/ui/tap_arrow.webp"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/stores/useAuth"
 import { mountSound, sfx } from "@/features/student-v2/sound"
@@ -597,15 +598,14 @@ function Coin({ className }: { className?: string }) {
   return <img src={waelCoin} alt="" aria-hidden draggable={false} className={cn("select-none", className)} />
 }
 
-/** A chunky arrow pointing down at what to tap — orange with the navy outline of the game pieces. */
+/**
+ * A chunky arrow pointing down at what to tap — a Scenario render in the coin and bubble's 3D style
+ * (glossy orange, navy rim, a visible lower edge), shown whole at its own ratio.
+ */
 function TutArrow({ style, side = false }: { style: CSSProperties; side?: boolean }) {
   return (
     <span aria-hidden className={cn("pointer-events-none absolute z-10", side ? "tut-arrow-side" : "tut-arrow -translate-x-1/2")} style={style}>
-      <svg viewBox="0 0 60 70" className="h-16 w-14 drop-shadow-[0_6px_8px_rgb(0_0_0/.35)]">
-        {/* #f28b14 = --v2-done (the stamp's orange), #ffb347 its light face, #172e5b the ink outline — literals: game art, never themed */}
-        <path d="M18 4h24v30h14L30 66 4 34h14z" fill="#f28b14" stroke="#172e5b" strokeWidth="4" strokeLinejoin="round" />
-        <path d="M22 8h8v28h-8z" fill="#ffb347" opacity=".8" />
-      </svg>
+      <img src={tapArrow} alt="" draggable={false} className="block size-16 select-none object-contain drop-shadow-[0_6px_8px_rgb(0_0_0/.35)]" />
     </span>
   )
 }
