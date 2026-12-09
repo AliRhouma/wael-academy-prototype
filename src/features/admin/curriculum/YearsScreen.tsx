@@ -35,7 +35,6 @@ import { DuplicateSheet } from "./DuplicateSheet"
 
 /** Per-cycle display: its icon and the tone of its icon chip. */
 const CYCLE_STYLE: Record<Cycle, { icon: LucideIcon; chip: string }> = {
-  primaire: { icon: BookOpen, chip: "bg-success-50 text-success-700" },
   college: { icon: School, chip: "bg-brand-50 text-brand-600" },
   secondaire: { icon: Library, chip: "bg-info-50 text-info-600" },
   bac: { icon: GraduationCap, chip: "bg-accent2-50 text-accent2-700" },
@@ -113,7 +112,7 @@ function YearCard({
   )
 }
 
-/** Admin — the programme: four cycles (primaire · collège · secondaire · bac), their
+/** Admin — the programme: three cycles (collège · secondaire · bac), their
  * niveaux and, from the 2ème année on, their sections. */
 export default function AdminYearsScreen() {
   const navigate = useNavigate()

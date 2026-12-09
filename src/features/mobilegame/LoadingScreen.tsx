@@ -29,9 +29,8 @@ const levelTile = (on: boolean) =>
  * sky, a loading bar with a line under it at the bottom.
  *
  * Before anything else is shown, the bar makes room for ONE question — « في
- * أنا سنة تقرا؟ » — a three-way switch (ابتدائي · إعدادي · ثانوي, ثانوي
- * first) over that stage's level tiles (1ère → 6ème primaire, 7ème → 9ème,
- * أولى → باك), the sections opening in place. The answer decides which towers the town is
+ * أنا سنة تقرا؟ » — a two-way switch (إعدادي · ثانوي, ثانوي first)
+ * over that stage's level tiles (7ème → 9ème, أولى → باك), the sections opening in place. The answer decides which towers the town is
  * built with, so the bar then finishes « نبنيو مدينتك… » and the guided tour
  * of THAT town starts (`/mobilegame/visite`).
  *
@@ -159,7 +158,6 @@ export default function LoadingScreen() {
               {groups.map((g, i) => {
                 const on = open?.level === g.level
                 const art = levelArt(g.mark)
-                const many = groups.length > 4 // six primary tiles: the number sits above the word
                 return (
                   <button
                     key={g.level}
@@ -168,7 +166,7 @@ export default function LoadingScreen() {
                     aria-checked={on}
                     onClick={() => pickGroup(g)}
                     style={{ "--i": i } as CSSProperties}
-                    className={cn(levelTile(on), "ld-tile group min-h-[64px] gap-1.5 rounded-2xl px-1.5 py-1.5", many ? "flex-col" : "flex-row")}
+                    className={cn(levelTile(on), "ld-tile group min-h-[64px] flex-row gap-1.5 rounded-2xl px-1.5 py-1.5")}
                   >
                     {art ? (
                       <img src={art} alt="" aria-hidden draggable={false} className="size-12 shrink-0 select-none object-contain" />
@@ -178,17 +176,17 @@ export default function LoadingScreen() {
                         dir="ltr"
                         className={cn(
                           "grid shrink-0 place-items-center rounded-xl font-black leading-none",
-                          many ? "size-8 text-[calc(10px*var(--ts))]" : "size-11 text-[calc(13px*var(--ts))]",
+                          "size-11 text-[calc(13px*var(--ts))]",
                           on ? "bg-white/60 text-[#172e5b]" : "bg-[#0491a5]/12 text-[#0491a5]",
                         )}
                       >
                         {g.num}
                       </bdi>
                     )}
-                    <span className={cn("flex flex-col leading-tight", many ? "items-center" : "items-start")}>
+                    <span className="flex flex-col items-start leading-tight">
                       <span className="text-[calc(9.5px*var(--ts))] font-black">{g.short}</span>
                       <span className={cn("text-[calc(6.8px*var(--ts))] font-bold", on ? "text-[#172e5b]/80" : "text-[#586989]")}>
-                        {g.cycle === "primaire" ? "ابتدائي" : g.cycle === "college" ? "أساسي" : g.years.length === 1 ? "جذع مشترك" : `${g.years.length} شعب`}
+                        {g.cycle === "college" ? "أساسي" : g.years.length === 1 ? "جذع مشترك" : `${g.years.length} شعب`}
                       </span>
                     </span>
                   </button>

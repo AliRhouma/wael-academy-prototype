@@ -316,19 +316,11 @@ const FIXED = BUILDINGS.filter((b) => FIXED_KINDS.has(b.kind))
 /** A subject's tower name and label, from the programme's tower catalogue. */
 export const towerInfo = (key: string) => PROGRAMME.towers[key] ?? { ar: key, fr: key }
 
-/**
- * The exam subjects of a year, highest coefficient first: [key, coef, estimated?]. The primaire has no
- * coefficients — its rows are marked `sans` and their number only orders the towers (`none: true`).
- */
-export function programmeOf(yearId: string): { key: string; coef: number; est: boolean; none: boolean }[] {
+/** The exam subjects of a year, highest coefficient first: [key, coef, estimated?]. */
+export function programmeOf(yearId: string): { key: string; coef: number; est: boolean }[] {
   const rows = PROGRAMME.years[yearId] ?? PROGRAMME.years[DEFAULT_YEAR]
-  return rows
-    .map(([key, coef, mark]) => ({ key: String(key), coef: Number(coef), est: mark === "est", none: mark === "sans" }))
-    .sort((a, b) => b.coef - a.coef)
+  return rows.map(([key, coef, est]) => ({ key: String(key), coef: Number(coef), est: est === "est" })).sort((a, b) => b.coef - a.coef)
 }
-
-/** Towers that borrow another tower's art until their own is made (éveil scientifique → the SVT greenhouse). */
-export const TOWER_ART_OF: Record<string, string> = { eveil: "svt" }
 
 const townCache = new Map<string, Building[]>()
 
@@ -339,7 +331,7 @@ export function townFor(yearId: string | null | undefined): Building[] {
   if (hit) return hit
   const towers: Building[] = programmeOf(id)
     .slice(0, TOWER_SLOTS.length)
-    .map(({ key, coef, est, none }, i) => {
+    .map(({ key, coef, est }, i) => {
       const [sx, sy] = TOWER_SLOTS[i]
       const big = coef >= 3
       // a 1 × 1 tower takes the cell of its slot nearest the town's centre — on the round planet the
@@ -362,11 +354,9 @@ export function townFor(yearId: string | null | undefined): Building[] {
         maxLevel: 10,
         subjects: [t.fr],
         subject: key,
-        coef: none ? undefined : coef,
-        art: `tower_${TOWER_ART_OF[key] ?? key}`,
-        blurb: none
-          ? "Pas de coefficient au primaire. La tour grandit avec tes exercices, vidéos et séances."
-          : est
+        coef,
+        art: `tower_${key}`,
+        blurb: est
           ? `Coefficient ${coef} (estimé — les sources officielles ne le donnent pas pour ta section). La tour grandit avec tes exercices, vidéos et séances.`
           : `Coefficient ${coef} dans ta section. La tour grandit avec tes exercices, vidéos et séances.`,
       }

@@ -39,7 +39,7 @@ export interface Teacher {
  * The three parts the programme is split into: collège (7/8/9ème), secondaire
  * (1ère/2ème/3ème) and bac.
  */
-export type Cycle = "primaire" | "college" | "secondaire" | "bac"
+export type Cycle = "college" | "secondaire" | "bac"
 
 /**
  * A class of the programme (classe / année) — e.g. "7ème année" or

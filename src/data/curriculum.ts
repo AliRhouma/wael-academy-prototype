@@ -1,5 +1,5 @@
 /**
- * The shape of the programme: four cycles (primaire · collège · secondaire · bac), the
+ * The shape of the programme: three cycles (collège · secondaire · bac), the
  * niveaux inside each, and the sections (filières) a niveau may split into.
  * This is the catalogue the "البرنامج" screen groups by and its form picks
  * from — a Year stores `cycle` + `level` + optional `section`.
@@ -41,21 +41,8 @@ export interface CycleDef {
   levels: LevelDef[]
 }
 
-/** The four parts of the programme, in the order they're taught. */
+/** The three parts of the programme, in the order they're taught. */
 export const CYCLES: CycleDef[] = [
-  {
-    key: "primaire",
-    label: "ابتدائي",
-    hint: "من الأولى للسادسة ابتدائي — ما فماش ضوارب",
-    levels: [
-      { name: "أولى ابتدائي", sections: [] },
-      { name: "ثانية ابتدائي", sections: [] },
-      { name: "ثالثة ابتدائي", sections: [] },
-      { name: "رابعة ابتدائي", sections: [] },
-      { name: "خامسة ابتدائي", sections: [] },
-      { name: "سادسة ابتدائي", sections: [] },
-    ],
-  },
   {
     key: "college",
     label: "إعدادي",
@@ -116,8 +103,7 @@ export function yearLabel(year: Year): string {
 
 /** Sort key so a new class lands in its cycle → niveau → section slot. */
 export function yearOrder(cycle: Cycle, level: string, section?: string): number {
-  // primaire sits before collège (order < 0), so the seeded collège = 0, secondaire = 1000, bac = 2000 hold
-  const ci = Math.max(CYCLES.findIndex((c) => c.key === cycle), 0) - 1
+  const ci = Math.max(CYCLES.findIndex((c) => c.key === cycle), 0)
   const levels = cycleDef(cycle).levels
   const li = Math.max(levels.findIndex((l) => l.name === level), 0)
   const sections = sectionsFor(cycle, level)

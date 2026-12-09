@@ -40,12 +40,6 @@ export interface LevelGroup {
 
 /** [level as seeded, tile word, 3D icon key, number] — in the order they're taught. */
 const SHORT: [string, string, string, string][] = [
-  ["أولى ابتدائي", "أولى", "p1", "1"],
-  ["ثانية ابتدائي", "ثانية", "p2", "2"],
-  ["ثالثة ابتدائي", "ثالثة", "p3", "3"],
-  ["رابعة ابتدائي", "رابعة", "p4", "4"],
-  ["خامسة ابتدائي", "خامسة", "p5", "5"],
-  ["سادسة ابتدائي", "سادسة", "p6", "6"],
   ["سابعة أساسي", "سابعة", "7", "7"],
   ["ثامنة أساسي", "ثامنة", "8", "8"],
   ["تاسعة أساسي", "تاسعة", "9", "9"],
@@ -60,14 +54,13 @@ export const LEVEL_GROUPS: LevelGroup[] = SHORT.flatMap(([level, short, mark, nu
   return years.length ? [{ level, cycle: years[0].cycle, short, mark, num, years }] : []
 })
 
-/** The loading screen's three stages: ابتدائي · إعدادي · ثانوي (the bac sits with the lycée). */
-export type Stage = "primaire" | "college" | "lycee"
+/** The loading screen's two stages: إعدادي · ثانوي (the bac sits with the lycée). */
+export type Stage = "college" | "lycee"
 export const STAGES: { key: Stage; label: string }[] = [
-  { key: "primaire", label: "ابتدائي" },
   { key: "college", label: "إعدادي" },
   { key: "lycee", label: "ثانوي" },
 ]
-export const stageOf = (cycle: Cycle | undefined): Stage => (cycle === "primaire" ? "primaire" : cycle === "college" ? "college" : "lycee")
+export const stageOf = (cycle: Cycle | undefined): Stage => (cycle === "college" ? "college" : "lycee")
 export const groupsOfStage = (stage: Stage) => LEVEL_GROUPS.filter((g) => stageOf(g.cycle) === stage)
 
 export const yearById = (id: string | null) => YEARS.find((y) => y.id === id) ?? null
@@ -118,7 +111,6 @@ const MATIERE_OF_TOWER: Record<string, string> = {
   gestion: "تصرّف",
   biologie: "علوم بيولوجية",
   sport: "اختصاص رياضي",
-  eveil: "إيقاظ علمي",
 }
 
 /** The matière a town tower stands for (« maths » → « رياضيات »), as the quiz names it. */
@@ -137,8 +129,8 @@ export function matieresOf(yearId: string | null): Matiere[] {
     .map(([key, coef]) => ({ key: String(key), coef: Number(coef) }))
     .sort((a, b) => b.coef - a.coef)
     .map(({ key, coef }) => {
-      // the primaire, the collège, 1ère and 2ème call it « تربية إسلامية »; from 3ème it is « تفكير إسلامي »
-      const name = key === "islamique" && /^y-([12789]|p\d)($|-)/.test(yearId ?? "") ? "تربية إسلامية" : (MATIERE_OF_TOWER[key] ?? PROGRAMME.towers[key]?.ar ?? key)
+      // the collège, 1ère and 2ème call it « تربية إسلامية »; from 3ème it is « تفكير إسلامي »
+      const name = key === "islamique" && /^y-[12789]($|-)/.test(yearId ?? "") ? "تربية إسلامية" : (MATIERE_OF_TOWER[key] ?? PROGRAMME.towers[key]?.ar ?? key)
       const label = key === "islamique" ? name : (PROGRAMME.towers[key]?.ar ?? name)
       return { name, label, principal: coef >= 3, coef }
     })
