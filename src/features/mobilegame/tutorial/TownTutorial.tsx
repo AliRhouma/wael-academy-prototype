@@ -85,7 +85,7 @@ const linesFor = (tower: string): Record<Step, { title?: ReactNode; body?: React
   ready: { pose: "cheer" },
   // while it builds he just watches: no line over the timer
   build: { pose: "proud" },
-  done: { title: `${tower} طلع للمستوى 1!`, body: "كل مادّة تخدمها تطوّر برجها. اعمل كونط باش تحفظ مدينتك.", pose: "celebrate", next: true },
+  done: { title: `${tower} طلع للمستوى 1!`, body: "كل مادّة تخدمها تطوّر برجها.", pose: "celebrate", next: true },
 })
 const POSES: WaelPose[] = ["wave", "present", "think", "curious", "cheer", "proud", "celebrate"]
 
@@ -780,7 +780,7 @@ function Challenge({ questions: QUESTIONS, onRight, onDone }: { questions: Q[]; 
             </span>
           </div>
           <span className="relative flex items-center gap-1 rounded-full border-2 border-[#172e5b] bg-[#f5b301] py-0.5 pe-2.5 ps-0.5 text-[calc(8px*var(--ts))] font-black">
-            <Coin className="-my-1.5 size-7" /> <bdi dir="ltr">+{PER_ANSWER}</bdi> لكل جواب صحيح
+            <Coin className="-my-1.5 size-7" /> <bdi dir="ltr">+{PER_ANSWER}</bdi>
           </span>
         </header>
         <p dir={q.lang === "ar" ? "rtl" : "ltr"} lang={q.lang} className="mt-3 text-center text-[calc(13px*var(--ts))] font-black leading-snug">
@@ -815,7 +815,7 @@ function Challenge({ questions: QUESTIONS, onRight, onDone }: { questions: Q[]; 
           })}
         </div>
         <p dir={wrong.length && !right && q.lang !== "ar" ? "ltr" : "rtl"} className={cn("mt-2.5 min-h-[2.6em] text-center text-[calc(8.4px*var(--ts))] font-semibold leading-snug", right ? "text-[#0e6b4e]" : "text-[#172e5b]/70")}>
-          {right ? `صحيح! ${(i + 1) * PER_ANSWER}/${COST} نقطة في الجيب` : wrong.length ? q.explain : "اختار الجواب الصحيح."}
+          {right ? `صحيح! ${(i + 1) * PER_ANSWER}/${COST} نقطة في الجيب` : wrong.length ? q.explain : null}
         </p>
       </section>
     </div>

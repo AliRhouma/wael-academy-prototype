@@ -38,7 +38,7 @@ import { useOnboarding, useScore } from "./onboarding/flow"
 const PEEK = { w: 124, ratio: 429 / 560, edge: 0.9056 }
 /** What وائل says beside his head, per step — one short line. */
 const SAYS: Record<"phone" | "code" | "finish", string> = {
-  phone: "مدينتك ونقاطك نحفظوهم في كونط.",
+  phone: "اعمل كونط باش تطوّر مدينتك!",
   code: "شوف الميساج، فيه الكود.",
   finish: "آخر حاجة، وتولّي مدينتك متاعك!",
 }
