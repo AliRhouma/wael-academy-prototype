@@ -325,9 +325,10 @@ function LabRoom({
           <>
             {/* وائل on the lab's open floor, his line beside him */}
             {/* in the middle of the floor, the buttons right under him; his line beside his head */}
+            {/* facing the camera (the « wave » pose; « present » turns him to the side) */}
             <Wael3D
-              pose="present"
-              poses={["wave", "present"]}
+              pose="wave"
+              poses={["wave"]}
               stand={false}
               className="pointer-events-none! absolute bottom-[calc(var(--gs-bottom)+58px)] left-1/2 h-[64%] -translate-x-1/2"
             />
