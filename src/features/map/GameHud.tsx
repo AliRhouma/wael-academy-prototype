@@ -19,7 +19,8 @@ import starIcon from "@/assets/hud/star.webp"
  *
  *   top left     the student's 3D avatar with their level on a star, their name; under it 🏆 then 💬
  *   top right    the resource bars: Wael coins and points (a dark bar, a fill, the number, the 3D icon at
- *                its end); under them « Shop »
+ *                its end)
+ *   right centre « Shop »
  *   bottom left  « نحب نقرا » (study), then calendar and recordings
  *   bottom right « طوّر مدينتك » (build)
  *
@@ -57,19 +58,23 @@ export function GameHud({ level, onSoon, onBuild }: { level: number; onSoon: (wh
         <IconSquare icon={chatIcon} label="الشات" onClick={soon("الشات")} />
       </div>
 
-      {/* top right: the resource bars, then the shop */}
+      {/* top right: the resource bars */}
       <div className="absolute flex flex-col items-end gap-2" style={{ right: "calc(var(--gs-right) + 10px)", top: "calc(var(--gs-top) + 8px)" }}>
         <ResourceBar icon={waelCoin} value={1250} max={2000} fill="#f5b301" edge="#c98a00" label="العملات" />
         <ResourceBar icon={starIcon} value={340} max={1000} fill="#0491a5" edge="#036b7a" label="النقاط" />
-        <button
-          type="button"
-          onClick={soon("المتجر")}
-          className={cn(tile, "mt-2 h-[78px] w-[74px] bg-[linear-gradient(#2fc4d6,#0491a5)] shadow-[inset_0_3px_0_rgb(255_255_255/.45),inset_0_-5px_0_#036b7a,0_3px_0_#172e5b]")}
-          // the shop stands out in the brand teal (#0491a5, its darker edge #036b7a), as the reference's coloured shop tile
-        >
-          <img src={shopIcon} alt="" aria-hidden draggable={false} className="-mt-2 size-[52px] select-none object-contain drop-shadow-[0_2px_2px_rgb(0_0_0/.3)]" />
-          <span className={cn(outlined, "text-[calc(8.6px*var(--ts))] leading-none")}>Shop</span>
-        </button>
+      </div>
+
+      {/* right centre: the shop */}
+      <div className="absolute top-1/2 -translate-y-1/2" style={{ right: "calc(var(--gs-right) + 10px)" }}>
+          <button
+            type="button"
+            onClick={soon("المتجر")}
+            className={cn(tile, "h-[78px] w-[74px] bg-[linear-gradient(#2fc4d6,#0491a5)] shadow-[inset_0_3px_0_rgb(255_255_255/.45),inset_0_-5px_0_#036b7a,0_3px_0_#172e5b]")}
+            // the shop stands out in the brand teal (#0491a5, its darker edge #036b7a), as the reference's coloured shop tile
+          >
+            <img src={shopIcon} alt="" aria-hidden draggable={false} className="-mt-2 size-[52px] select-none object-contain drop-shadow-[0_2px_2px_rgb(0_0_0/.3)]" />
+            <span className={cn(outlined, "text-[calc(8.6px*var(--ts))] leading-none")}>Shop</span>
+          </button>
       </div>
 
       {/* bottom left: study, then calendar and recordings */}

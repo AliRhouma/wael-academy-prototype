@@ -225,6 +225,7 @@ Where each feature exists: the **HTML prototype** (`docs/next-update/prototype-*
 
 Newest first. One line per change: date — what changed — where — *session: name of the Claude session that made it*.
 
+- **2026-12-10** — HUD: « Shop » moved from under the resource bars to the right edge, vertically centred. (`GameHud.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-10** — HUD buttons restyled to the reference's format, in our colours: small buttons (avatar, trophy, chat, calendar, recordings) are square tiles with small corners, a cream face lit from above (light top bevel, darker bottom), a thin navy outline and a lip; « نحب نقرا » and « طوّر مدينتك » are gold tiles (the coin's gold, pale top band, deep gold edge) with the 3D icon on top and the label in white with a thick navy outline; « Shop » a teal tile with the same outlined label; calendar and recordings sit in a dark tray with a divider; the resource bars get a glossy fill and outlined numbers. (`GameHud.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-10** — Game app's town: towers spread further — four tiles of grass between two towers (`FLAT_GAP` 2 → 4). (`townLayout.ts`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-10** — Game app's town: the towers' starting places are spread a little — two tiles of grass between two towers instead of one (`FLAT_GAP`), still grouped around the middle; towers the student already moved keep their place. Also in the tour. (`townLayout.ts`) — *session: Wael Academy – Madina town prototype*
