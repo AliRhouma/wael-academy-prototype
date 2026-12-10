@@ -97,7 +97,8 @@ export function ChapterDoor({ n, name, index, onOpen }: { n: number; name: strin
  * a tail toward him (the end side, below), and the line typing itself in
  * (instant under reduced motion; screen readers get the whole line at once).
  */
-export function WaelDialogue({ say, className }: { say: string; className?: string }) {
+/** `tail`: which side of the bubble points at him — "end" (default; left in RTL) or "right" when he stands to its right. */
+export function WaelDialogue({ say, className, tail = "end" }: { say: string; className?: string; tail?: "end" | "right" }) {
   const [shown, setShown] = useState(say.length)
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -123,7 +124,12 @@ export function WaelDialogue({ say, className }: { say: string; className?: stri
         {say.slice(0, shown)}
         <span className="invisible">{say.slice(shown)}</span>
         {/* the tail, toward him */}
-        <span className="absolute -bottom-[9px] end-[38%] size-4 rotate-45 border-b-[3px] border-e-[3px] border-[#f2b53c] bg-[#fbf3e4]" />
+        <span
+          className={cn(
+            "absolute -bottom-[9px] size-4 rotate-45 border-b-[3px] border-e-[3px] border-[#f2b53c] bg-[#fbf3e4]",
+            tail === "right" ? "right-[14%]" : "end-[38%]",
+          )}
+        />
       </div>
     </div>
   )

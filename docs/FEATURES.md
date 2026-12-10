@@ -227,6 +227,7 @@ Where each feature exists: the **HTML prototype** (`docs/next-update/prototype-*
 
 Newest first. One line per change: date — what changed — where — *session: name of the Claude session that made it*.
 
+- **2026-12-10** — Physics lab: وائل's line moved to his LEFT (clear of his waving hand), its tail now on the bubble's right pointing back at him — `WaelDialogue` gains a `tail` prop (`"end"` default, `"right"`). (`TowerInside.tsx`, `towerDoors.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-10** — Physics lab: وائل stands higher on the floor (feet 76 px above the bottom inset, 66 % tall) so his shoes no longer touch the « دروس » / « امتحانات » buttons. (`TowerInside.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-10** — Physics lab, وائل's place fixed on the wide phone: the room art is now anchored to its bottom (`object-bottom`) so the crop eats the ceiling, never the floor — the floor's lit centre stays above the buttons on every screen shape; وائل is a little taller (70 %) with his feet in that spotlight, as on a squarer screen. (`TowerInside.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-10** — Physics lab: وائل now faces the camera (the « wave » pose, waving hello) instead of the « present » pose turned to the side. (`TowerInside.tsx`) — *session: Wael Academy – Madina town prototype*
