@@ -305,7 +305,9 @@ function LabRoom({
     : `مرحبا بيك في مخبر ${title}! تحب تقرا الدروس ولا تخدم امتحانات؟`
   return (
     <div className="absolute inset-0">
-      <img src={lab} alt={`مخبر ${title}: دارة كهربائية، فولتمتر وأمبيرمتر`} className="absolute inset-0 h-full w-full select-none object-cover" draggable={false} />
+      {/* anchored to its BOTTOM: on a wide phone the crop eats the ceiling, never the floor — so the floor's lit
+          centre stays above the buttons, where وائل stands, on every screen shape */}
+      <img src={lab} alt={`مخبر ${title}: دارة كهربائية، فولتمتر وأمبيرمتر`} className="absolute inset-0 h-full w-full select-none object-cover object-bottom" draggable={false} />
       {/* a soft shade under the header so it reads over the bright room */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[linear-gradient(rgb(20_14_50/.5),transparent)]" />
       {view === "exams" && <div className="absolute inset-0 bg-[#041e24]/45" />}
@@ -330,7 +332,7 @@ function LabRoom({
               pose="wave"
               poses={["wave"]}
               stand={false}
-              className="pointer-events-none! absolute bottom-[calc(var(--gs-bottom)+58px)] left-1/2 h-[64%] -translate-x-1/2"
+              className="pointer-events-none! absolute bottom-[calc(var(--gs-bottom)+50px)] left-1/2 h-[70%] -translate-x-1/2"
             />
             <WaelDialogue say={say} className="absolute end-[calc(50%+70px)] top-[calc(var(--gs-top)+4.6rem)] z-10 w-[27%]" />
             {/* the two ways, under him */}
