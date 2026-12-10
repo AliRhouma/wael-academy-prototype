@@ -76,7 +76,8 @@ export function StudyPanel({ towers, yearId, onEnter, onClose }: { towers: Build
         style={{ paddingLeft: "calc(var(--gs-left) + 10px)", width: "calc(100% - var(--gs-right) - 236px)" }}
       >
         {/* the tabs, along the top; the one in force joins the cream sheet under it */}
-        <div className="flex items-end gap-1.5 ps-1" role="tablist">
+        {/* no start padding: the first tab's edge is the sheet's edge, one piece */}
+        <div className="flex items-end gap-1.5" role="tablist">
           <TabButton on={tab === "subjects"} icon={studyIcon} label="ماتيارات" onClick={() => pick("subjects")} />
           <TabButton on={tab === "recordings"} icon={recordingsIcon} label="آخر التسجيلات" onClick={() => pick("recordings")} />
           <button
