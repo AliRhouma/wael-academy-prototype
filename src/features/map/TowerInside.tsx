@@ -61,6 +61,8 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
   const [view, setView] = useState<LabView>(lab ? "lobby" : "lessons")
   const [chapterId, setChapterId] = useState<string | null>(null)
   const [playingId, setPlayingId] = useState<string | null>(null)
+  // a chapter picked in the list: the sky closes over the room, the chapter's room is behind it when it parts
+  const [skyTo, setSkyTo] = useState<string | null>(null)
   const navigate = useNavigate()
   const allExams = useData((s) => s.exams)
 
@@ -143,11 +145,7 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
           exams={exams}
           onBack={back}
           onGo={go}
-          onChapter={(id) => {
-            sfx("forward")
-            setChapterId(id)
-            setView("chapter")
-          }}
+          onChapter={(id) => setSkyTo(id)}
           onVideo={(id) => {
             sfx("play")
             setPlayingId(id)
@@ -302,6 +300,16 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
 
       {/* the way in: clouds close over the town and part again inside the tower */}
       {gate && <CloudGate onCovered={() => setShown(true)} onDone={() => setGate(false)} />}
+      {skyTo && (
+        <CloudGate
+          key={skyTo}
+          onCovered={() => {
+            setChapterId(skyTo)
+            setView("chapter")
+          }}
+          onDone={() => setSkyTo(null)}
+        />
+      )}
     </div>
   )
 }
