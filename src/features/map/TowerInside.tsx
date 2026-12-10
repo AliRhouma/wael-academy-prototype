@@ -1,6 +1,6 @@
-import { useMemo, useState, type CSSProperties } from "react"
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react"
 import { useNavigate } from "react-router-dom"
-import { ChevronLeft, Clock3, FileText, Lock, PlayCircle, Sparkles, Swords } from "lucide-react"
+import { ChevronLeft, Clock3, FileText, Lock, PlayCircle, Sparkles, Swords, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { sfx } from "@/features/student-v2/sound"
 import { useData } from "@/stores/useData"
@@ -16,6 +16,12 @@ import { examVideoPath } from "@/features/student/player/links"
 import { inV2 } from "@/features/student-v2/lib"
 import studyIcon from "@/assets/hud/study.webp"
 import examIcon from "@/assets/hud/exam.webp"
+import pdfIcon from "@/assets/hud/pdf.webp"
+import startIcon from "@/assets/hud/start.webp"
+import videosIcon from "@/assets/hud/recordings.webp"
+import waelPeek from "@/assets/characters/web/wael_peek.webp"
+import { lessonVideoPath } from "@/features/student/player/links"
+import type { Chapter, Lesson } from "@/data/types"
 
 /** A tower's « lab »: a Scenario room it opens on (its world — the physics tower's circuit), `lab_<key>.webp`. */
 const LABS = import.meta.glob("/src/assets/towers-inside/lab_*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>
@@ -52,7 +58,8 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
   const [openId, setOpenId] = useState<string | null>(null)
   const { interior } = towerInside(key)
   const lab = locked ? undefined : labOf(key)
-  const [view, setView] = useState<"lobby" | "lessons" | "exams">(lab ? "lobby" : "lessons")
+  const [view, setView] = useState<LabView>(lab ? "lobby" : "lessons")
+  const [chapterId, setChapterId] = useState<string | null>(null)
   const navigate = useNavigate()
   const allExams = useData((s) => s.exams)
 
@@ -74,12 +81,24 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
     () => allExams.filter((e) => e.yearIds.includes(yearId) && e.subjectIds.some((id) => subjectIds.has(id))).sort((a, z) => (a.order ?? 0) - (z.order ?? 0)),
     [allExams, yearId, subjectIds],
   )
-  // the back arrow: from the doors or the exams back to the lab, from the lab to the town
+  // the chosen chapter and what it holds (lessons seed): its videos, and every PDF of its lessons
+  const chapter = chapters.find((c) => c.id === chapterId) ?? null
+  const chapterLessons = useMemo(
+    () => (chapterId ? lessons.filter((l) => l.chapterId === chapterId).sort((a, z) => (a.order ?? 0) - (z.order ?? 0)) : []),
+    [lessons, chapterId],
+  )
+  // the back arrow walks back one screen: a list → the room it opened from, the chapter → the chapters, the lab → the town
   const back = () => {
-    if (lab && view !== "lobby") {
-      setOpenId(null)
-      setView("lobby")
-    } else onBack()
+    if (!lab) return onBack()
+    const up: Record<LabView, LabView | null> = { lobby: null, chapters: "lobby", chapter: "chapters", videos: "chapter", pdfs: "chapter", exams: "lobby", lessons: "lobby" }
+    const to = up[view]
+    if (!to) return onBack()
+    setOpenId(null)
+    setView(to)
+  }
+  const go = (v: LabView) => {
+    sfx(v === "lobby" || v === "chapter" ? "close" : "open")
+    setView(v)
   }
   const lessonCount = (chapterId: string) => lessons.filter((l) => l.chapterId === chapterId).length
   const open = chapters.find((c) => c.id === openId) ?? null
@@ -108,15 +127,20 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
           lab={lab}
           title={t.ar}
           view={view}
+          chapters={chapters}
+          chapter={chapter}
+          lessons={chapterLessons}
           exams={exams}
           onBack={back}
-          onLessons={() => {
-            sfx("open")
-            setView("lessons")
+          onGo={go}
+          onChapter={(id) => {
+            sfx("forward")
+            setChapterId(id)
+            setView("chapter")
           }}
-          onExams={() => {
-            sfx("open")
-            setView("exams")
+          onVideo={(id) => {
+            sfx("play")
+            navigate(inV2(lessonVideoPath(id, [...subjectIds][0])))
           }}
           onExam={(id, subjectId) => {
             sfx("play")
@@ -274,93 +298,262 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
 /** Gold game button, flat (the game apps have no lip): white label with a thick navy outline. */
 const goldBtn =
   "h-12 min-w-40 rounded-[12px] border-2 border-[#172e5b] bg-[linear-gradient(#ffe27a,#f5b301_60%)] px-6 text-[calc(10px*var(--ts))] font-black text-white shadow-[inset_0_3px_0_rgb(255_255_255/.6)] transition-transform [-webkit-text-stroke:3px_#172e5b] [paint-order:stroke_fill] active:scale-95 inline-flex items-center justify-center gap-2"
+/** The special one: lime (the skin's « one lime moment »), same shape. */
+const limeBtn =
+  "h-12 min-w-40 rounded-[12px] border-2 border-[#172e5b] bg-[linear-gradient(#b8ff9e,#8aff6b_60%)] px-6 text-[calc(10px*var(--ts))] font-black text-[#172e5b] shadow-[inset_0_3px_0_rgb(255_255_255/.6)] transition-transform active:scale-95 inline-flex items-center justify-center gap-2"
+
+type LabView = "lobby" | "chapters" | "chapter" | "videos" | "pdfs" | "exams" | "lessons"
+
+/** The peek render (560 × 429): the straight cut under his shirt sits at 90.6 % of its height — the card's top edge. */
+const PEEK = { w: 118, ratio: 429 / 560, edge: 0.9056 }
 
 /**
- * A tower's lab — the room it opens on. The Scenario art fills the screen; وائل stands on its open floor with
- * his line; « دروس » and « امتحانات » wait under him. In « امتحانات » a cream sheet lists the year's exams.
+ * A list over the room, like the account pop-up: a white card in the middle, وائل peeking over its top edge,
+ * the room dimmed behind. It rises in (fade + slide + a soft pop); ✕ at its top RIGHT, as everywhere.
+ */
+function PeekModal({ title, icon, onClose, children }: { title: string; icon: string; onClose: () => void; children: ReactNode }) {
+  return (
+    <div className="absolute inset-0 z-30 flex items-center justify-center" style={{ paddingTop: "calc(var(--gs-top) + 40px)", paddingBottom: "calc(var(--gs-bottom) + 10px)" }}>
+      <button type="button" aria-label="سكّر" data-uisfx="close" onClick={onClose} className="absolute inset-0 cursor-default bg-[#041e24]/45 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200" />
+      <div
+        className="relative flex max-h-full w-[min(600px,78%)] flex-col motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-6 motion-safe:zoom-in-95 motion-safe:duration-300"
+        style={{ paddingTop: PEEK.w * PEEK.ratio * PEEK.edge }}
+      >
+        {/* وائل peeking over the card's top edge (the straight cut of the render on its border) */}
+        <img
+          src={waelPeek}
+          alt=""
+          aria-hidden
+          draggable={false}
+          className="pointer-events-none absolute left-1/2 top-0 z-10 -translate-x-1/2 select-none"
+          style={{ width: PEEK.w }}
+        />
+        <section dir="rtl" className="relative flex min-h-0 flex-col rounded-[22px] border-2 border-[#172e5b] bg-white p-3 pt-4 text-[#172e5b]">
+          <header dir="ltr" className="mb-2 flex items-center gap-2">
+            <p dir="rtl" className="flex min-w-0 flex-1 items-center justify-end gap-2 text-[calc(10.5px*var(--ts))] font-black">
+              <span className="truncate">{title}</span>
+              <img src={icon} alt="" aria-hidden className="-my-2 size-9 shrink-0 select-none object-contain" draggable={false} />
+            </p>
+            {/* fixed corners: the ✕ at the top RIGHT */}
+            <button type="button" onClick={onClose} data-uisfx="close" aria-label="سكّر" className="order-last grid size-9 shrink-0 place-items-center rounded-[10px] border-2 border-[#172e5b] bg-[#fbf3e4] transition-transform active:scale-95">
+              <X className="size-5" strokeWidth={3} />
+            </button>
+          </header>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pe-0.5 [scrollbar-width:none]">{children}</div>
+        </section>
+      </div>
+    </div>
+  )
+}
+
+function Empty({ text }: { text: string }) {
+  return <div className="rounded-[14px] border-2 border-dashed border-[#172e5b]/25 px-5 py-6 text-center text-[calc(8.4px*var(--ts))] font-bold text-[#586989]">{text}</div>
+}
+
+/**
+ * A tower's lab — the room it opens on (its own Scenario room, `lab_<key>.webp`). وائل stands in the middle of
+ * the floor with his line, two or three gold buttons under him; the lists open over the room in a card with
+ * وائل peeking over it:
+ *
+ *   lobby    « دروس » · « امتحانات »
+ *   chapters the year's chapters of the matière (the programme) — tap one →
+ *   chapter  the same room, his line names the chapter: « فيديوهات » · « PDF » · « نبدا من الصفر » (lime, no
+ *            action yet)
+ *   videos   the chapter's lessons with a video, each opening in the student space's player
+ *   pdfs     every PDF of the chapter's lessons
+ *   exams    the year's exams of the matière, each opening its filmed correction
  */
 function LabRoom({
   lab,
   title,
   view,
+  chapters,
+  chapter,
+  lessons,
   exams,
   onBack,
-  onLessons,
-  onExams,
+  onGo,
+  onChapter,
+  onVideo,
   onExam,
 }: {
   lab: string
   title: string
-  view: "lobby" | "exams"
+  view: Exclude<LabView, "lessons">
+  chapters: Chapter[]
+  chapter: Chapter | null
+  lessons: Lesson[]
   exams: { id: string; title: string; pdfs: { name: string }[]; subjectIds: string[] }[]
   onBack: () => void
-  onLessons: () => void
-  onExams: () => void
+  onGo: (v: LabView) => void
+  onChapter: (id: string) => void
+  onVideo: (id: string) => void
   onExam: (id: string, subjectId: string) => void
 }) {
-  const say = view === "exams"
-    ? exams.length
-      ? "اختار امتحان وشوف الإصلاح متاعو بالفيديو."
-      : "الامتحانات متاع المادّة هذي تتزاد قريباً."
-    : `مرحبا بيك في مخبر ${title}! تحب تقرا الدروس ولا تخدم امتحانات؟`
+  const inChapter = view === "chapter" || view === "videos" || view === "pdfs"
+  const modal = view === "chapters" || view === "videos" || view === "pdfs" || view === "exams"
+  const say = inChapter && chapter ? "تحب تتفرّج في الفيديوهات، تقرا الـPDF ولا نبداو من الصفر؟" : `مرحبا بيك في مخبر ${title}! تحب تقرا الدروس ولا تخدم امتحانات؟`
+  const videos = lessons.filter((l) => l.videoUrl)
+  const pdfs = lessons.flatMap((l) => l.pdfs.map((f, i) => ({ key: `${l.id}-${i}`, name: f.name, lesson: l.title })))
   return (
     <div className="absolute inset-0">
       {/* anchored to its BOTTOM: on a wide phone the crop eats the ceiling, never the floor — so the floor's lit
           centre stays above the buttons, where وائل stands, on every screen shape */}
-      <img src={lab} alt={`مخبر ${title}: دارة كهربائية، فولتمتر وأمبيرمتر`} className="absolute inset-0 h-full w-full select-none object-cover object-bottom" draggable={false} />
+      <img src={lab} alt={`مخبر ${title}`} className="absolute inset-0 h-full w-full select-none object-cover object-bottom" draggable={false} />
       {/* a soft shade under the header so it reads over the bright room */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[linear-gradient(rgb(20_14_50/.5),transparent)]" />
-      {view === "exams" && <div className="absolute inset-0 bg-[#041e24]/45" />}
 
       <div
         className="pointer-events-none absolute inset-0 [&>*]:pointer-events-auto"
         style={{ paddingTop: "var(--gs-top)", paddingLeft: "var(--gs-left)", paddingRight: "var(--gs-right)", paddingBottom: "var(--gs-bottom)" } as CSSProperties}
       >
         {/* fixed corners in every language: back at the top LEFT; no chips */}
-        <header dir="ltr" className="flex h-14 items-center px-3">
-          <button type="button" onClick={onBack} data-uisfx="back" aria-label={view === "lobby" ? "رجوع للمدينة" : "رجوع للمخبر"} className={cn(gBtn, "size-11 shrink-0 rounded-full p-0")}>
+        <header dir="ltr" className="relative z-40 flex h-14 items-center px-3">
+          <button type="button" onClick={onBack} data-uisfx="back" aria-label={view === "lobby" ? "رجوع للمدينة" : "رجوع"} className={cn(gBtn, "size-11 shrink-0 rounded-full p-0")}>
             <ChevronLeft className="size-6" />
           </button>
         </header>
 
-        {view === "lobby" ? (
-          <>
-            {/* وائل on the lab's open floor, his line beside him */}
-            {/* in the middle of the floor, the buttons right under him; his line beside his head */}
-            {/* facing the camera (the « wave » pose; « present » turns him to the side) */}
+        {/* وائل on the room's lit floor, facing the camera; his line on his LEFT; the buttons under him — hidden while
+            a list is open (he peeks over it then) */}
+        {!modal && (
+          <div key={inChapter ? `ch-${chapter?.id}` : "lobby"} className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300">
             <Wael3D
               pose="wave"
               poses={["wave"]}
               stand={false}
               className="pointer-events-none! absolute bottom-[calc(var(--gs-bottom)+76px)] left-1/2 h-[66%] -translate-x-1/2"
             />
-            {/* his line on his LEFT, its tail pointing back at him */}
-            <WaelDialogue say={say} tail="right" large className="absolute right-[calc(50%+80px)] top-[calc(var(--gs-top)+7rem)] z-10 w-[24%]" />
-            {/* the two ways, under him */}
+            <WaelDialogue
+              say={say}
+              heading={inChapter ? chapter?.name : undefined}
+              tail="right"
+              large
+              className="absolute right-[calc(50%+80px)] top-[calc(var(--gs-top)+7rem)] z-10 w-[24%]"
+            />
             <div className="absolute inset-x-0 bottom-[calc(var(--gs-bottom)+10px)] flex justify-center gap-3">
-              <button type="button" onClick={onLessons} className={goldBtn}>
-                <img src={studyIcon} alt="" aria-hidden className="-my-2 size-9 select-none object-contain" draggable={false} />
-                دروس
-              </button>
-              <button type="button" onClick={onExams} className={goldBtn}>
-                <img src={examIcon} alt="" aria-hidden className="-my-2 size-9 select-none object-contain" draggable={false} />
-                امتحانات
-              </button>
+              {inChapter ? (
+                <>
+                  <button type="button" onClick={() => onGo("videos")} className={goldBtn}>
+                    <img src={videosIcon} alt="" aria-hidden className="-my-2 size-9 select-none object-contain" draggable={false} />
+                    فيديوهات
+                  </button>
+                  <button type="button" onClick={() => onGo("pdfs")} className={goldBtn}>
+                    <img src={pdfIcon} alt="" aria-hidden className="-my-2 size-9 select-none object-contain" draggable={false} />
+                    PDF
+                  </button>
+                  {/* the special way in — starting the chapter from zero; nothing behind it yet */}
+                  <button type="button" data-uisfx="press" className={limeBtn}>
+                    <img src={startIcon} alt="" aria-hidden className="-my-2 size-9 select-none object-contain" draggable={false} />
+                    نبدا من الصفر
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button type="button" onClick={() => onGo("chapters")} className={goldBtn}>
+                    <img src={studyIcon} alt="" aria-hidden className="-my-2 size-9 select-none object-contain" draggable={false} />
+                    دروس
+                  </button>
+                  <button type="button" onClick={() => onGo("exams")} className={goldBtn}>
+                    <img src={examIcon} alt="" aria-hidden className="-my-2 size-9 select-none object-contain" draggable={false} />
+                    امتحانات
+                  </button>
+                </>
+              )}
             </div>
-          </>
-        ) : (
-          // the exams: a cream sheet in the middle of the lab
-          <section className="absolute inset-x-[12%] bottom-[calc(var(--gs-bottom)+10px)] top-[calc(var(--gs-top)+3.8rem)] flex flex-col gap-2 rounded-[18px] border-2 border-[#172e5b] bg-[#fbf3e4] p-3 text-[#172e5b] motion-safe:animate-[game-pop_300ms_cubic-bezier(.34,1.56,.64,1)_both]">
-            <p className="flex items-center gap-2 text-[calc(10px*var(--ts))] font-black">
-              <img src={examIcon} alt="" aria-hidden className="-my-1 size-8 select-none object-contain" draggable={false} /> امتحانات {title}
-              <span className="font-bold text-[#586989]">
-                · <bdi dir="ltr">{exams.length}</bdi>
-              </span>
-            </p>
+          </div>
+        )}
+
+        {view === "chapters" && (
+          <PeekModal title={`دروس ${title}`} icon={studyIcon} onClose={() => onGo("lobby")}>
+            {chapters.length ? (
+              <ol className="flex flex-col gap-1.5">
+                {chapters.map((c, i) => (
+                  <li key={c.id} className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:fill-mode-both" style={{ animationDelay: `${120 + i * 40}ms` }}>
+                    <button
+                      type="button"
+                      onClick={() => onChapter(c.id)}
+                      className="flex w-full items-center gap-3 rounded-[14px] border-2 border-[#172e5b]/15 bg-[#fbf3e4] p-2 text-start transition-[transform,border-color] hover:border-[#0491a5] active:scale-[.98]"
+                    >
+                      <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-[#0491a5] text-[calc(9px*var(--ts))] font-black text-white">
+                        <bdi dir="ltr">{i + 1}</bdi>
+                      </span>
+                      <span dir="auto" className="min-w-0 flex-1 truncate text-[calc(9.4px*var(--ts))] font-black">
+                        {c.name}
+                      </span>
+                      <ChevronLeft className="size-5 shrink-0 text-[#0491a5]" strokeWidth={3} aria-hidden />
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <Empty text="الفصول متاع المادّة هذي تتزاد قريباً." />
+            )}
+          </PeekModal>
+        )}
+
+        {view === "videos" && (
+          <PeekModal title={chapter ? `فيديوهات · ${chapter.name}` : "فيديوهات"} icon={videosIcon} onClose={() => onGo("chapter")}>
+            {videos.length ? (
+              <ol className="flex flex-col gap-1.5">
+                {videos.map((l, i) => (
+                  <li key={l.id} className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:fill-mode-both" style={{ animationDelay: `${120 + i * 40}ms` }}>
+                    <button
+                      type="button"
+                      onClick={() => onVideo(l.id)}
+                      className="flex w-full items-center gap-3 rounded-[14px] border-2 border-[#172e5b]/15 bg-[#fbf3e4] p-2 text-start transition-[transform,border-color] hover:border-[#0491a5] active:scale-[.98]"
+                    >
+                      <span className="relative grid h-11 w-16 shrink-0 place-items-center rounded-[10px] bg-[#0b2d3a]">
+                        <PlayCircle className="size-6 text-[#8aff6b]" strokeWidth={2.4} aria-hidden />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span dir="auto" className="block truncate text-[calc(9px*var(--ts))] font-black">
+                          {l.title}
+                        </span>
+                        <span className="text-[calc(7.4px*var(--ts))] font-bold text-[#586989]">{l.kind === "exercice" ? "تمرين مصلّح" : "درس"}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <Empty text="الفيديوهات متاع الفصل هذا تتزاد قريباً." />
+            )}
+          </PeekModal>
+        )}
+
+        {view === "pdfs" && (
+          <PeekModal title={chapter ? `PDF · ${chapter.name}` : "PDF"} icon={pdfIcon} onClose={() => onGo("chapter")}>
+            {pdfs.length ? (
+              <ul className="flex flex-col gap-1.5">
+                {pdfs.map((f, i) => (
+                  <li
+                    key={f.key}
+                    className="flex items-center gap-3 rounded-[14px] border-2 border-[#172e5b]/15 bg-[#fbf3e4] p-2 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:fill-mode-both"
+                    style={{ animationDelay: `${120 + i * 40}ms` }}
+                  >
+                    <img src={pdfIcon} alt="" aria-hidden className="size-10 shrink-0 select-none object-contain" draggable={false} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[calc(9px*var(--ts))] font-black">{f.name}</span>
+                      <span dir="auto" className="block truncate text-[calc(7.4px*var(--ts))] font-bold text-[#586989]">
+                        {f.lesson}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty text="الـPDF متاع الفصل هذا تتزاد قريباً." />
+            )}
+          </PeekModal>
+        )}
+
+        {view === "exams" && (
+          <PeekModal title={`امتحانات ${title}`} icon={examIcon} onClose={() => onGo("lobby")}>
             {exams.length ? (
-              <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain [scrollbar-width:none]">
+              <ul className="flex flex-col gap-1.5">
                 {exams.map((e) => (
-                  <li key={e.id} className="flex items-center gap-3 rounded-[14px] border-2 border-[#172e5b]/15 bg-white p-2.5">
+                  <li key={e.id} className="flex items-center gap-3 rounded-[14px] border-2 border-[#172e5b]/15 bg-[#fbf3e4] p-2">
                     <img src={examIcon} alt="" aria-hidden className="size-10 shrink-0 select-none object-contain" draggable={false} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[calc(9px*var(--ts))] font-black">{e.title}</p>
@@ -379,12 +572,9 @@ function LabRoom({
                 ))}
               </ul>
             ) : (
-              <div className="m-auto rounded-[14px] border-2 border-dashed border-[#172e5b]/25 px-5 py-6 text-center text-[calc(8.4px*var(--ts))] font-bold text-[#586989]">
-                الامتحانات متاع المادّة هذي تتزاد قريباً.
-              </div>
+              <Empty text="الامتحانات متاع المادّة هذي تتزاد قريباً." />
             )}
-            <p className="sr-only" aria-live="polite">{say}</p>
-          </section>
+          </PeekModal>
         )}
       </div>
     </div>

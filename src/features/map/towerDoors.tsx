@@ -98,7 +98,20 @@ export function ChapterDoor({ n, name, index, onOpen }: { n: number; name: strin
  * (instant under reduced motion; screen readers get the whole line at once).
  */
 /** `tail`: which side of the bubble points at him — "end" (default; left in RTL) or "right" when he stands to its right. */
-export function WaelDialogue({ say, className, tail = "end", large = false }: { say: string; className?: string; tail?: "end" | "right"; large?: boolean }) {
+export function WaelDialogue({
+  say,
+  className,
+  tail = "end",
+  large = false,
+  heading,
+}: {
+  say: string
+  className?: string
+  tail?: "end" | "right"
+  large?: boolean
+  /** A bold first line in its own direction (a chapter's French name), above his words. */
+  heading?: string
+}) {
   const [shown, setShown] = useState(say.length)
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -130,6 +143,11 @@ export function WaelDialogue({ say, className, tail = "end", large = false }: { 
           large ? "rounded-[20px] px-3.5 pb-3 pt-4 text-[calc(9.6px*var(--ts))] leading-[1.45]" : "px-3 pb-2.5 pt-3.5 text-[calc(7.8px*var(--ts))]",
         )}
       >
+        {heading && (
+          <span dir="auto" className="mb-1 line-clamp-2 block text-[1.05em] font-black leading-tight text-[#172e5b]">
+            {heading}
+          </span>
+        )}
         {say.slice(0, shown)}
         <span className="invisible">{say.slice(shown)}</span>
         {/* the tail, toward him */}
