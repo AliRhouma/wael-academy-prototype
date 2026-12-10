@@ -446,14 +446,11 @@ export default function TownMapPage({
           </span>
         </div>
         )}
-        {/* the programme this town is built from: one tower per exam subject. On /map, pick any filière to preview it. */}
+        {/* the programme this town is built from: one tower per exam subject. On /map, pick any filière to preview it.
+            The game app shows no top bar at all. */}
+        {!framed && (
         <label className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-full border-2 border-v2-ink/10 bg-v2-surface/95 py-1.5 pe-2 ps-3 backdrop-blur">
           <span className="shrink-0 text-[calc(7px*var(--ts))] font-bold uppercase tracking-[.08em] text-v2-ink-2">Programme</span>
-          {framed ? (
-            <span dir="rtl" lang="ar" className="truncate font-sans text-[calc(8.5px*var(--ts))] font-extrabold text-v2-ink">
-              {YEAR_NAME.get(year)} · <bdi dir="ltr">{buildings.filter((b) => b.kind === "tower").length}</bdi> أبراج
-            </span>
-          ) : (
             <select
               value={year}
               onChange={(e) => {
@@ -472,8 +469,8 @@ export default function TownMapPage({
                 </option>
               ))}
             </select>
-          )}
         </label>
+        )}
       </header>
 
       {/* zoom controls — top end on phones (the sheet owns the bottom), bottom end on desktop; none in the game
