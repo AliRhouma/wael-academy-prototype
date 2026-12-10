@@ -18,6 +18,7 @@ import type { TownShape } from "./townLayout"
 import { useCamera } from "./useCamera"
 import { TowerInside } from "./TowerInside"
 import { GameHud } from "./GameHud"
+import { StudyPanel } from "./StudyPanel"
 import "./map.css"
 
 /**
@@ -116,6 +117,7 @@ export default function TownMapPage({
   const townLevel = buildings.reduce((sum, b) => sum + b.level, 0)
 
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [studyOpen, setStudyOpen] = useState(false)
   const selIdRef = useRef(selectedId)
   selIdRef.current = selectedId
   /** The game app's direct drag: where on the tower it was grabbed, where it is now, whether it left its tile. */
@@ -553,6 +555,23 @@ export default function TownMapPage({
             if (selected && selected.kind === "tower") upgrade(selected)
             else say("اختار برج من مدينتك باش تطوّرو")
           }}
+          onStudy={() => {
+            setSelectedId(null)
+            setStudyOpen(true)
+          }}
+        />
+      )}
+
+      {/* « نحب نقرا »: the study panel over the left of the town */}
+      {framed && studyOpen && !enterB && (
+        <StudyPanel
+          towers={buildings.filter((b) => b.kind === "tower")}
+          yearId={year}
+          onEnter={(id) => {
+            setStudyOpen(false)
+            setParams({ entrer: id })
+          }}
+          onClose={() => setStudyOpen(false)}
         />
       )}
 

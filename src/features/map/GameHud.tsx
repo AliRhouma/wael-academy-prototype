@@ -21,7 +21,7 @@ import starIcon from "@/assets/hud/star.webp"
  *   top right    the resource bars: Wael coins and points (a dark bar, a fill, the number, the 3D icon at
  *                its end)
  *   right centre « Shop »
- *   bottom left  « نحب نقرا » (study), then calendar and recordings
+ *   bottom left  « نحب نقرا » (study: opens the study panel, `StudyPanel`), then calendar and recordings
  *   bottom right « طوّر مدينتك » (build)
  *
  * Display only: the numbers are the prototype's (no economy engine); every button answers — the ones whose
@@ -30,7 +30,7 @@ import starIcon from "@/assets/hud/star.webp"
  * Colours on painted art are literals of the light theme (navy #172e5b, deep teal #0b2d3a, gold #f5b301,
  * teal #0491a5): the town never flips to dark, so neither does its HUD.
  */
-export function GameHud({ level, onSoon, onBuild }: { level: number; onSoon: (what: string) => void; onBuild: () => void }) {
+export function GameHud({ level, onSoon, onBuild, onStudy }: { level: number; onSoon: (what: string) => void; onBuild: () => void; onStudy: () => void }) {
   const user = useAuth((s) => s.currentUser)
   const name = user?.name?.split(" ")[0] ?? "ضيف"
   const soon = (what: string) => () => {
@@ -79,7 +79,14 @@ export function GameHud({ level, onSoon, onBuild }: { level: number; onSoon: (wh
 
       {/* bottom left: study, then calendar and recordings */}
       <div className="absolute flex items-end gap-2.5" style={{ left: "calc(var(--gs-left) + 10px)", bottom: "calc(var(--gs-bottom) + 8px)" }}>
-        <BigButton icon={studyIcon} label="نحب نقرا" onClick={soon("نحب نقرا")} />
+        <BigButton
+          icon={studyIcon}
+          label="نحب نقرا"
+          onClick={() => {
+            sfx("open")
+            onStudy()
+          }}
+        />
         {/* the dark tray of the reference, its small buttons side by side with a divider */}
         <div className="pointer-events-auto flex items-center rounded-[12px] border-2 border-[#172e5b] bg-[#0b2d3a]/85 p-1.5 shadow-[inset_0_2px_0_rgb(255_255_255/.12)]">
           <IconSquare icon={calendarIcon} label="الرزنامة" onClick={soon("الرزنامة")} small />
