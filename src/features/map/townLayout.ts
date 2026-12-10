@@ -340,9 +340,9 @@ const townCache = new Map<string, Building[]>()
 
 /**
  * The flat town's tower spots: biggest coefficient first, each one at the free spot nearest the middle of the
- * field, two tiles of grass kept between two towers — a loose group in the centre of a big empty field.
+ * field, four tiles of grass kept between two towers — towers spread out around the centre of a big field.
  */
-const FLAT_GAP = 2
+const FLAT_GAP = 4
 function flatSpots(sizes: number[]): [number, number][] {
   const c = FLAT_N / 2
   const placed: { x: number; y: number; w: number }[] = []
