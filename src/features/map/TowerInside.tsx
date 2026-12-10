@@ -16,7 +16,7 @@ import yearsSeed from "@/data/seed/years.json"
 import { examVideoPath } from "@/features/student/player/links"
 import { inV2 } from "@/features/student-v2/lib"
 import studyIcon from "@/assets/hud/study.webp"
-import recordingsIcon from "@/assets/hud/recordings.webp"
+import examIcon from "@/assets/hud/exam.webp"
 
 /** A tower's « lab »: a Scenario room it opens on (its world — the physics tower's circuit), `lab_<key>.webp`. */
 const LABS = import.meta.glob("/src/assets/towers-inside/lab_*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>
@@ -362,7 +362,7 @@ function LabRoom({
                 دروس
               </button>
               <button type="button" onClick={onExams} className={goldBtn}>
-                <Swords className="size-6 text-[#172e5b]" strokeWidth={2.6} aria-hidden />
+                <img src={examIcon} alt="" aria-hidden className="-my-2 size-9 select-none object-contain" draggable={false} />
                 امتحانات
               </button>
             </div>
@@ -371,7 +371,7 @@ function LabRoom({
           // the exams: a cream sheet in the middle of the lab
           <section className="absolute inset-x-[12%] bottom-[calc(var(--gs-bottom)+10px)] top-[calc(var(--gs-top)+3.8rem)] flex flex-col gap-2 rounded-[18px] border-2 border-[#172e5b] bg-[#fbf3e4] p-3 text-[#172e5b] motion-safe:animate-[game-pop_300ms_cubic-bezier(.34,1.56,.64,1)_both]">
             <p className="flex items-center gap-2 text-[calc(10px*var(--ts))] font-black">
-              <Swords className="size-5 text-[#0491a5]" /> امتحانات {title}
+              <img src={examIcon} alt="" aria-hidden className="-my-1 size-8 select-none object-contain" draggable={false} /> امتحانات {title}
               <span className="font-bold text-[#586989]">
                 · <bdi dir="ltr">{exams.length}</bdi>
               </span>
@@ -380,7 +380,7 @@ function LabRoom({
               <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain [scrollbar-width:none]">
                 {exams.map((e) => (
                   <li key={e.id} className="flex items-center gap-3 rounded-[14px] border-2 border-[#172e5b]/15 bg-white p-2.5">
-                    <img src={recordingsIcon} alt="" aria-hidden className="size-10 shrink-0 select-none object-contain" draggable={false} />
+                    <img src={examIcon} alt="" aria-hidden className="size-10 shrink-0 select-none object-contain" draggable={false} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[calc(9px*var(--ts))] font-black">{e.title}</p>
                       <p className="mt-0.5 flex flex-wrap gap-1">
