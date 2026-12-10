@@ -226,6 +226,7 @@ Where each feature exists: the **HTML prototype** (`docs/next-update/prototype-*
 
 Newest first. One line per change: date — what changed — where — *session: name of the Claude session that made it*.
 
+- **2026-12-10** — Study panel cards smaller: sized so 3.4 show at once (`(100% − 30 px) / 3.4`, min 120 px), the cut fourth one says the row scrolls; title, line and button text a step smaller. (`StudyPanel.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-10** — Study panel: the navy frame now shows on the town side too (10 px, it had none there), and the panel is wider — it stops a few px before the resource bars (screen width − right inset − 206 px). (`StudyPanel.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-10** — Study panel: the selected tab and the cards' sheet now share the same outer edge (the tab row had a 4 px start padding, so the tab sat off the sheet's square corner); they read as one piece. (`StudyPanel.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-10** — Study panel wider: it now reaches just short of the resource bars (screen width − the right inset − 236 px) instead of 60 %. (`StudyPanel.tsx`) — *session: Wael Academy – Madina town prototype*

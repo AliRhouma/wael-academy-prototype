@@ -166,22 +166,25 @@ function TabButton({ on, icon, label, onClick }: { on: boolean; icon: string; la
   )
 }
 
-/** A tall card of the row: the art filling its top on a soft sky, the title, a line under it, one gold button. */
+/**
+ * A tall card of the row: the art filling its top on a soft sky, the title, a line under it, one gold button.
+ * Sized so 3.4 cards show at once — the cut fourth one says the row scrolls.
+ */
 function Card({ art, badge, title, sub, cta, onClick }: { art: ReactNode; badge?: string; title: string; sub: ReactNode; cta: string; onClick: () => void }) {
   return (
-    <article className="relative flex w-[46%] min-w-[170px] shrink-0 flex-col overflow-hidden rounded-[14px] border-2 border-[#172e5b] bg-white">
-      <div className="relative min-h-0 flex-1 bg-[linear-gradient(#cfeef5,#f3fbf0)] px-3 pt-3">
+    <article className="relative flex w-[calc((100%-30px)/3.4)] min-w-[120px] shrink-0 flex-col overflow-hidden rounded-[14px] border-2 border-[#172e5b] bg-white">
+      <div className="relative min-h-0 flex-1 bg-[linear-gradient(#cfeef5,#f3fbf0)] px-2 pt-2">
         {/* a soft sky behind the tower (#cfeef5 → #f3fbf0: the town's sky and grass, light) */}
         {art}
-        {badge && <img src={badge} alt="" aria-hidden className="absolute end-2 top-2 size-8 select-none object-contain" />}
+        {badge && <img src={badge} alt="" aria-hidden className="absolute end-1.5 top-1.5 size-7 select-none object-contain" />}
       </div>
-      <div className="flex flex-col items-center gap-1.5 border-t-2 border-[#172e5b]/10 p-2.5 text-center">
-        <h3 className="line-clamp-2 text-[calc(9.4px*var(--ts))] font-black leading-tight text-[#172e5b]">{title}</h3>
-        <p className="text-[calc(7.4px*var(--ts))] font-bold text-[#586989]">{sub}</p>
+      <div className="flex flex-col items-center gap-1 border-t-2 border-[#172e5b]/10 p-2 text-center">
+        <h3 className="line-clamp-2 text-[calc(8.4px*var(--ts))] font-black leading-tight text-[#172e5b]">{title}</h3>
+        <p className="text-[calc(7px*var(--ts))] font-bold text-[#586989]">{sub}</p>
         <button
           type="button"
           onClick={onClick}
-          className="mt-0.5 h-11 w-full rounded-[12px] border-2 border-[#172e5b] bg-[linear-gradient(#ffe27a,#f5b301_60%)] text-[calc(9.6px*var(--ts))] font-black text-white shadow-[inset_0_3px_0_rgb(255_255_255/.6)] transition-transform [-webkit-text-stroke:3px_#172e5b] [paint-order:stroke_fill] active:scale-95"
+          className="mt-0.5 h-11 w-full rounded-[12px] border-2 border-[#172e5b] bg-[linear-gradient(#ffe27a,#f5b301_60%)] text-[calc(9px*var(--ts))] font-black text-white shadow-[inset_0_3px_0_rgb(255_255_255/.6)] transition-transform [-webkit-text-stroke:3px_#172e5b] [paint-order:stroke_fill] active:scale-95"
         >
           {cta}
         </button>
