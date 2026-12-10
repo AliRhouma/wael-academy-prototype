@@ -340,8 +340,9 @@ const townCache = new Map<string, Building[]>()
 
 /**
  * The flat town's tower spots: biggest coefficient first, each one at the free spot nearest the middle of the
- * field, a tile of grass kept between two towers — a tight group in the centre of a big empty field.
+ * field, two tiles of grass kept between two towers — a loose group in the centre of a big empty field.
  */
+const FLAT_GAP = 2
 function flatSpots(sizes: number[]): [number, number][] {
   const c = FLAT_N / 2
   const placed: { x: number; y: number; w: number }[] = []
@@ -350,7 +351,7 @@ function flatSpots(sizes: number[]): [number, number][] {
     let bestD = Infinity
     for (let y = 1; y + w < FLAT_N; y++)
       for (let x = 1; x + w < FLAT_N; x++) {
-        if (placed.some((o) => x < o.x + o.w + 1 && o.x < x + w + 1 && y < o.y + o.w + 1 && o.y < y + w + 1)) continue
+        if (placed.some((o) => x < o.x + o.w + FLAT_GAP && o.x < x + w + FLAT_GAP && y < o.y + o.w + FLAT_GAP && o.y < y + w + FLAT_GAP)) continue
         // nearest the middle; ties go to the front (larger x + y), so the group grows toward the camera
         const d = Math.hypot(x + w / 2 - c, y + w / 2 - c) - (x + y) * 1e-3
         if (d < bestD) {
