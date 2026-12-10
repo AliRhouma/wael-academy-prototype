@@ -95,7 +95,7 @@ interface DataState {
   homeworks: Homework[]
   videoComments: VideoComment[]
   videoReactions: VideoReaction[]
-  /** The game town's chat (« الشات »): class feed, groups, town square. */
+  /** The game town's chat (« الشات »): the administration, study groups, teachers. */
   townChatPosts: TownChatPost[]
   townChatGroups: TownChatGroup[]
   /** AUTO mode — price-per-séance history, one row per change. */
@@ -201,10 +201,8 @@ interface DataState {
   /** Removes the resource AND detaches it from every live session. */
   removeResource: (id: string) => void
 
-  // Town chat (game app) — `at` stamped by the store.
+  // Town chat (game app) — plain messages, `at` stamped by the store.
   addTownChatPost: (input: Omit<TownChatPost, "id" | "at">) => TownChatPost
-  updateTownChatPost: (id: string, patch: Partial<Omit<TownChatPost, "id">>) => void
-  updateTownChatGroup: (id: string, patch: Partial<Omit<TownChatGroup, "id">>) => void
 
   // Video comments — createdAt stamped by the store.
   addVideoComment: (input: Omit<VideoComment, "id" | "createdAt">) => VideoComment
@@ -717,10 +715,6 @@ export const useData = create<DataState>()((set) => ({
     set((s) => ({ townChatPosts: [...s.townChatPosts, post] }))
     return post
   },
-  updateTownChatPost: (id, patch) =>
-    set((s) => ({ townChatPosts: s.townChatPosts.map((p) => (p.id === id ? { ...p, ...patch } : p)) })),
-  updateTownChatGroup: (id, patch) =>
-    set((s) => ({ townChatGroups: s.townChatGroups.map((g) => (g.id === id ? { ...g, ...patch } : g)) })),
 
   addVideoComment: (input) => {
     const comment: VideoComment = {

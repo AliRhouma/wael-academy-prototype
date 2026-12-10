@@ -581,8 +581,8 @@ export default function TownMapPage({
         />
       )}
 
-      {/* « الشات »: the class chat, groups and the town square, over the left of the town */}
-      {framed && chatOpen && !enterB && <ChatPanel level={townLevel} onSay={say} onClose={() => setChatOpen(false)} />}
+      {/* « الشات »: the administration, study groups and teachers, over the left of the town */}
+      {framed && chatOpen && !enterB && <ChatPanel onSay={say} onClose={() => setChatOpen(false)} />}
 
       {/* the game app: no card — the selected tower's name and its two actions, bottom centre */}
       {framed && selected && !moving && !editing && (
