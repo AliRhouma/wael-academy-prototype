@@ -335,7 +335,7 @@ function LabRoom({
               className="pointer-events-none! absolute bottom-[calc(var(--gs-bottom)+76px)] left-1/2 h-[66%] -translate-x-1/2"
             />
             {/* his line on his LEFT, its tail pointing back at him */}
-            <WaelDialogue say={say} tail="right" className="absolute right-[calc(50%+80px)] top-[calc(var(--gs-top)+8.2rem)] z-10 w-[27%]" />
+            <WaelDialogue say={say} tail="right" large className="absolute right-[calc(50%+80px)] top-[calc(var(--gs-top)+7rem)] z-10 w-[24%]" />
             {/* the two ways, under him */}
             <div className="absolute inset-x-0 bottom-[calc(var(--gs-bottom)+10px)] flex justify-center gap-3">
               <button type="button" onClick={onLessons} className={goldBtn}>

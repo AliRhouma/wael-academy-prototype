@@ -227,6 +227,7 @@ Where each feature exists: the **HTML prototype** (`docs/next-update/prototype-*
 
 Newest first. One line per change: date — what changed — where — *session: name of the Claude session that made it*.
 
+- **2026-12-10** — Physics lab: وائل's welcome bubble made like the user's reference — bigger words (9.6 × ts) on three short lines in a narrower bubble (24 %), a larger « وائل » tag; new `large` option on `WaelDialogue`. (`TowerInside.tsx`, `towerDoors.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-10** — Physics lab: وائل's bubble lowered to sit a bit under his raised hand (shoulder height, on his left). (`TowerInside.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-10** — Physics lab: وائل's line moved to his LEFT (clear of his waving hand), its tail now on the bubble's right pointing back at him — `WaelDialogue` gains a `tail` prop (`"end"` default, `"right"`). (`TowerInside.tsx`, `towerDoors.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-10** — Physics lab: وائل stands higher on the floor (feet 76 px above the bottom inset, 66 % tall) so his shoes no longer touch the « دروس » / « امتحانات » buttons. (`TowerInside.tsx`) — *session: Wael Academy – Madina town prototype*

@@ -98,7 +98,7 @@ export function ChapterDoor({ n, name, index, onOpen }: { n: number; name: strin
  * (instant under reduced motion; screen readers get the whole line at once).
  */
 /** `tail`: which side of the bubble points at him — "end" (default; left in RTL) or "right" when he stands to its right. */
-export function WaelDialogue({ say, className, tail = "end" }: { say: string; className?: string; tail?: "end" | "right" }) {
+export function WaelDialogue({ say, className, tail = "end", large = false }: { say: string; className?: string; tail?: "end" | "right"; large?: boolean }) {
   const [shown, setShown] = useState(say.length)
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -111,7 +111,12 @@ export function WaelDialogue({ say, className, tail = "end" }: { say: string; cl
   }, [say])
   return (
     <div className={cn("relative motion-safe:animate-[game-pop_320ms_cubic-bezier(.34,1.56,.64,1)_both]", className)} key={say}>
-      <span className="absolute -top-2.5 start-3 z-10 rounded-full border-2 border-[#f2b53c] bg-[#4b3f9e] px-2.5 py-px text-[calc(7px*var(--ts))] font-black text-white shadow-[0_2px_0_rgb(0_0_0/.25)]">
+      <span
+        className={cn(
+          "absolute -top-2.5 start-3 z-10 rounded-full border-2 border-[#f2b53c] bg-[#4b3f9e] px-2.5 py-px font-black text-white shadow-[0_2px_0_rgb(0_0_0/.25)]",
+          large ? "-top-3 px-3 text-[calc(8px*var(--ts))]" : "text-[calc(7px*var(--ts))]",
+        )}
+      >
         وائل
       </span>
       <p className="sr-only" aria-live="polite">
@@ -119,7 +124,11 @@ export function WaelDialogue({ say, className, tail = "end" }: { say: string; cl
       </p>
       <div
         aria-hidden
-        className="relative rounded-2xl border-[3px] border-[#f2b53c] bg-[#fbf3e4] px-3 pb-2.5 pt-3.5 text-[calc(7.8px*var(--ts))] font-bold leading-snug text-[#2a2466] shadow-[0_6px_0_rgb(75_63_158/.55),0_12px_24px_rgb(0_0_0/.3)]"
+        className={cn(
+          "relative rounded-2xl border-[3px] border-[#f2b53c] bg-[#fbf3e4] font-bold leading-snug text-[#2a2466] shadow-[0_6px_0_rgb(75_63_158/.55),0_12px_24px_rgb(0_0_0/.3)]",
+          // large: the lab's welcome — bigger words on three short lines
+          large ? "rounded-[20px] px-3.5 pb-3 pt-4 text-[calc(9.6px*var(--ts))] leading-[1.45]" : "px-3 pb-2.5 pt-3.5 text-[calc(7.8px*var(--ts))]",
+        )}
       >
         {say.slice(0, shown)}
         <span className="invisible">{say.slice(shown)}</span>
