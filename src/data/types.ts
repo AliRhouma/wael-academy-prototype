@@ -843,3 +843,43 @@ export interface TeacherRate {
   /** ISO timestamp of when the admin recorded it. */
   createdAt: string
 }
+
+/**
+ * The game town's chat (« الشات » of `/mobilegame`), after a city-builder's clan chat: the class's
+ * feed, study groups' feeds, and the town square where only وائل and the teachers post.
+ * `channel` is "class", "square" or a `TownChatGroup` id.
+ */
+export type TownChatKind = "text" | "help" | "duel" | "event"
+export interface TownChatPost {
+  id: Id
+  channel: string
+  kind: TownChatKind
+  /** "me" — the student playing. */
+  authorId: Id
+  authorName: string
+  authorRole: "student" | "teacher" | "wael"
+  /** The author's town level (students). */
+  authorLevel?: number
+  text: string
+  /** Tower key (maths, physique…) of a help request, a duel or an event. */
+  subject?: string
+  /** ISO timestamp. */
+  at: string
+  /** Help request: how many classmates helped, out of how many wanted. */
+  helpers?: number
+  helpGoal?: number
+  helpedByMe?: boolean
+  /** Duel: taken by the student playing. */
+  accepted?: boolean
+  /** Emoji → count (the student's own included). */
+  reactions: Record<string, number>
+  myReaction?: string
+}
+export interface TownChatGroup {
+  id: Id
+  name: string
+  subject?: string
+  members: number
+  status: "public" | "invite"
+  joined: boolean
+}

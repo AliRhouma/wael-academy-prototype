@@ -1,0 +1,27 @@
+{
+  "groups": [
+    { "id": "tg-bac-maths", "name": "مراجعة باك رياضيات 📐", "subject": "maths", "members": 214, "status": "public", "joined": true },
+    { "id": "tg-physique", "name": "نادي الفيزياء ⚡", "subject": "physique", "members": 87, "status": "public", "joined": false },
+    { "id": "tg-philo", "name": "مقالات الفلسفة", "subject": "philo", "members": 41, "status": "invite", "joined": false },
+    { "id": "tg-anglais", "name": "English speaking club 🇬🇧", "subject": "anglais", "members": 132, "status": "public", "joined": false },
+    { "id": "tg-svt", "name": "SVT — الوراثة", "subject": "svt", "members": 58, "status": "public", "joined": true }
+  ],
+  "posts": [
+    { "id": "tc-1", "channel": "class", "kind": "event", "authorId": "s-sarra", "authorName": "سارة", "authorRole": "student", "text": "سارة طوّرت برج الرياضيات للمستوى 4", "subject": "maths", "ago": 190, "reactions": { "👏": 6 } },
+    { "id": "tc-2", "channel": "class", "kind": "text", "authorId": "t-karim", "authorName": "الأستاذ كريم", "authorRole": "teacher", "text": "صباح الخير! الحصّة المباشرة متاع الدوال الأسّية غدوة على 18:00، حضّرو الكراسات 📒", "ago": 150, "reactions": { "👍": 12, "❤️": 3 } },
+    { "id": "tc-3", "channel": "class", "kind": "help", "authorId": "s-youssef", "authorName": "يوسف", "authorRole": "student", "authorLevel": 3, "text": "ما فهمتش كيفاش نحسب النهاية كي x يقرب لـ +∞ في التمرين 3", "subject": "maths", "ago": 95, "helpers": 2, "helpGoal": 3, "reactions": {} },
+    { "id": "tc-4", "channel": "class", "kind": "text", "authorId": "s-ines", "authorName": "إيناس", "authorRole": "student", "authorLevel": 6, "text": "شكون كمّل فيديو الدارة RC؟ الجزء الأخير صعيب شويّة 😅", "ago": 60, "reactions": { "😂": 2, "👍": 4 } },
+    { "id": "tc-5", "channel": "class", "kind": "text", "authorId": "s-mohamed", "authorName": "محمّد", "authorRole": "student", "authorLevel": 5, "text": "@إيناس عاود شوف الدقيقة 12، يفسّر ثابت الزمن τ = RC بالرسم", "ago": 52, "reactions": { "❤️": 1 } },
+    { "id": "tc-6", "channel": "class", "kind": "duel", "authorId": "s-amira", "authorName": "أميرة", "authorRole": "student", "authorLevel": 4, "text": "تحدّي ودّي: 5 أسئلة في الفيزياء — شكون يربح؟", "subject": "physique", "ago": 25, "reactions": { "🔥": 3 } },
+    { "id": "tc-7", "channel": "class", "kind": "event", "authorId": "s-ahmed", "authorName": "أحمد", "authorRole": "student", "text": "أحمد دخل للقسم — مرحبا بيه!", "ago": 12, "reactions": { "👋": 5 } },
+    { "id": "tc-8", "channel": "class", "kind": "help", "authorId": "s-sarra", "authorName": "سارة", "authorRole": "student", "authorLevel": 7, "text": "عندي سؤال في الترجمة الجينية: علاش الكودون AUG يبدا ديما؟", "subject": "svt", "ago": 6, "helpers": 0, "helpGoal": 3, "reactions": {} },
+
+    { "id": "ts-1", "channel": "square", "kind": "text", "authorId": "wael", "authorName": "وائل", "authorRole": "wael", "text": "مرحبا بيكم في الساحة! هنا نحكيلكم على كل جديد في مدينة وائل 🏙️", "ago": 2880, "reactions": { "👋": 340, "❤️": 120 } },
+    { "id": "ts-2", "channel": "square", "kind": "text", "authorId": "t-leila", "authorName": "الأستاذة ليلى", "authorRole": "teacher", "text": "سلسلة جديدة في العربية: تحليل النصّ الحجاجي — 6 فيديوهات و 3 PDF 📚", "subject": "arabe", "ago": 600, "reactions": { "👍": 88, "🔥": 21 } },
+    { "id": "ts-3", "channel": "square", "kind": "text", "authorId": "wael", "authorName": "وائل", "authorRole": "wael", "text": "تحدّي الأسبوع: أوّل 100 تلميذ يكمّلو 3 فصول ياخذو 500 عملة 🪙 بالتوفيق!", "ago": 90, "reactions": { "🔥": 412, "😮": 37 } },
+
+    { "id": "tg-1", "channel": "tg-bac-maths", "kind": "text", "authorId": "s-mohamed", "authorName": "محمّد", "authorRole": "student", "authorLevel": 5, "text": "شكون عندو باك 2024 رياضيات مصلّح؟", "ago": 300, "reactions": { "👍": 7 } },
+    { "id": "tg-2", "channel": "tg-bac-maths", "kind": "help", "authorId": "s-amira", "authorName": "أميرة", "authorRole": "student", "authorLevel": 4, "text": "الأعداد المركّبة: كيفاش نلقى الشكل الأسّي؟", "subject": "maths", "ago": 40, "helpers": 1, "helpGoal": 3, "reactions": {} },
+    { "id": "tg-3", "channel": "tg-svt", "kind": "text", "authorId": "s-sarra", "authorName": "سارة", "authorRole": "student", "authorLevel": 7, "text": "عملت ملخّص على الوراثة عند الإنسان، نبعثهولكم؟", "ago": 75, "reactions": { "❤️": 9 } }
+  ]
+}

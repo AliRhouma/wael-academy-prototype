@@ -17,7 +17,7 @@ import starIcon from "@/assets/hud/star.webp"
  * The game app's town HUD — a city-builder's layout (corners for the controls, the middle for the town),
  * drawn in the play skin with 3D icons made in Scenario (`src/assets/hud/`):
  *
- *   top left     the student's 3D avatar with their level on a star, their name; under it 🏆 then 💬
+ *   top left     the student's 3D avatar with their level on a star, their name; under it 🏆 then 💬 (opens `ChatPanel`)
  *   top right    the resource bars: Wael coins and points (a dark bar, a fill, the number, the 3D icon at
  *                its end)
  *   right centre « Shop »
@@ -30,7 +30,7 @@ import starIcon from "@/assets/hud/star.webp"
  * Colours on painted art are literals of the light theme (navy #172e5b, deep teal #0b2d3a, gold #f5b301,
  * teal #0491a5): the town never flips to dark, so neither does its HUD.
  */
-export function GameHud({ level, onSoon, onBuild, onStudy }: { level: number; onSoon: (what: string) => void; onBuild: () => void; onStudy: () => void }) {
+export function GameHud({ level, onSoon, onBuild, onStudy, onChat }: { level: number; onSoon: (what: string) => void; onBuild: () => void; onStudy: () => void; onChat: () => void }) {
   const user = useAuth((s) => s.currentUser)
   const name = user?.name?.split(" ")[0] ?? "ضيف"
   const soon = (what: string) => () => {
@@ -55,7 +55,14 @@ export function GameHud({ level, onSoon, onBuild, onStudy }: { level: number; on
           </p>
         </div>
         <IconSquare icon={trophyIcon} label="الترتيب" onClick={soon("الترتيب")} />
-        <IconSquare icon={chatIcon} label="الشات" onClick={soon("الشات")} />
+        <IconSquare
+          icon={chatIcon}
+          label="الشات"
+          onClick={() => {
+            sfx("open")
+            onChat()
+          }}
+        />
       </div>
 
       {/* top right: the resource bars */}

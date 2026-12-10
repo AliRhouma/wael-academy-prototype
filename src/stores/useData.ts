@@ -28,6 +28,8 @@ import type {
   User,
   UserFieldChange,
   VideoComment,
+  TownChatPost,
+  TownChatGroup,
   VideoReaction,
   Year,
 } from "@/data/types"
@@ -58,6 +60,7 @@ import resourcesSeed from "@/data/seed/resources.json"
 import liveSessionsSeed from "@/data/seed/live-sessions.json"
 import homeworksSeed from "@/data/seed/homeworks.json"
 import videoCommentsSeed from "@/data/seed/video-comments.json"
+import townChatSeed from "@/data/seed/town-chat.json"
 
 /**
  * The ONE shared dataset. Every role reads from here — dashboards filter it by
@@ -92,6 +95,9 @@ interface DataState {
   homeworks: Homework[]
   videoComments: VideoComment[]
   videoReactions: VideoReaction[]
+  /** The game town's chat (« الشات »): class feed, groups, town square. */
+  townChatPosts: TownChatPost[]
+  townChatGroups: TownChatGroup[]
   /** AUTO mode — price-per-séance history, one row per change. */
   teacherRates: TeacherRate[]
   /** MANUAL mode — an amount the admin handed a prof for a period. */
@@ -194,6 +200,11 @@ interface DataState {
   updateResource: (id: string, patch: Partial<Omit<Resource, "id">>) => void
   /** Removes the resource AND detaches it from every live session. */
   removeResource: (id: string) => void
+
+  // Town chat (game app) — `at` stamped by the store.
+  addTownChatPost: (input: Omit<TownChatPost, "id" | "at">) => TownChatPost
+  updateTownChatPost: (id: string, patch: Partial<Omit<TownChatPost, "id">>) => void
+  updateTownChatGroup: (id: string, patch: Partial<Omit<TownChatGroup, "id">>) => void
 
   // Video comments — createdAt stamped by the store.
   addVideoComment: (input: Omit<VideoComment, "id" | "createdAt">) => VideoComment
@@ -353,6 +364,12 @@ export const useData = create<DataState>()((set) => ({
   liveSessions: liveSessionsSeed as LiveSession[],
   homeworks: homeworksSeed as Homework[],
   videoComments: videoCommentsSeed as VideoComment[],
+  // the seed says how long ago (minutes) — stamped against now so the feed always reads fresh
+  townChatPosts: townChatSeed.posts.map(({ ago, ...p }) => ({
+    ...p,
+    at: new Date(Date.now() - ago * 60_000).toISOString(),
+  })) as TownChatPost[],
+  townChatGroups: townChatSeed.groups as TownChatGroup[],
   // Nobody has voted yet in the seed — the displayed count starts from the
   // video's own base (see `baseLikes`) and this only carries real votes.
   videoReactions: [],
@@ -694,6 +711,16 @@ export const useData = create<DataState>()((set) => ({
           : ls,
       ),
     })),
+
+  addTownChatPost: (input) => {
+    const post: TownChatPost = { id: crypto.randomUUID(), ...input, at: new Date().toISOString() }
+    set((s) => ({ townChatPosts: [...s.townChatPosts, post] }))
+    return post
+  },
+  updateTownChatPost: (id, patch) =>
+    set((s) => ({ townChatPosts: s.townChatPosts.map((p) => (p.id === id ? { ...p, ...patch } : p)) })),
+  updateTownChatGroup: (id, patch) =>
+    set((s) => ({ townChatGroups: s.townChatGroups.map((g) => (g.id === id ? { ...g, ...patch } : g)) })),
 
   addVideoComment: (input) => {
     const comment: VideoComment = {

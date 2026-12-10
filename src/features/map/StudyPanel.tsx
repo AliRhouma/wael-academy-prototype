@@ -148,7 +148,7 @@ export function StudyPanel({ towers, yearId, onEnter, onClose }: { towers: Build
   )
 }
 
-function TabButton({ on, icon, label, onClick }: { on: boolean; icon: string; label: string; onClick: () => void }) {
+export function TabButton({ on, icon, label, onClick }: { on: boolean; icon: string; label: string; onClick: () => void }) {
   return (
     <button
       type="button"
