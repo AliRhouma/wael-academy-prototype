@@ -3,7 +3,7 @@
 > **The single source of truth for what this project is building.** Every feature we want, where it lives, and how far it got.
 > **Rule for every session:** after you add, change or remove a feature, update this file (status, notes, changelog — each changelog line ends with `— *session: <session name>*`), then run `npm run features:html` to refresh the readable copy `docs/features.html`.
 
-**Last updated:** 2026-12-09
+**Last updated:** 2026-12-10
 
 ## How to read this file
 
@@ -225,6 +225,7 @@ Where each feature exists: the **HTML prototype** (`docs/next-update/prototype-*
 
 Newest first. One line per change: date — what changed — where — *session: name of the Claude session that made it*.
 
+- **2026-12-10** — Game app's town: selecting a tower no longer moves the screen (the camera used to glide to keep it clear of the card; with no card it stays put). `/map` keeps the glide. (`TownMapPage.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-09** — Game app's town (`/mobilegame/accueil`): tapping a tower no longer opens the building card — it's selected (its ring) and two buttons sit at the bottom centre, « Entrer » and the upgrade (« Améliorer · niv. N » / « Restaurer », quiet when a rule holds it), its Arabic name and level above them. Press the selected tower and drag: it lifts as soon as it leaves its tile, keeps the point where it was grabbed, and lands on release — on free grass it stays (saved like before), anywhere else it slides back with a toast; no « Valider » bar. « Aménager » still works; `/map` keeps the card. (`TownMapPage.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-09** — The game's town starts empty and bigger: the `flat` shape is now its own 36 × 36 field of plain grass (`FLAT_N`, the hand-drawn town stays 30 tiles) with no roads, trees, fountain or fixed buildings — only the student's subject towers, grouped in the middle (biggest coefficient nearest the centre, one tile of grass between two towers). A 2 × 2 tower is 1/18 of the field's width, the proportion of a city-builder's first base (reference screenshot from the user). The forest border and the farthest zoom (the field fills the screen's height) are unchanged. `townFor(year, shape)`, `gridN(shape)`, `spotFree` sized per shape. Used by `/mobilegame/visite`, `/mobilegame/accueil` and `/map/plat`. (`townLayout.ts`, `TownMap.tsx`, `TownMapPage.tsx`, `TownTutorial.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-09** — Flat town, farthest zoom: you can't zoom out past the view where the town's clearing fills the screen's height (its top and bottom corners just past the edges, the forest at the sides — a city-builder's « whole base » view); measured on the open ground, not the grid's forest rows (`flatMinScale`, new `minScaleAt` option of `useCamera`); the tour's wide shots and `/mobilegame/accueil` open at it. Loading screen key art redone in Scenario (Nano Banana 3 edit of the old one): the same وائل and buildings, the town now on the ground in a forest clearing — no floating island (`src/assets/splash/loading_keyart.webp`). (`useCamera.ts`, `Space.tsx`, `TownMapPage.tsx`, `TownTutorial.tsx`, `LoadingScreen.tsx`) — *session: Wael Academy – Madina town prototype*

@@ -201,10 +201,12 @@ export default function TownMapPage({
       sfx("select")
       setSelectedId(id)
       setTouched(true)
+      // the game app: the screen stays where it is (no card to make room for)
+      if (framed) return
       // keep the building in the part of the screen the card does not cover
       const { w, h } = camera.getSize()
       const a = buildingAnchor(b)
-      const region = framed ? { x: 0, y: 64, w, h: h - 64 - 110 } : w < 768 ? { x: 0, y: 64, w, h: h * 0.5 - 64 } : { x: 0, y: 64, w: w - 400, h: h - 64 }
+      const region = w < 768 ? { x: 0, y: 64, w, h: h * 0.5 - 64 } : { x: 0, y: 64, w: w - 400, h: h - 64 }
       camera.focus(a.x, a.y, region, w < 768 ? 0.8 : 0)
     },
     [byId, camera, selectedId, framed],
