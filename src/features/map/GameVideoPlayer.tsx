@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react"
-import { ChevronLeft, PlayCircle, SkipForward } from "lucide-react"
+import { ChevronLeft, PlayCircle } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { gBtn } from "@/features/game/shared/ui"
 import { videoSrc, youtubeId } from "@/data/media"
@@ -8,8 +8,8 @@ import videosIcon from "@/assets/hud/recordings.webp"
 
 /**
  * The game's own video player — a tap on a video of a chapter stays inside the tower: the video on the LEFT
- * (16:9, YouTube embed of the lesson's link — the demo clip when the seed still holds a placeholder), its title
- * and « التالي » under it, and on the RIGHT the chapter's other videos, a scrollable playlist (the one playing
+ * (16:9, YouTube embed of the lesson's link — the demo clip when the seed still holds a placeholder), nothing
+ * under it, and on the RIGHT the chapter's other videos, a scrollable playlist (the one playing
  * marked). Back at the top LEFT returns to the chapter's list, as everywhere in the game.
  *
  * The layout is physical (dir="ltr" shell), the texts RTL. Light-theme literals on the dark room: deep teal
@@ -30,7 +30,6 @@ export function GameVideoPlayer({
 }) {
   const i = Math.max(0, videos.findIndex((v) => v.id === playingId))
   const current = videos[i]
-  const next = videos[i + 1]
   const id = current ? youtubeId(videoSrc(current.videoUrl)) : undefined
   const listRef = useRef<HTMLOListElement>(null)
 
@@ -81,29 +80,6 @@ export function GameVideoPlayer({
               </div>
             </div>
           </div>
-          {current && (
-            <div className="flex shrink-0 items-center gap-3">
-              {next && (
-                <button
-                  type="button"
-                  data-uisfx="skip-next"
-                  onClick={() => onPlay(next.id)}
-                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-[12px] border-2 border-[#172e5b] bg-[linear-gradient(#ffe27a,#f5b301_60%)] px-4 text-[calc(8.6px*var(--ts))] font-black text-white shadow-[inset_0_3px_0_rgb(255_255_255/.6)] transition-transform [-webkit-text-stroke:3px_#172e5b] [paint-order:stroke_fill] active:scale-95"
-                >
-                  <SkipForward className="size-5 text-[#172e5b]" strokeWidth={2.6} fill="#172e5b" aria-hidden />
-                  التالي
-                </button>
-              )}
-              <div dir="rtl" className="min-w-0 flex-1 text-white">
-                <p dir="auto" className="truncate text-start text-[calc(9.6px*var(--ts))] font-black">
-                  {current.title}
-                </p>
-                <p className="text-[calc(7.4px*var(--ts))] font-bold text-white/65">
-                  {kind(current)} · {i + 1}/{videos.length}
-                </p>
-              </div>
-            </div>
-          )}
         </section>
 
         {/* the playlist, on the RIGHT — it scrolls */}
