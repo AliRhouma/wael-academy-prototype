@@ -69,7 +69,7 @@ export function GameHud({ level, onSoon, onBuild }: { level: number; onSoon: (wh
           <button
             type="button"
             onClick={soon("المتجر")}
-            className={cn(tile, "h-[78px] w-[74px] bg-[linear-gradient(#2fc4d6,#0491a5)] shadow-[inset_0_3px_0_rgb(255_255_255/.45),0_3px_0_#036b7a] active:shadow-[inset_0_3px_0_rgb(255_255_255/.45)]")}
+            className={cn(tile, "h-[78px] w-[74px] bg-[linear-gradient(#2fc4d6,#0491a5)] shadow-[inset_0_3px_0_rgb(255_255_255/.45)]")}
             // the shop stands out in the brand teal (#0491a5, its darker edge #036b7a), as the reference's coloured shop tile
           >
             <img src={shopIcon} alt="" aria-hidden draggable={false} className="-mt-2 size-[52px] select-none object-contain drop-shadow-[0_2px_2px_rgb(0_0_0/.3)]" />
@@ -105,12 +105,12 @@ export function GameHud({ level, onSoon, onBuild }: { level: number; onSoon: (wh
 
 /**
  * A city-builder tile, as in the reference: square with small corners, a cream face lit from above (a light
- * top highlight), the play skin's 2 px navy line and ONE lip — 3 px in the cream's own darker edge, never navy,
- * no inner bottom bevel on top of it (that stack read as a heavy bottom border). It collapses under the finger.
- * #fffaf0 → #f1e4c8 cream (the tower card's family), its edge #d4c29a, navy #172e5b — light-theme literals.
+ * top highlight) and an even 2 px navy line all round — NO bottom lip (the game HUD's buttons sit flat; the
+ * user rejected the thicker bottom edge). A press squashes it a little instead.
+ * #fffaf0 → #f1e4c8 cream (the tower card's family), navy #172e5b — light-theme literals on painted art.
  */
 const square =
-  "pointer-events-auto inline-flex items-center justify-center rounded-[11px] border-2 border-[#172e5b] bg-[linear-gradient(#fffaf0,#f1e4c8)] shadow-[inset_0_2px_0_rgb(255_255_255/.9),0_3px_0_#d4c29a] transition-[translate,box-shadow] duration-100 active:translate-y-[3px] active:shadow-[inset_0_2px_0_rgb(255_255_255/.9)] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#0491a5]"
+  "pointer-events-auto inline-flex items-center justify-center rounded-[11px] border-2 border-[#172e5b] bg-[linear-gradient(#fffaf0,#f1e4c8)] shadow-[inset_0_2px_0_rgb(255_255_255/.9)] transition-transform duration-100 active:scale-95 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#0491a5]"
 
 /** Chunky game text: white, a thick navy outline drawn under the fill. */
 const outlined = "font-black text-white [-webkit-text-stroke:3px_#172e5b] [paint-order:stroke_fill]"
@@ -123,14 +123,13 @@ function IconSquare({ icon, label, onClick, small = false }: { icon: string; lab
   )
 }
 
-/** A coloured tile (the shop, the big buttons): small corners, the 2 px navy line, a lip in its own hue's edge. */
+/** A coloured tile (the shop, the big buttons): small corners, an even 2 px navy line, no lip; a press squashes it. */
 const tile =
-  "pointer-events-auto flex flex-col items-center justify-end gap-0.5 rounded-[12px] border-2 border-[#172e5b] p-1.5 pb-2 transition-[translate,box-shadow] duration-100 active:translate-y-[3px] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#0491a5]"
+  "pointer-events-auto flex flex-col items-center justify-end gap-0.5 rounded-[12px] border-2 border-[#172e5b] p-1.5 pb-2 transition-transform duration-100 active:scale-95 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#0491a5]"
 
 /**
- * The two big corner buttons, as the reference's: a gold tile lit from above (a pale top band), a 4 px lip in
- * its deep gold edge (a CTA's lip), the 3D icon filling its top, the label at the bottom in white with a thick
- * navy outline.
+ * The two big corner buttons, as the reference's: a gold tile lit from above (a pale top band), an even navy
+ * line and no bottom lip, the 3D icon filling its top, the label at the bottom in white with a thick navy outline.
  * Gold #ffe27a → #f5b301 with its edge #c98a00 — the coin's family (--accent-500 is #c98a00).
  */
 function BigButton({ icon, label, onClick }: { icon: string; label: ReactNode; onClick: () => void }) {
@@ -138,7 +137,7 @@ function BigButton({ icon, label, onClick }: { icon: string; label: ReactNode; o
     <button
       type="button"
       onClick={onClick}
-      className={cn(tile, "h-[88px] w-[96px] bg-[linear-gradient(#ffe27a,#f5b301_60%)] shadow-[inset_0_3px_0_rgb(255_255_255/.6),0_4px_0_#c98a00] active:translate-y-[4px] active:shadow-[inset_0_3px_0_rgb(255_255_255/.6)]")}
+      className={cn(tile, "h-[88px] w-[96px] bg-[linear-gradient(#ffe27a,#f5b301_60%)] shadow-[inset_0_3px_0_rgb(255_255_255/.6)]")}
     >
       <img src={icon} alt="" aria-hidden draggable={false} className="-mt-3 size-[56px] select-none object-contain drop-shadow-[0_3px_3px_rgb(0_0_0/.25)]" />
       <span dir="rtl" className={cn(outlined, "whitespace-nowrap text-[calc(9px*var(--ts))] leading-none")}>

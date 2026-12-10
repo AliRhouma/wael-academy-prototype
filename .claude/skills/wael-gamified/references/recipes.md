@@ -58,7 +58,8 @@ Built as `StepButton` in `video/VideoScreen.tsx`.
 
 **Rules:** outlined, 2 px line, 3 px tile lip — the skin's — and that lip is the ONLY depth at
 the bottom: in the hue's own darker edge, never navy, never with an `inset 0 -Npx` bevel stacked
-on it (it reads as a fat bottom border); `disabled` drops the lip; a
+on it (it reads as a fat bottom border). In the game apps there is no lip at all: even line,
+`shadow-none`, press = `active:scale-95`. `disabled` drops the lip; a
 secondary never takes lime.
 
 ## 3. A pressable tile with its own lip

@@ -678,6 +678,9 @@ export default function TownMapPage({
  * The game app's selection: the tower's name and its two actions at the bottom centre — « Entrer » and the
  * upgrade (lime when it can happen, quiet when a rule holds it; a press then says why).
  */
+/** The game HUD's buttons sit flat: an even line, no bottom lip; a press squashes them (wael-gamified, game apps). */
+const flat = "border-[#172e5b] shadow-none active:translate-y-0 active:scale-95"
+
 function TowerActions({ b, upgrade, onEnter, onUpgrade }: { b: Building; upgrade: UpgradeState; onEnter: () => void; onUpgrade: () => void }) {
   const can = upgrade.kind === "ok"
   return (
@@ -695,7 +698,7 @@ function TowerActions({ b, upgrade, onEnter, onUpgrade }: { b: Building; upgrade
         key={b.id}
         className="pointer-events-auto flex items-center gap-2.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-200"
       >
-        <button type="button" onClick={onEnter} data-uisfx="open" className={cn(gBtn, "h-12 min-w-36 px-6 text-[calc(9.5px*var(--ts))]")}>
+        <button type="button" onClick={onEnter} data-uisfx="open" className={cn(gBtn, "h-12 min-w-36 px-6 text-[calc(9.5px*var(--ts))]", flat)}>
           Entrer
         </button>
         {upgrade.kind !== "max" && (
@@ -703,7 +706,7 @@ function TowerActions({ b, upgrade, onEnter, onUpgrade }: { b: Building; upgrade
             type="button"
             onClick={onUpgrade}
             aria-disabled={!can || undefined}
-            className={cn(gCta, "h-12 min-w-36 px-6 text-[calc(9.5px*var(--ts))]", !can && "bg-v2-ink/10 text-v2-ink-2 shadow-[0_4px_0_rgb(23_46_91/0.14)]")}
+            className={cn(gCta, "h-12 min-w-36 border-2 border-[#172e5b] px-6 text-[calc(9.5px*var(--ts))]", flat, !can && "bg-v2-ink/10 text-v2-ink-2")}
           >
             {upgrade.label}
           </button>

@@ -182,12 +182,14 @@ research's « — يحلّ قريب » tail is not in the code) · « عاود �
    component (the soft `active:scale-[.98]` stays — the hook's `:active` wins under play).
 3. **No blurred shadow** under play except the live halo; menus and sheets are the
    platform's. `shadow-v2-*` on a hooked element is overridden — add no new ones.
-4. Borders 2 px on tiles, chips, panels; 1 px only as dividers. **The bottom edge reads as
-   border + one lip, nothing more:** the lip is in the hue's own edge (cream → its darker
-   cream, teal → `#036b7a`, gold → `#c98a00`, lime → `--v2-edge-cta`), never a navy / ink lip
-   under the navy line, and never an `inset 0 -Npx` bevel added on top of the lip — that stack
-   reads as a heavy bottom border (user feedback, 2026-12-10). A top highlight
-   (`inset 0 2px 0 white/…`) is fine. Same rule for the game apps' HUD on painted art.
+4. Borders 2 px on tiles, chips, panels; 1 px only as dividers. In the élève space the
+   bottom edge is border + one lip, nothing more: the lip in the hue's own edge, never a navy
+   / ink lip under the navy line, never an `inset 0 -Npx` bevel stacked on it.
+   **The game apps (`/mobilegame`, `/webgame`) have NO bottom lip at all** (user decision,
+   2026-12-10: « all the idea of this added border on the bottom — remove it »): HUD buttons,
+   tiles and CTAs over the town are flat — an even 2 px navy line all round, an optional top
+   highlight (`inset 0 2px 0 white/…`), and the press is `active:scale-95` instead of a
+   collapsing lip. Over `gBtn` / `gCta` add `shadow-none active:translate-y-0 active:scale-95`.
 5. **No new hue.** A new colour is a derived edge of an existing one, in the token block,
    with a dark value.
 6. **Lime = selected / done / the primary action**: one chunky lime CTA per card, never
@@ -229,7 +231,7 @@ research's « — يحلّ قريب » tail is not in the code) · « عاود �
 
 - [ ] Checked at ~390 px and desktop, `play` and `?skin=soft`, light and dark.
 - [ ] Every tappable: lip present, collapses on press, springs back, cue on the same frame.
-- [ ] Bottom edges: 2 px line + one lip in the hue's own edge — no navy lip, no inner bottom bevel stacked on it.
+- [ ] Bottom edges: élève space = 2 px line + one lip in the hue's own edge (no navy lip, no stacked bevel); game apps = no lip at all, even line, press scales.
 - [ ] Flat panels have no lip or blur; borders 2 px; one lime CTA; nothing white on lime.
 - [ ] Progress 12 px with stripe or a stroke-10 ring; `<Num>` on every changing number.
 - [ ] At most one `Burst`, reachable only by a real completion.
