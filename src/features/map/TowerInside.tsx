@@ -332,7 +332,7 @@ function LabRoom({
               pose="wave"
               poses={["wave"]}
               stand={false}
-              className="pointer-events-none! absolute bottom-[calc(var(--gs-bottom)+50px)] left-1/2 h-[70%] -translate-x-1/2"
+              className="pointer-events-none! absolute bottom-[calc(var(--gs-bottom)+76px)] left-1/2 h-[66%] -translate-x-1/2"
             />
             <WaelDialogue say={say} className="absolute end-[calc(50%+70px)] top-[calc(var(--gs-top)+4.6rem)] z-10 w-[27%]" />
             {/* the two ways, under him */}
