@@ -20,7 +20,7 @@ import pdfIcon from "@/assets/hud/pdf.webp"
 import startIcon from "@/assets/hud/start.webp"
 import videosIcon from "@/assets/hud/recordings.webp"
 import waelPeek from "@/assets/characters/web/wael_peek.webp"
-import { lessonVideoPath } from "@/features/student/player/links"
+import { GameVideoPlayer } from "./GameVideoPlayer"
 import type { Chapter, Lesson } from "@/data/types"
 
 /** A tower's « lab »: a Scenario room it opens on (its world — the physics tower's circuit), `lab_<key>.webp`. */
@@ -60,6 +60,7 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
   const lab = locked ? undefined : labOf(key)
   const [view, setView] = useState<LabView>(lab ? "lobby" : "lessons")
   const [chapterId, setChapterId] = useState<string | null>(null)
+  const [playingId, setPlayingId] = useState<string | null>(null)
   const navigate = useNavigate()
   const allExams = useData((s) => s.exams)
 
@@ -90,7 +91,7 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
   // the back arrow walks back one screen: a list → the room it opened from, the chapter → the chapters, the lab → the town
   const back = () => {
     if (!lab) return onBack()
-    const up: Record<LabView, LabView | null> = { lobby: null, chapters: "lobby", chapter: "chapters", videos: "chapter", pdfs: "chapter", exams: "lobby", lessons: "lobby" }
+    const up: Record<LabView, LabView | null> = { lobby: null, chapters: "lobby", chapter: "chapters", videos: "chapter", player: "videos", pdfs: "chapter", exams: "lobby", lessons: "lobby" }
     const to = up[view]
     if (!to) return onBack()
     setOpenId(null)
@@ -122,7 +123,16 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
       className={cn(framed ? "absolute" : "fixed", "inset-0 z-[65] overflow-hidden text-white", shown ? "bg-v2-deep" : "bg-transparent")}
       style={framed ? undefined : ({ "--gs-top": "env(safe-area-inset-top)", "--gs-bottom": "env(safe-area-inset-bottom)", "--gs-left": "0px", "--gs-right": "0px" } as React.CSSProperties)}
     >
-      {shown && lab && view !== "lessons" && (
+      {shown && lab && view === "player" && playingId && (
+        <GameVideoPlayer
+          chapter={chapter}
+          videos={chapterLessons.filter((l) => l.videoUrl)}
+          playingId={playingId}
+          onPlay={setPlayingId}
+          onBack={back}
+        />
+      )}
+      {shown && lab && view !== "lessons" && view !== "player" && (
         <LabRoom
           lab={lab}
           title={t.ar}
@@ -140,7 +150,8 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
           }}
           onVideo={(id) => {
             sfx("play")
-            navigate(inV2(lessonVideoPath(id, [...subjectIds][0])))
+            setPlayingId(id)
+            setView("player")
           }}
           onExam={(id, subjectId) => {
             sfx("play")
@@ -302,7 +313,7 @@ const goldBtn =
 const limeBtn =
   "h-12 min-w-40 rounded-[12px] border-2 border-[#172e5b] bg-[linear-gradient(#b8ff9e,#8aff6b_60%)] px-6 text-[calc(10px*var(--ts))] font-black text-[#172e5b] shadow-[inset_0_3px_0_rgb(255_255_255/.6)] transition-transform active:scale-95 inline-flex items-center justify-center gap-2"
 
-type LabView = "lobby" | "chapters" | "chapter" | "videos" | "pdfs" | "exams" | "lessons"
+type LabView = "lobby" | "chapters" | "chapter" | "videos" | "player" | "pdfs" | "exams" | "lessons"
 
 /** The peek render (560 × 429): the straight cut under his shirt sits at 90.6 % of its height — the card's top edge. */
 const PEEK = { w: 118, ratio: 429 / 560, edge: 0.9056 }
@@ -359,7 +370,8 @@ function Empty({ text }: { text: string }) {
  *   chapters the year's chapters of the matière (the programme) — tap one →
  *   chapter  the same room, his line names the chapter: « فيديوهات » · « PDF » · « نبدا من الصفر » (lime, no
  *            action yet)
- *   videos   the chapter's lessons with a video, each opening in the student space's player
+ *   videos   the chapter's lessons with a video, each opening the game's own player (`GameVideoPlayer`: the
+ *            video on the left, the chapter's other videos on the right)
  *   pdfs     every PDF of the chapter's lessons
  *   exams    the year's exams of the matière, each opening its filmed correction
  */
@@ -379,7 +391,7 @@ function LabRoom({
 }: {
   lab: string
   title: string
-  view: Exclude<LabView, "lessons">
+  view: Exclude<LabView, "lessons" | "player">
   chapters: Chapter[]
   chapter: Chapter | null
   lessons: Lesson[]
