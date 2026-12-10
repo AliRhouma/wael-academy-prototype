@@ -14,7 +14,7 @@ import { towerInfo, type Building } from "./townLayout"
 
 /**
  * « نحب نقرا » — the study panel, laid out like a city-builder's battle panel: it slides in from the left
- * over the town (the town stays in view on the right, a tap there closes it), tabs along its top, a row of
+ * over the town up to just before the resource bars (the town stays in view on the right, a tap there closes it), tabs along its top, a row of
  * tall cards with art, a title and one gold button each.
  *
  *  - « ماتيارات »: one card per subject tower of the student's town — the tower's art, its name and level,
@@ -70,8 +70,10 @@ export function StudyPanel({ towers, yearId, onEnter, onClose }: { towers: Build
         dir="rtl"
         lang="ar"
         aria-label="نحب نقرا"
-        className="absolute inset-y-0 left-0 flex w-[60%] min-w-[420px] flex-col bg-[#0b2d3a] pb-[calc(var(--gs-bottom)+8px)] pe-3 pt-[calc(var(--gs-top)+6px)] shadow-[8px_0_24px_rgb(0_0_0/.3)] motion-safe:animate-in motion-safe:slide-in-from-left-8 motion-safe:fade-in-0 motion-safe:duration-200"
-        style={{ paddingLeft: "calc(var(--gs-left) + 10px)" }}
+        className="absolute inset-y-0 left-0 flex min-w-[420px] flex-col bg-[#0b2d3a] pb-[calc(var(--gs-bottom)+8px)] pe-3 pt-[calc(var(--gs-top)+6px)] shadow-[8px_0_24px_rgb(0_0_0/.3)] motion-safe:animate-in motion-safe:slide-in-from-left-8 motion-safe:fade-in-0 motion-safe:duration-200"
+        // as wide as the screen allows, stopping just short of the resource bars (176 px bar + its icon + 10 px
+        // margin, plus a small gap)
+        style={{ paddingLeft: "calc(var(--gs-left) + 10px)", width: "calc(100% - var(--gs-right) - 236px)" }}
       >
         {/* the tabs, along the top; the one in force joins the cream sheet under it */}
         <div className="flex items-end gap-1.5 ps-1" role="tablist">
