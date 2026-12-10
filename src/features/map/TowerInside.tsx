@@ -26,6 +26,21 @@ import type { Chapter, Lesson } from "@/data/types"
 /** A tower's « lab »: a Scenario room it opens on (its world — the physics tower's circuit), `lab_<key>.webp`. */
 const LABS = import.meta.glob("/src/assets/towers-inside/lab_*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>
 const labOf = (key: string) => LABS[`/src/assets/towers-inside/lab_${key}.webp`]
+/**
+ * A chapter's own room (`chapter_<slug>.webp`, the slug of its programme name — « Le condensateur » →
+ * `chapter_condensateur`): وائل inside the chapter's world. A chapter without one keeps its tower's lab.
+ */
+const CHAPTER_ROOMS = import.meta.glob("/src/assets/towers-inside/chapter_*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>
+const chapterRoomOf = (name: string) => {
+  const slug = name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/^(le|la|les|l')\s*/, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+  return CHAPTER_ROOMS[`/src/assets/towers-inside/chapter_${slug}.webp`]
+}
 
 
 /**
@@ -136,7 +151,7 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
       )}
       {shown && lab && view !== "lessons" && view !== "player" && (
         <LabRoom
-          lab={lab}
+          lab={(view === "chapter" || view === "videos" || view === "pdfs") && chapter ? chapterRoomOf(chapter.name) ?? lab : lab}
           title={t.ar}
           view={view}
           chapters={chapters}
