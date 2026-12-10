@@ -425,9 +425,13 @@ export default function TownMapPage({
         className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start gap-2 px-3 pt-[max(0.75rem,var(--sai-top))] md:gap-3 md:px-5 md:pt-5"
         style={framed ? { paddingLeft: "calc(var(--gs-left) + 12px)", paddingRight: "calc(var(--gs-right) + 12px)", paddingTop: "calc(var(--gs-top) + 8px)" } : undefined}
       >
+        {/* the game app shows neither the way back nor the title: only the town and its programme */}
+        {!framed && (
         <Link to={back} data-uisfx="back" aria-label="Retour au jeu" className={cn(gBtn, "pointer-events-auto size-12 shrink-0 rounded-full p-0")}>
           <ChevronLeft className="size-6" />
         </Link>
+        )}
+        {!framed && (
         <div className="pointer-events-auto flex min-w-0 items-center gap-3 rounded-full border-2 border-v2-ink/10 bg-v2-surface/95 py-1.5 pe-2 ps-4 backdrop-blur">
           <div className="min-w-0 leading-tight">
             <h1 className="truncate font-display text-[calc(12px*var(--ts))] font-bold text-v2-ink">
@@ -441,6 +445,7 @@ export default function TownMapPage({
             Niv. ville <span className="tabular-nums">{townLevel}</span>
           </span>
         </div>
+        )}
         {/* the programme this town is built from: one tower per exam subject. On /map, pick any filière to preview it. */}
         <label className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-full border-2 border-v2-ink/10 bg-v2-surface/95 py-1.5 pe-2 ps-3 backdrop-blur">
           <span className="shrink-0 text-[calc(7px*var(--ts))] font-bold uppercase tracking-[.08em] text-v2-ink-2">Programme</span>
@@ -471,7 +476,9 @@ export default function TownMapPage({
         </label>
       </header>
 
-      {/* zoom controls — top end on phones (the sheet owns the bottom), bottom end on desktop */}
+      {/* zoom controls — top end on phones (the sheet owns the bottom), bottom end on desktop; none in the game
+          app (pinch and drag do it) */}
+      {!framed && (
       <div
         className="absolute end-3 top-[calc(max(0.75rem,var(--sai-top))+4rem)] z-20 flex flex-col gap-2.5 md:bottom-6 md:end-6 md:top-auto"
         style={framed ? { top: "auto", right: "calc(var(--gs-right) + 12px)", bottom: "calc(var(--gs-bottom) + 10px)" } : undefined}
@@ -497,6 +504,7 @@ export default function TownMapPage({
           <Move className="size-5" strokeWidth={editing ? 2.75 : 2} />
         </button>
       </div>
+      )}
 
       {/* first-visit hint */}
       {!touched && !selected && !moving && !editing && away === null && (
