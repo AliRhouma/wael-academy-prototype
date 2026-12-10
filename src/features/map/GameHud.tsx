@@ -69,7 +69,7 @@ export function GameHud({ level, onSoon, onBuild }: { level: number; onSoon: (wh
           <button
             type="button"
             onClick={soon("المتجر")}
-            className={cn(tile, "h-[78px] w-[74px] bg-[linear-gradient(#2fc4d6,#0491a5)] shadow-[inset_0_3px_0_rgb(255_255_255/.45),inset_0_-5px_0_#036b7a,0_3px_0_#172e5b]")}
+            className={cn(tile, "h-[78px] w-[74px] bg-[linear-gradient(#2fc4d6,#0491a5)] shadow-[inset_0_3px_0_rgb(255_255_255/.45),0_3px_0_#036b7a] active:shadow-[inset_0_3px_0_rgb(255_255_255/.45)]")}
             // the shop stands out in the brand teal (#0491a5, its darker edge #036b7a), as the reference's coloured shop tile
           >
             <img src={shopIcon} alt="" aria-hidden draggable={false} className="-mt-2 size-[52px] select-none object-contain drop-shadow-[0_2px_2px_rgb(0_0_0/.3)]" />
@@ -81,7 +81,7 @@ export function GameHud({ level, onSoon, onBuild }: { level: number; onSoon: (wh
       <div className="absolute flex items-end gap-2.5" style={{ left: "calc(var(--gs-left) + 10px)", bottom: "calc(var(--gs-bottom) + 8px)" }}>
         <BigButton icon={studyIcon} label="نحب نقرا" onClick={soon("نحب نقرا")} />
         {/* the dark tray of the reference, its small buttons side by side with a divider */}
-        <div className="pointer-events-auto flex items-center rounded-[12px] border-2 border-[#172e5b] bg-[#0b2d3a]/85 p-1.5 shadow-[inset_0_2px_0_rgb(255_255_255/.12),0_3px_0_rgb(0_0_0/.35)]">
+        <div className="pointer-events-auto flex items-center rounded-[12px] border-2 border-[#172e5b] bg-[#0b2d3a]/85 p-1.5 shadow-[inset_0_2px_0_rgb(255_255_255/.12)]">
           <IconSquare icon={calendarIcon} label="الرزنامة" onClick={soon("الرزنامة")} small />
           <span aria-hidden className="mx-1.5 h-9 w-0.5 rounded-full bg-white/20" />
           <IconSquare icon={recordingsIcon} label="التسجيلات" onClick={soon("التسجيلات")} small />
@@ -105,11 +105,12 @@ export function GameHud({ level, onSoon, onBuild }: { level: number; onSoon: (wh
 
 /**
  * A city-builder tile, as in the reference: square with small corners, a cream face lit from above (a light
- * top bevel, a darker bottom one), a thin dark outline and a solid lip that collapses under the finger.
- * #fffaf0 → #f1e4c8 cream (the tower card's family), #172e5b navy — light-theme literals on painted art.
+ * top highlight), the play skin's 2 px navy line and ONE lip — 3 px in the cream's own darker edge, never navy,
+ * no inner bottom bevel on top of it (that stack read as a heavy bottom border). It collapses under the finger.
+ * #fffaf0 → #f1e4c8 cream (the tower card's family), its edge #d4c29a, navy #172e5b — light-theme literals.
  */
 const square =
-  "pointer-events-auto inline-flex items-center justify-center rounded-[11px] border-2 border-[#172e5b] bg-[linear-gradient(#fffaf0,#f1e4c8)] shadow-[inset_0_2px_0_rgb(255_255_255/.9),inset_0_-4px_0_rgb(120_90_40/.22),0_3px_0_#172e5b] transition-[translate,box-shadow] duration-100 active:translate-y-[3px] active:shadow-[inset_0_2px_0_rgb(255_255_255/.9),inset_0_-4px_0_rgb(120_90_40/.22)] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#0491a5]"
+  "pointer-events-auto inline-flex items-center justify-center rounded-[11px] border-2 border-[#172e5b] bg-[linear-gradient(#fffaf0,#f1e4c8)] shadow-[inset_0_2px_0_rgb(255_255_255/.9),0_3px_0_#d4c29a] transition-[translate,box-shadow] duration-100 active:translate-y-[3px] active:shadow-[inset_0_2px_0_rgb(255_255_255/.9)] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#0491a5]"
 
 /** Chunky game text: white, a thick navy outline drawn under the fill. */
 const outlined = "font-black text-white [-webkit-text-stroke:3px_#172e5b] [paint-order:stroke_fill]"
@@ -122,13 +123,14 @@ function IconSquare({ icon, label, onClick, small = false }: { icon: string; lab
   )
 }
 
-/** A coloured tile (the shop, the big buttons): small corners, a thin navy outline, a lip that collapses. */
+/** A coloured tile (the shop, the big buttons): small corners, the 2 px navy line, a lip in its own hue's edge. */
 const tile =
   "pointer-events-auto flex flex-col items-center justify-end gap-0.5 rounded-[12px] border-2 border-[#172e5b] p-1.5 pb-2 transition-[translate,box-shadow] duration-100 active:translate-y-[3px] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#0491a5]"
 
 /**
- * The two big corner buttons, as the reference's: a gold tile lit from above (a pale top band, a deep gold
- * lower edge), the 3D icon filling its top, the label at the bottom in white with a thick navy outline.
+ * The two big corner buttons, as the reference's: a gold tile lit from above (a pale top band), a 4 px lip in
+ * its deep gold edge (a CTA's lip), the 3D icon filling its top, the label at the bottom in white with a thick
+ * navy outline.
  * Gold #ffe27a → #f5b301 with its edge #c98a00 — the coin's family (--accent-500 is #c98a00).
  */
 function BigButton({ icon, label, onClick }: { icon: string; label: ReactNode; onClick: () => void }) {
@@ -136,7 +138,7 @@ function BigButton({ icon, label, onClick }: { icon: string; label: ReactNode; o
     <button
       type="button"
       onClick={onClick}
-      className={cn(tile, "h-[88px] w-[96px] bg-[linear-gradient(#ffe27a,#f5b301_60%)] shadow-[inset_0_3px_0_rgb(255_255_255/.6),inset_0_-6px_0_#c98a00,0_3px_0_#172e5b]")}
+      className={cn(tile, "h-[88px] w-[96px] bg-[linear-gradient(#ffe27a,#f5b301_60%)] shadow-[inset_0_3px_0_rgb(255_255_255/.6),0_4px_0_#c98a00] active:translate-y-[4px] active:shadow-[inset_0_3px_0_rgb(255_255_255/.6)]")}
     >
       <img src={icon} alt="" aria-hidden draggable={false} className="-mt-3 size-[56px] select-none object-contain drop-shadow-[0_3px_3px_rgb(0_0_0/.25)]" />
       <span dir="rtl" className={cn(outlined, "whitespace-nowrap text-[calc(9px*var(--ts))] leading-none")}>
@@ -150,7 +152,7 @@ function BigButton({ icon, label, onClick }: { icon: string; label: ReactNode; o
 function ResourceBar({ icon, value, max, fill, edge, label }: { icon: string; value: number; max: number; fill: string; edge: string; label: string }) {
   return (
     <div className="relative flex h-8 items-center pe-4" aria-label={`${label} ${value}`} role="img">
-      <div className="relative h-7 w-44 overflow-hidden rounded-full border-2 border-[#172e5b] bg-[#0b2d3a]/80 shadow-[inset_0_2px_3px_rgb(0_0_0/.35),0_2px_0_rgb(0_0_0/.3)]">
+      <div className="relative h-7 w-44 overflow-hidden rounded-full border-2 border-[#172e5b] bg-[#0b2d3a]/80 shadow-[inset_0_2px_3px_rgb(0_0_0/.35)]">
         <div
           className="absolute inset-y-0 right-0 rounded-full"
           style={{ width: `${Math.min(1, value / max) * 100}%`, background: `linear-gradient(rgb(255 255 255 / .35), transparent 55%), ${fill}`, boxShadow: `inset 0 -4px 0 ${edge}` }}
