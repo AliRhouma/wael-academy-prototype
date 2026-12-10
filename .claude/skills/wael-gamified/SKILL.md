@@ -226,11 +226,19 @@ research's « — يحلّ قريب » tail is not in the code) · « عاود �
 21. No XP, points, levels, leagues, streaks, hearts, energy, timers beyond the real séance
     clock, notifications, or new screens for the skin's sake.
 22. `?skin=soft` still renders the flat look — a play rule that leaks into it is a bug.
+23. **Fixed corners in the game apps, in every language** (user decision, 2026-12-10): the
+    back button is ALWAYS at the top LEFT with an arrow pointing left (`ChevronLeft`), and a
+    close ✕ is ALWAYS at the top RIGHT — Arabic, French or English alike, never mirrored by
+    RTL. Put the back in a `dir="ltr"` header (or position it with `left`/`right`, not
+    `start`/`end`); tab rows that share a bar with a ✕ start from the left so the ✕ keeps the
+    right corner. No status chips (name, level, coefficient, year) next to the back button —
+    the room says where you are.
 
 ## Before calling a play surface done
 
 - [ ] Checked at ~390 px and desktop, `play` and `?skin=soft`, light and dark.
 - [ ] Every tappable: lip present, collapses on press, springs back, cue on the same frame.
+- [ ] Game apps: back at the top LEFT pointing left, ✕ at the top RIGHT, whatever the language.
 - [ ] Bottom edges: élève space = 2 px line + one lip in the hue's own edge (no navy lip, no stacked bevel); game apps = no lip at all, even line, press scales.
 - [ ] Flat panels have no lip or blur; borders 2 px; one lime CTA; nothing white on lime.
 - [ ] Progress 12 px with stripe or a stroke-10 ring; `<Num>` on every changing number.

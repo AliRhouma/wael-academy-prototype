@@ -76,8 +76,9 @@ export function StudyPanel({ towers, yearId, onEnter, onClose }: { towers: Build
         style={{ paddingLeft: "calc(var(--gs-left) + 10px)", paddingRight: 10, width: "calc(100% - var(--gs-right) - 206px)" }}
       >
         {/* the tabs, along the top; the one in force joins the cream sheet under it */}
-        {/* no start padding: the first tab's edge is the sheet's edge, one piece */}
-        <div className="flex items-end gap-1.5" role="tablist">
+        {/* fixed corners in every language: the tabs from the LEFT edge (the first tab's edge is the sheet's, one
+            piece), the ✕ at the top RIGHT */}
+        <div dir="ltr" className="flex items-end gap-1.5" role="tablist">
           <TabButton on={tab === "subjects"} icon={studyIcon} label="ماتيارات" onClick={() => pick("subjects")} />
           <TabButton on={tab === "recordings"} icon={recordingsIcon} label="آخر التسجيلات" onClick={() => pick("recordings")} />
           <button
@@ -85,13 +86,13 @@ export function StudyPanel({ towers, yearId, onEnter, onClose }: { towers: Build
             onClick={onClose}
             data-uisfx="close"
             aria-label="سكّر"
-            className="ms-auto mb-1.5 grid size-9 place-items-center rounded-[10px] border-2 border-[#172e5b] bg-[#fbf3e4] text-[#172e5b] transition-transform active:scale-95"
+            className="ml-auto mb-1.5 grid size-9 place-items-center rounded-[10px] border-2 border-[#172e5b] bg-[#fbf3e4] text-[#172e5b] transition-transform active:scale-95"
           >
             <X className="size-5" strokeWidth={3} />
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 rounded-[16px] rounded-ss-none border-2 border-[#172e5b] bg-[#fbf3e4] p-2.5">
+        <div className="min-h-0 flex-1 rounded-[16px] rounded-tl-none border-2 border-[#172e5b] bg-[#fbf3e4] p-2.5">
           <div role="tabpanel" className="flex h-full gap-2.5 overflow-x-auto overscroll-contain pb-1 [scrollbar-width:none]">
             {tab === "subjects" &&
               (towers.length ? (

@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react"
 import { Link } from "react-router-dom"
-import { ChevronRight } from "lucide-react"
+import { ChevronLeft } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { WaelPose } from "@/features/game/shared/Wael3D"
 import { useWorldStep, useWorldWael } from "./world"
@@ -59,15 +59,16 @@ export function FlowScreen({
         // the safe area: the step sits inside the notch / home-bar insets (absolute children ignore the stage's padding)
         style={{ top: "var(--gs-top)", left: "var(--gs-left)", right: "var(--gs-right)", bottom: "var(--gs-bottom)" }}
       >
-        <header className="flex h-12 shrink-0 items-center justify-between gap-3 ps-1 pe-1">
+        {/* fixed corners in every language: back at the top LEFT (dir="ltr" header), the rest at the right */}
+        <header dir="ltr" className="flex h-12 shrink-0 items-center justify-between gap-3 px-1">
           {back ? (
             <Link to={back} viewTransition data-uisfx="back" aria-label={backLabel} className={cn(ui.back, "bg-white/10 text-white!")}>
-              <ChevronRight className="size-6" strokeWidth={ios ? 2.4 : 2} />
+              <ChevronLeft className="size-6" strokeWidth={ios ? 2.4 : 2} />
             </Link>
           ) : (
             <span className={cn(ui.target, "w-2")} aria-hidden />
           )}
-          <div className="flex shrink-0 items-center text-white">{end}</div>
+          <div dir="rtl" className="flex shrink-0 items-center text-white">{end}</div>
         </header>
         {/* the end side belongs to وائل: the content keeps clear of him */}
         <main className={cn("flex min-h-0 min-w-0 flex-1 flex-col pb-1", center ? "items-center justify-center" : "pe-[32%]")}>{children}</main>

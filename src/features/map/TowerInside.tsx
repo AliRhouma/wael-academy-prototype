@@ -1,6 +1,6 @@
 import { useMemo, useState, type CSSProperties } from "react"
 import { useNavigate } from "react-router-dom"
-import { ChevronRight, Clock3, DoorOpen, FileText, Lock, PlayCircle, Sparkles, Swords } from "lucide-react"
+import { ChevronLeft, Clock3, FileText, Lock, PlayCircle, Sparkles, Swords } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { sfx } from "@/features/student-v2/sound"
 import { useData } from "@/stores/useData"
@@ -12,7 +12,6 @@ import { TowerCrop, subjectBadge, towerArt, towerInside } from "@/features/mobil
 import { towerOf } from "@/features/mobilegame/onboarding/flow"
 import { towerInfo, type Building } from "./townLayout"
 import { ChapterDoor, DoorWall, WaelDialogue, chapterIcon, towerWall } from "./towerDoors"
-import yearsSeed from "@/data/seed/years.json"
 import { examVideoPath } from "@/features/student/player/links"
 import { inV2 } from "@/features/student-v2/lib"
 import studyIcon from "@/assets/hud/study.webp"
@@ -22,7 +21,6 @@ import examIcon from "@/assets/hud/exam.webp"
 const LABS = import.meta.glob("/src/assets/towers-inside/lab_*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>
 const labOf = (key: string) => LABS[`/src/assets/towers-inside/lab_${key}.webp`]
 
-const YEAR_NAME = new Map((yearsSeed as { id: string; name: string }[]).map((y) => [y.id, y.name]))
 
 /**
  * « Entrer » on a subject tower, from the town — you walk in and you're INSIDE it.
@@ -109,9 +107,6 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
         <LabRoom
           lab={lab}
           title={t.ar}
-          level={b.level}
-          coef={b.coef}
-          yearId={yearId}
           view={view}
           exams={exams}
           onBack={back}
@@ -160,17 +155,11 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
 
       <div className="pointer-events-none absolute inset-0 [&>*]:pointer-events-auto" style={{ paddingTop: "var(--gs-top)", paddingLeft: "var(--gs-left)", paddingRight: "var(--gs-right)", paddingBottom: "var(--gs-bottom)" }}>
         {/* header: back to the town · where you are */}
-        <header className="flex h-14 items-center gap-2 px-3">
+        {/* fixed corners in every language: back at the top LEFT; no chips (name, level, year) — the room says where you are */}
+        <header dir="ltr" className="flex h-14 items-center px-3">
           <button type="button" onClick={back} data-uisfx="back" aria-label={lab ? "رجوع للمخبر" : "رجوع للمدينة"} className={cn(gBtn, "size-11 shrink-0 rounded-full p-0")}>
-            <ChevronRight className="size-6" />
+            <ChevronLeft className="size-6" />
           </button>
-          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#5bcd3f] bg-v2-cta px-3 py-1 text-[calc(9px*var(--ts))] font-black text-v2-on-cta">
-            {locked ? <Lock className="size-4" /> : <DoorOpen className="size-4" />} برج {t.ar}
-          </span>
-          <span className="rounded-full bg-[#0b2d3a]/80 px-2.5 py-1 text-[calc(7.5px*var(--ts))] font-bold">
-            {locked ? "قديم" : <>المستوى <bdi dir="ltr">{b.level}</bdi></>} · معامل <bdi dir="ltr">{b.coef}</bdi>
-          </span>
-          <span className="truncate text-[calc(7.5px*var(--ts))] font-bold text-white/70">{YEAR_NAME.get(yearId)}</span>
         </header>
 
         {/* وائل — his plinth, his line (the end side: left in RTL) */}
@@ -207,9 +196,9 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
           ) : open ? (
             // behind a door: what the chapter holds
             <section className="flex min-h-0 flex-1 flex-col gap-2 rounded-[22px] border-2 border-v2-ink/15 bg-[#fbf3e4]/95 p-3 text-v2-ink motion-safe:animate-[game-pop_340ms_cubic-bezier(.34,1.56,.64,1)_both]">
-              <div className="flex items-center gap-2">
+              <div dir="ltr" className="flex items-center gap-2">
                 <button type="button" onClick={() => setOpenId(null)} data-uisfx="back" aria-label="رجوع للأبواب" className={cn(gBtn, "size-10 shrink-0 rounded-full p-0")}>
-                  <ChevronRight className="size-5" />
+                  <ChevronLeft className="size-5" />
                 </button>
                 {chapterIcon(open.name) && <img src={chapterIcon(open.name)} alt="" className="-my-2 size-12 shrink-0 select-none" draggable={false} />}
                 <p dir="ltr" className="min-w-0 flex-1 text-end text-[calc(9px*var(--ts))] font-black leading-tight">
@@ -293,9 +282,6 @@ const goldBtn =
 function LabRoom({
   lab,
   title,
-  level,
-  coef,
-  yearId,
   view,
   exams,
   onBack,
@@ -305,9 +291,6 @@ function LabRoom({
 }: {
   lab: string
   title: string
-  level: number
-  coef?: number
-  yearId: string
   view: "lobby" | "exams"
   exams: { id: string; title: string; pdfs: { name: string }[]; subjectIds: string[] }[]
   onBack: () => void
@@ -331,17 +314,11 @@ function LabRoom({
         className="pointer-events-none absolute inset-0 [&>*]:pointer-events-auto"
         style={{ paddingTop: "var(--gs-top)", paddingLeft: "var(--gs-left)", paddingRight: "var(--gs-right)", paddingBottom: "var(--gs-bottom)" } as CSSProperties}
       >
-        <header className="flex h-14 items-center gap-2 px-3">
+        {/* fixed corners in every language: back at the top LEFT; no chips */}
+        <header dir="ltr" className="flex h-14 items-center px-3">
           <button type="button" onClick={onBack} data-uisfx="back" aria-label={view === "lobby" ? "رجوع للمدينة" : "رجوع للمخبر"} className={cn(gBtn, "size-11 shrink-0 rounded-full p-0")}>
-            <ChevronRight className="size-6" />
+            <ChevronLeft className="size-6" />
           </button>
-          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#5bcd3f] bg-v2-cta px-3 py-1 text-[calc(9px*var(--ts))] font-black text-v2-on-cta">
-            <DoorOpen className="size-4" /> برج {title}
-          </span>
-          <span className="rounded-full bg-[#0b2d3a]/80 px-2.5 py-1 text-[calc(7.5px*var(--ts))] font-bold">
-            المستوى <bdi dir="ltr">{level}</bdi> · معامل <bdi dir="ltr">{coef}</bdi>
-          </span>
-          <span className="truncate text-[calc(7.5px*var(--ts))] font-bold text-white/80">{YEAR_NAME.get(yearId)}</span>
         </header>
 
         {view === "lobby" ? (

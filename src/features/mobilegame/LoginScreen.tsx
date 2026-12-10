@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom"
-import { ChevronRight } from "lucide-react"
+import { ChevronLeft } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { DemoFillButton, GameLoginForm } from "@/features/game/shared/parts"
 import { Wael3D } from "@/features/game/shared/Wael3D"
@@ -24,12 +24,19 @@ export default function LoginScreen() {
   const ios = useGamePlatform() === "ios"
   return (
     <MobileScreen className="bg-v2-mint-grid">
+      {/* fixed corners in every language: back at the top LEFT */}
+      <Link
+        to="/mobilegame"
+        data-uisfx="back"
+        aria-label="رجوع للبداية"
+        className={cn(ui.back, "absolute z-20")}
+        style={{ left: "calc(var(--gs-left) + 4px)", top: "calc(var(--gs-top) + 4px)" }}
+      >
+        <ChevronLeft className="size-6" strokeWidth={ios ? 2.4 : 2} />
+      </Link>
       <div className="grid h-full grid-cols-[1.08fr_1fr] gap-3">
         <div className="min-h-0 overflow-y-auto ps-2 pe-1 pb-2">
           <div className="mb-1 flex items-center gap-1">
-            <Link to="/mobilegame" data-uisfx="back" aria-label="رجوع للبداية" className={ui.back}>
-              <ChevronRight className="size-6" strokeWidth={ios ? 2.4 : 2} />
-            </Link>
             <div>
               <p className="text-v2-grad text-[calc(7.5px*var(--ts))] font-bold">مرحبا بيك في أكاديمية وائل</p>
               <h1 className="text-[calc(12.5px*var(--ts))] font-bold leading-tight text-v2-ink">ادخل لمدينتك</h1>
