@@ -17,6 +17,7 @@ import { SPACES, SpaceLayer, flatMinScale } from "./Space"
 import type { TownShape } from "./townLayout"
 import { useCamera } from "./useCamera"
 import { TowerInside } from "./TowerInside"
+import { GameHud } from "./GameHud"
 import "./map.css"
 
 /**
@@ -504,7 +505,7 @@ export default function TownMapPage({
       )}
 
       {/* first-visit hint */}
-      {!touched && !selected && !moving && !editing && away === null && (
+      {!framed && !touched && !selected && !moving && !editing && away === null && (
         <p className="pointer-events-none absolute inset-x-0 bottom-[max(1.25rem,calc(var(--sai-bottom)+0.75rem))] z-10 flex justify-center px-4">
           <span className="flex items-center gap-2 rounded-full border-2 border-v2-ink/10 bg-v2-surface/95 px-4 py-2.5 text-[calc(8.5px*var(--ts))] font-semibold text-v2-ink shadow-[0_6px_20px_rgb(21_58_45/0.12)] motion-safe:animate-[game-float_3s_ease-in-out_infinite]">
             <Hand className="size-4 text-v2-brand" />
@@ -541,6 +542,18 @@ export default function TownMapPage({
             </span>
           </button>
         </div>
+      )}
+
+      {/* the game app's HUD: avatar, resources, shop, study, build — around the town, never over its middle */}
+      {framed && !enterB && (
+        <GameHud
+          level={townLevel}
+          onSoon={(what) => say(`${what} — قريباً`)}
+          onBuild={() => {
+            if (selected && selected.kind === "tower") upgrade(selected)
+            else say("اختار برج من مدينتك باش تطوّرو")
+          }}
+        />
       )}
 
       {/* the game app: no card — the selected tower's name and its two actions, bottom centre */}
