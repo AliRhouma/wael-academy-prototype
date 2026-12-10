@@ -70,10 +70,10 @@ export function StudyPanel({ towers, yearId, onEnter, onClose }: { towers: Build
         dir="rtl"
         lang="ar"
         aria-label="نحب نقرا"
-        className="absolute inset-y-0 left-0 flex min-w-[420px] flex-col bg-[#0b2d3a] pb-[calc(var(--gs-bottom)+8px)] pe-3 pt-[calc(var(--gs-top)+6px)] shadow-[8px_0_24px_rgb(0_0_0/.3)] motion-safe:animate-in motion-safe:slide-in-from-left-8 motion-safe:fade-in-0 motion-safe:duration-200"
-        // as wide as the screen allows, stopping just short of the resource bars (176 px bar + its icon + 10 px
-        // margin, plus a small gap)
-        style={{ paddingLeft: "calc(var(--gs-left) + 10px)", width: "calc(100% - var(--gs-right) - 236px)" }}
+        className="absolute inset-y-0 left-0 flex min-w-[420px] flex-col bg-[#0b2d3a] pb-[calc(var(--gs-bottom)+8px)] pt-[calc(var(--gs-top)+6px)] shadow-[8px_0_24px_rgb(0_0_0/.3)] motion-safe:animate-in motion-safe:slide-in-from-left-8 motion-safe:fade-in-0 motion-safe:duration-200"
+        // the navy frame shows all round the cream sheet (10 px on the town side too), and the panel stops a
+        // few px before the resource bars (176 px bar + its 16 px icon overhang + 10 px margin + 4 px gap)
+        style={{ paddingLeft: "calc(var(--gs-left) + 10px)", paddingRight: 10, width: "calc(100% - var(--gs-right) - 206px)" }}
       >
         {/* the tabs, along the top; the one in force joins the cream sheet under it */}
         {/* no start padding: the first tab's edge is the sheet's edge, one piece */}
