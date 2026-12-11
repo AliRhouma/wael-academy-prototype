@@ -16,8 +16,13 @@ import { TabButton } from "./StudyPanel"
 import { towerInfo } from "./townLayout"
 
 /**
- * « الرزنامة » — the student's séances, as a phone calendar does it on a wide screen: the MONTH on the right
- * (RTL reading starts there) and the chosen DAY's séances on the left.
+ * « الرزنامة » — the student's séances, two views behind one switch (« الشهر » · « النهار »):
+ *
+ * « الشهر » (it opens on it): the whole month, each day with its first séance written in « 19:30 Maths » and
+ * « +1 » when there are more — tapping a day opens it in the day view.
+ *
+ * « النهار »: a phone calendar on a wide screen — the MONTH on the right (RTL reading starts there) and the
+ * chosen DAY's séances on the left:
  *
  *  - the month: « شهر ديسمبر », its arrows and « اليوم »; a 7-column grid Monday (right) → Sunday; each day
  *    a cell with its number and one dot per séance (navy coming, grey over, coral on air, hollow coral put
@@ -51,6 +56,15 @@ const DOT: Record<SessionState, string> = {
   terminee: "bg-[#172e5b]/25",
   reportee: "border-[1.5px] border-[#e0584a] bg-transparent",
 }
+// the month view's chips « 19:30 Maths », coloured by state (the reference's month)
+const TONE: Record<SessionState, string> = {
+  prevue: "bg-[#172e5b] text-white",
+  "en-cours": "bg-[#e0584a] text-white",
+  terminee: "bg-[#172e5b]/12 text-[#172e5b]/75",
+  reportee: "bg-[#e0584a]/12 text-[#e0584a] line-through",
+}
+type View = "month" | "day"
+
 const CHIP: Record<SessionState, { text: string; cls: string }> = {
   prevue: { text: "جاية", cls: "bg-[#172e5b] text-white" },
   "en-cours": { text: "مباشر الآن", cls: "bg-[#e0584a] text-white" },
@@ -74,6 +88,8 @@ export function CalendarPanel({ yearId, onClose }: { yearId: string; onSay?: (te
   }, [])
   const today = dateKey(now)
   const [selected, setSelected] = useState(today)
+  // two ways to read it: the whole month with its séances written in, or one day beside a month of dots
+  const [view, setView] = useState<View>("month")
   const [month, setMonth] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1))
 
   const byDay = useMemo(() => {
@@ -151,6 +167,24 @@ export function CalendarPanel({ yearId, onClose }: { yearId: string; onSay?: (te
                 شهر {MONTHS[month.getMonth()]}
                 {month.getFullYear() !== now.getFullYear() && <span className="font-bold text-[#586989]"> {month.getFullYear()}</span>}
               </h2>
+              <div role="radiogroup" aria-label="العرض" className="flex rounded-full border-2 border-[#172e5b]/20 bg-white p-0.5">
+                {(["month", "day"] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    role="radio"
+                    aria-checked={view === v}
+                    data-uisfx="toggle-on"
+                    onClick={() => setView(v)}
+                    className={cn(
+                      "h-8 rounded-full px-3 text-[calc(7.4px*var(--ts))] font-black transition-colors",
+                      view === v ? "bg-[#172e5b] text-white" : "text-[#586989] hover:text-[#172e5b]",
+                    )}
+                  >
+                    {v === "month" ? "الشهر" : "النهار"}
+                  </button>
+                ))}
+              </div>
               <div dir="ltr" className="flex items-center gap-1.5">
                 <button type="button" data-uisfx="swipe" aria-label="الشهر اللي فات" onClick={() => step(-1)} className={navBtn}>
                   <ChevronLeft className="size-5" strokeWidth={2.6} />
@@ -189,29 +223,67 @@ export function CalendarPanel({ yearId, onClose }: { yearId: string; onSay?: (te
                     key={key}
                     type="button"
                     data-uisfx="select"
-                    onClick={() => pick(key)}
-                    aria-pressed={isSel}
+                    onClick={() => {
+                      pick(key)
+                      // in the month, a day opens itself
+                      if (view === "month") setView("day")
+                    }}
+                    aria-pressed={view === "day" && isSel}
                     aria-label={`${dayLabel(key)}${list.length ? ` — ${list.length} حصص` : ""}`}
                     className={cn(
-                      "flex min-h-0 flex-col items-center justify-center gap-1 rounded-[10px] border-2 transition-colors",
-                      isSel ? "border-[#172e5b] bg-[#172e5b]" : list.length ? "border-[#172e5b]/10 bg-white hover:border-[#0491a5]" : "border-transparent hover:bg-white/60",
-                      !inMonth && !isSel && "opacity-40",
+                      "flex min-h-0 flex-col rounded-[10px] border-2 transition-colors",
+                      view === "day" ? "items-center justify-center gap-1" : "justify-between overflow-hidden p-1",
+                      view === "day" && isSel
+                        ? "border-[#172e5b] bg-[#172e5b]"
+                        : view === "month" && isToday
+                          ? "border-[#172e5b] bg-[#172e5b]/[.07]"
+                          : list.length
+                            ? "border-[#172e5b]/10 bg-white hover:border-[#0491a5]"
+                            : "border-transparent hover:bg-white/60",
+                      !inMonth && !(view === "day" && isSel) && "opacity-40",
                     )}
                   >
-                    <span
-                      className={cn(
-                        "grid size-6 place-items-center rounded-full text-[calc(7.4px*var(--ts))] font-black tabular-nums",
-                        isSel ? "text-white" : isToday ? "ring-2 ring-[#172e5b]" : key < today ? "text-[#586989]/70" : "",
-                      )}
-                    >
-                      {d.getDate()}
-                    </span>
-                    <span className="flex h-2 items-center gap-[3px]">
-                      {list.slice(0, 3).map((s) => (
-                        <span key={s.id} className={cn("size-1.5 rounded-full", isSel && st(s) !== "reportee" ? "bg-white" : DOT[st(s)], isSel && st(s) === "terminee" && "bg-white/45")} />
-                      ))}
-                      {list.length > 3 && <span className={cn("text-[9px] font-black leading-none", isSel ? "text-white" : "text-[#172e5b]")}>+</span>}
-                    </span>
+                    {view === "day" ? (
+                      <>
+                        <span
+                          className={cn(
+                            "grid size-6 place-items-center rounded-full text-[calc(7.4px*var(--ts))] font-black tabular-nums",
+                            isSel ? "text-white" : isToday ? "ring-2 ring-[#172e5b]" : key < today ? "text-[#586989]/70" : "",
+                          )}
+                        >
+                          {d.getDate()}
+                        </span>
+                        <span className="flex h-2 items-center gap-[3px]">
+                          {list.slice(0, 3).map((s) => (
+                            <span key={s.id} className={cn("size-1.5 rounded-full", isSel && st(s) !== "reportee" ? "bg-white" : DOT[st(s)], isSel && st(s) === "terminee" && "bg-white/45")} />
+                          ))}
+                          {list.length > 3 && <span className={cn("text-[9px] font-black leading-none", isSel ? "text-white" : "text-[#172e5b]")}>+</span>}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="flex justify-start">
+                          <span
+                            className={cn(
+                              "grid h-5 min-w-5 place-items-center rounded-full px-1 text-[calc(6.8px*var(--ts))] font-black tabular-nums",
+                              isToday ? "bg-[#172e5b] text-white" : key < today ? "text-[#586989]/70" : "",
+                            )}
+                          >
+                            {d.getDate()}
+                          </span>
+                        </span>
+                        {/* the first séance written in; more than one → « +1 » (the day view lists them all) */}
+                        {list.length > 0 && (
+                          <span dir="ltr" className="flex items-center gap-0.5">
+                            <span className={cn("flex min-w-0 flex-1 items-center gap-1 truncate rounded-[6px] px-1.5 text-left text-[calc(6.2px*var(--ts))] font-black leading-[1.6]", TONE[st(list[0])])}>
+                              <span className="tabular-nums">{list[0].startTime}</span>
+                              <span dir="auto" className="truncate">{label(list[0])}</span>
+                            </span>
+                            {list.length > 1 && <span className="shrink-0 rounded-[6px] bg-[#0491a5] px-1 text-[calc(6.2px*var(--ts))] font-black leading-[1.6] text-white">+{list.length - 1}</span>}
+                          </span>
+                        )}
+                      </>
+                    )}
                   </button>
                 )
               })}
@@ -224,81 +296,83 @@ export function CalendarPanel({ yearId, onClose }: { yearId: string; onSay?: (te
             </p>
           </div>
 
-          {/* ---- the chosen day (left) ---- */}
-          <aside className="flex min-w-0 flex-1 flex-col gap-1.5 rounded-[12px] bg-white/70 p-2">
-            <p className="shrink-0 text-[calc(8.6px*var(--ts))] font-black">
-              {/* « اليوم · الجمعة 11 ديسمبر » near today, else just the date */}
-              {["اليوم", "غدوة", "البارح"].includes(relativeDay(selected, now)) ? (
-                <>
-                  {relativeDay(selected, now)}
-                  <span className="font-bold text-[#586989]"> · {dayLabel(selected)}</span>
-                </>
-              ) : (
-                dayLabel(selected)
-              )}
-            </p>
-            <p className="shrink-0 text-[calc(7px*var(--ts))] font-bold text-[#586989]">
-              {dayList.length === 0 ? "ما فمّا حتّى حصّة" : dayList.length === 1 ? "حصّة وحدة" : `${dayList.length} حصص`}
-            </p>
-            <ol className="min-h-0 flex-1 space-y-1.5 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
-              {dayList.map((s) => {
-                const state = st(s)
-                const key = keyOf(s)
-                return (
-                  <li key={s.id} className={cn("flex items-center gap-2 rounded-[12px] border-2 bg-white p-1.5", state === "en-cours" ? "border-[#e0584a]" : "border-[#172e5b]/12")}>
-                    <span className="grid h-11 w-10 shrink-0 place-items-center rounded-[8px] bg-[linear-gradient(#cfeef5,#f3fbf0)]">
-                      {key ? <TowerCrop src={towerArt(key)} className="h-10 w-8" /> : <Clock className="size-5" />}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-1.5">
-                        <span dir="auto" className={cn("truncate text-[calc(8.2px*var(--ts))] font-black", state === "reportee" && "line-through decoration-[#e0584a]")}>
-                          {label(s)}
+          {/* ---- the chosen day (left) — the day view ---- */}
+          {view === "day" && (
+            <aside className="flex min-w-0 flex-1 flex-col gap-1.5 rounded-[12px] bg-white/70 p-2">
+              <p className="shrink-0 text-[calc(8.6px*var(--ts))] font-black">
+                {/* « اليوم · الجمعة 11 ديسمبر » near today, else just the date */}
+                {["اليوم", "غدوة", "البارح"].includes(relativeDay(selected, now)) ? (
+                  <>
+                    {relativeDay(selected, now)}
+                    <span className="font-bold text-[#586989]"> · {dayLabel(selected)}</span>
+                  </>
+                ) : (
+                  dayLabel(selected)
+                )}
+              </p>
+              <p className="shrink-0 text-[calc(7px*var(--ts))] font-bold text-[#586989]">
+                {dayList.length === 0 ? "ما فمّا حتّى حصّة" : dayList.length === 1 ? "حصّة وحدة" : `${dayList.length} حصص`}
+              </p>
+              <ol className="min-h-0 flex-1 space-y-1.5 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
+                {dayList.map((s) => {
+                  const state = st(s)
+                  const key = keyOf(s)
+                  return (
+                    <li key={s.id} className={cn("flex items-center gap-2 rounded-[12px] border-2 bg-white p-1.5", state === "en-cours" ? "border-[#e0584a]" : "border-[#172e5b]/12")}>
+                      <span className="grid h-11 w-10 shrink-0 place-items-center rounded-[8px] bg-[linear-gradient(#cfeef5,#f3fbf0)]">
+                        {key ? <TowerCrop src={towerArt(key)} className="h-10 w-8" /> : <Clock className="size-5" />}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-1.5">
+                          <span dir="auto" className={cn("truncate text-[calc(8.2px*var(--ts))] font-black", state === "reportee" && "line-through decoration-[#e0584a]")}>
+                            {label(s)}
+                          </span>
+                          <span className={cn("shrink-0 rounded-full px-1.5 text-[calc(6.2px*var(--ts))] font-black leading-[1.6]", CHIP[state].cls)}>{CHIP[state].text}</span>
                         </span>
-                        <span className={cn("shrink-0 rounded-full px-1.5 text-[calc(6.2px*var(--ts))] font-black leading-[1.6]", CHIP[state].cls)}>{CHIP[state].text}</span>
+                        <span className="block truncate text-[calc(6.8px*var(--ts))] font-bold text-[#586989]">
+                          <bdi dir="ltr">
+                            {s.startTime} – {s.endTime}
+                          </bdi>
+                          {teacherOf(s) && ` · ${teacherOf(s)}`}
+                        </span>
                       </span>
-                      <span className="block truncate text-[calc(6.8px*var(--ts))] font-bold text-[#586989]">
-                        <bdi dir="ltr">
-                          {s.startTime} – {s.endTime}
-                        </bdi>
-                        {teacherOf(s) && ` · ${teacherOf(s)}`}
-                      </span>
-                    </span>
-                    <Action
-                      state={state}
-                      hasReplay={!!s.recordingUrl}
-                      onLive={() => {
-                        sfx("connect")
-                        navigate(`${BASE}/seance/${s.id}`)
-                      }}
-                      onReplay={() => {
-                        sfx("play")
-                        navigate(v2VideoPath(s.id, { subjectId: s.subjectIds[0] }))
-                      }}
-                      onDetails={() => {
-                        sfx("forward")
-                        navigate(`${BASE}/seance/${s.id}`)
-                      }}
-                    />
+                      <Action
+                        state={state}
+                        hasReplay={!!s.recordingUrl}
+                        onLive={() => {
+                          sfx("connect")
+                          navigate(`${BASE}/seance/${s.id}`)
+                        }}
+                        onReplay={() => {
+                          sfx("play")
+                          navigate(v2VideoPath(s.id, { subjectId: s.subjectIds[0] }))
+                        }}
+                        onDetails={() => {
+                          sfx("forward")
+                          navigate(`${BASE}/seance/${s.id}`)
+                        }}
+                      />
+                    </li>
+                  )
+                })}
+                {dayList.length === 0 && (
+                  <li className="grid place-items-center gap-2 rounded-[12px] border-2 border-dashed border-[#172e5b]/20 px-3 py-5 text-center">
+                    <span className="text-[calc(7.6px*var(--ts))] font-bold text-[#586989]">نهار فاضي — ما عندك حتّى حصّة.</span>
+                    {nextDay && (
+                      <button
+                        type="button"
+                        data-uisfx="forward"
+                        onClick={() => pick(nextDay)}
+                        className="h-9 rounded-full border-2 border-[#172e5b] bg-white px-3 text-[calc(7.2px*var(--ts))] font-black transition-transform active:scale-95"
+                      >
+                        أقرب حصّة: {relativeDay(nextDay, now)}
+                      </button>
+                    )}
                   </li>
-                )
-              })}
-              {dayList.length === 0 && (
-                <li className="grid place-items-center gap-2 rounded-[12px] border-2 border-dashed border-[#172e5b]/20 px-3 py-5 text-center">
-                  <span className="text-[calc(7.6px*var(--ts))] font-bold text-[#586989]">نهار فاضي — ما عندك حتّى حصّة.</span>
-                  {nextDay && (
-                    <button
-                      type="button"
-                      data-uisfx="forward"
-                      onClick={() => pick(nextDay)}
-                      className="h-9 rounded-full border-2 border-[#172e5b] bg-white px-3 text-[calc(7.2px*var(--ts))] font-black transition-transform active:scale-95"
-                    >
-                      أقرب حصّة: {relativeDay(nextDay, now)}
-                    </button>
-                  )}
-                </li>
-              )}
-            </ol>
-          </aside>
+                )}
+              </ol>
+            </aside>
+          )}
         </div>
       </section>
     </div>
