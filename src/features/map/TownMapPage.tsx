@@ -716,7 +716,7 @@ export default function TownMapPage({
 /**
  * The game app's selection, as a city-builder shows it: the building's name and level in outlined game text,
  * and under it its actions as square tiles at the bottom centre — « ادخل » (a 3D door) and the upgrade
- * « طوّر » / « رمّم » / « ابني » (the hammer, the next level on its top edge; dimmed when a rule holds it, a
+ * « طوّر » / « رمّم » / « ابني » (the hammer; dimmed when a rule holds it, a
  * press then says why).
  */
 
@@ -738,13 +738,7 @@ function TowerActions({ b, upgrade, onEnter, onUpgrade }: { b: Building; upgrade
       <div key={b.id} dir="rtl" className="pointer-events-auto flex items-end gap-2 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-200">
         <ActionTile icon={enterIcon} label="ادخل" sound="open" onClick={onEnter} />
         {upgrade.kind !== "max" && (
-          <ActionTile
-            icon={buildIcon}
-            label={verb}
-            top={`المستوى ${b.level + 1}`}
-            dim={!can}
-            onClick={onUpgrade}
-          />
+          <ActionTile icon={buildIcon} label={verb} dim={!can} onClick={onUpgrade} />
         )}
       </div>
     </div>
@@ -752,11 +746,11 @@ function TowerActions({ b, upgrade, onEnter, onUpgrade }: { b: Building; upgrade
 }
 
 /**
- * One action of the selected building — the city-builder's square tile: cream face lit from above, a 2 px
- * navy outline, the 3D icon big in the middle, the label outlined at the bottom; `top` rides on its top edge
- * (the next level, where the reference shows the cost). Flat (no lip): a press squashes it.
+ * One action of the selected building — a square tile, smaller than the corner buttons (64 px) and see-through
+ * (the cream at 55 % over a blur), a 2 px navy outline, the 3D icon in the middle, the label outlined at the
+ * bottom. Flat (no lip): a press squashes it.
  */
-function ActionTile({ icon, label, top, dim, sound, onClick }: { icon: string; label: string; top?: string; dim?: boolean; sound?: string; onClick: () => void }) {
+function ActionTile({ icon, label, dim, sound, onClick }: { icon: string; label: string; dim?: boolean; sound?: string; onClick: () => void }) {
   return (
     <button
       type="button"
@@ -764,18 +758,13 @@ function ActionTile({ icon, label, top, dim, sound, onClick }: { icon: string; l
       data-uisfx={sound}
       aria-disabled={dim || undefined}
       className={cn(
-        "relative flex size-[80px] flex-col items-center justify-end rounded-[12px] border-2 border-[#172e5b] bg-[linear-gradient(#fffaf0,#efe0bf)] pb-1 shadow-[inset_0_2px_0_rgb(255_255_255/.9),0_4px_10px_rgb(0_0_0/.25)] transition-transform duration-100 active:scale-95",
-        // #fffaf0 → #efe0bf — the HUD's cream tile, a touch deeper at its foot
+        "relative flex size-[64px] flex-col items-center justify-end rounded-[12px] border-2 border-[#172e5b] bg-[#fffaf0]/55 pb-1 shadow-[inset_0_2px_0_rgb(255_255_255/.6),0_4px_10px_rgb(0_0_0/.18)] backdrop-blur-sm transition-transform duration-100 active:scale-95",
+        // #fffaf0 at 55 % over a blur — the HUD's cream, see-through so the town shows behind the tiles
         dim && "saturate-50 opacity-70",
       )}
     >
-      {top && (
-        <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-[#172e5b] bg-[linear-gradient(#ffe27a,#f5b301)] px-1.5 text-[calc(6.4px*var(--ts))] font-black leading-[1.35] text-white [-webkit-text-stroke:2.5px_#172e5b] [paint-order:stroke_fill]">
-          {top}
-        </span>
-      )}
-      <img src={icon} alt="" aria-hidden draggable={false} className="absolute left-1/2 top-[5px] size-[54px] -translate-x-1/2 select-none object-contain drop-shadow-[0_2px_2px_rgb(0_0_0/.25)]" />
-      <span className="relative text-[calc(8.4px*var(--ts))] font-black leading-none text-white [-webkit-text-stroke:3px_#172e5b] [paint-order:stroke_fill]">{label}</span>
+      <img src={icon} alt="" aria-hidden draggable={false} className="absolute left-1/2 top-[4px] size-[42px] -translate-x-1/2 select-none object-contain drop-shadow-[0_2px_2px_rgb(0_0_0/.25)]" />
+      <span className="relative text-[calc(7.6px*var(--ts))] font-black leading-none text-white [-webkit-text-stroke:3px_#172e5b] [paint-order:stroke_fill]">{label}</span>
     </button>
   )
 }
