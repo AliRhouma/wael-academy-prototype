@@ -2435,7 +2435,8 @@
       "g-bacsci-renfort"
     ],
     "teacherId": "t-karim",
-    "room": "En ligne"
+    "room": "En ligne",
+    "recordingUrl": "https://www.youtube.com/watch?v=B_Etim1UXQ4"
   },
   {
     "id": "ses-w-20261204",
@@ -2454,7 +2455,8 @@
       "g-bacsci-renfort"
     ],
     "teacherId": "t-karim",
-    "room": "En ligne"
+    "room": "En ligne",
+    "recordingUrl": "https://www.youtube.com/watch?v=B_Etim1UXQ4"
   },
   {
     "id": "ses-w-20261205",
@@ -2530,7 +2532,8 @@
       "g-bacsci-renfort"
     ],
     "teacherId": "t-karim",
-    "room": "En ligne"
+    "room": "En ligne",
+    "recordingUrl": "https://www.youtube.com/watch?v=B_Etim1UXQ4"
   },
   {
     "id": "ses-w-20261210",
@@ -2549,7 +2552,8 @@
       "g-bacsci-renfort"
     ],
     "teacherId": "t-nabil",
-    "room": "En ligne"
+    "room": "En ligne",
+    "recordingUrl": "https://www.youtube.com/watch?v=B_Etim1UXQ4"
   },
   {
     "id": "ses-w-20261211",
@@ -2758,7 +2762,8 @@
       "g-bacsci-renfort"
     ],
     "teacherId": "t-mourad",
-    "room": "En ligne"
+    "room": "En ligne",
+    "postponed": true
   },
   {
     "id": "ses-w-20261227",
@@ -3404,6 +3409,83 @@
       "g-bacsci-renfort"
     ],
     "teacherId": "t-amel",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w2-20261209",
+    "title": "Le condensateur — exercices",
+    "academicYear": "2026/2027",
+    "date": "2026-12-09",
+    "startTime": "17:00",
+    "endTime": "18:30",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-sciences-physiques"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-mourad",
+    "room": "En ligne",
+    "recordingUrl": "https://www.youtube.com/watch?v=B_Etim1UXQ4"
+  },
+  {
+    "id": "ses-w2-20261216",
+    "title": "Reading comprehension",
+    "academicYear": "2026/2027",
+    "date": "2026-12-16",
+    "startTime": "17:00",
+    "endTime": "18:30",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-anglais"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-nabil",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w2-20261219",
+    "title": "Génétique humaine",
+    "academicYear": "2026/2027",
+    "date": "2026-12-19",
+    "startTime": "10:00",
+    "endTime": "11:30",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-sciences-de-la-vie-et-de-la-terre"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-amel",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w2-20261223",
+    "title": "L'argumentation",
+    "academicYear": "2026/2027",
+    "date": "2026-12-23",
+    "startTime": "15:00",
+    "endTime": "16:30",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-francais"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-sonia",
     "room": "En ligne"
   }
 ]
