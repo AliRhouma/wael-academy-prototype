@@ -20,6 +20,8 @@ import { TowerInside } from "./TowerInside"
 import { GameHud } from "./GameHud"
 import { StudyPanel } from "./StudyPanel"
 import { ChatPanel } from "./ChatPanel"
+import enterIcon from "@/assets/hud/enter.webp"
+import buildIcon from "@/assets/hud/build.webp"
 import { ProfilePanel } from "./ProfilePanel"
 import "./map.css"
 
@@ -712,44 +714,69 @@ export default function TownMapPage({
 }
 
 /**
- * The game app's selection: the tower's name and its two actions at the bottom centre — « Entrer » and the
- * upgrade (lime when it can happen, quiet when a rule holds it; a press then says why).
+ * The game app's selection, as a city-builder shows it: the building's name and level in outlined game text,
+ * and under it its actions as square tiles at the bottom centre — « ادخل » (a 3D door) and the upgrade
+ * « طوّر » / « رمّم » / « ابني » (the hammer, the next level on its top edge; dimmed when a rule holds it, a
+ * press then says why).
  */
-/** The game HUD's buttons sit flat: an even line, no bottom lip; a press squashes them (wael-gamified, game apps). */
-const flat = "border-[#172e5b] shadow-none active:translate-y-0 active:scale-95"
 
 function TowerActions({ b, upgrade, onEnter, onUpgrade }: { b: Building; upgrade: UpgradeState; onEnter: () => void; onUpgrade: () => void }) {
   const can = upgrade.kind === "ok"
+  const verb = b.level === 0 ? (b.kind === "tower" ? "رمّم" : "ابني") : "طوّر"
   return (
-    <div
-      className="pointer-events-none absolute inset-x-0 z-40 flex flex-col items-center gap-2 px-3"
-      style={{ bottom: "calc(var(--gs-bottom) + 10px)" }}
-    >
+    <div className="pointer-events-none absolute inset-x-0 z-40 flex flex-col items-center gap-1.5 px-3" style={{ bottom: "calc(var(--gs-bottom) + 8px)" }}>
+      {/* the selected building's name and level, in chunky outlined game text (no pill), as a city-builder does */}
       <p
         key={`name-${b.id}`}
-        className="rounded-full border-2 border-v2-ink/10 bg-v2-surface/95 px-3.5 py-1 text-[calc(8.5px*var(--ts))] font-extrabold text-v2-ink shadow-[0_4px_14px_rgb(21_58_45/0.14)] backdrop-blur motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-150"
+        dir="rtl"
+        lang="ar"
+        className="text-[calc(10.5px*var(--ts))] font-black text-white [-webkit-text-stroke:3.5px_#172e5b] [paint-order:stroke_fill] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-150"
       >
-        <bdi dir="rtl" lang="ar">{b.name.ar}</bdi> · niv. <span className="tabular-nums">{b.level}</span>
+        {b.name.ar} <span className="tabular-nums">(المستوى {b.level})</span>
       </p>
-      <div
-        key={b.id}
-        className="pointer-events-auto flex items-center gap-2.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-200"
-      >
-        <button type="button" onClick={onEnter} data-uisfx="open" className={cn(gBtn, "h-12 min-w-36 px-6 text-[calc(9.5px*var(--ts))]", flat)}>
-          Entrer
-        </button>
+      {/* square cream tiles, a 3D icon filling each, the label in outlined text at its foot */}
+      <div key={b.id} dir="rtl" className="pointer-events-auto flex items-end gap-2 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-200">
+        <ActionTile icon={enterIcon} label="ادخل" sound="open" onClick={onEnter} />
         {upgrade.kind !== "max" && (
-          <button
-            type="button"
+          <ActionTile
+            icon={buildIcon}
+            label={verb}
+            top={`المستوى ${b.level + 1}`}
+            dim={!can}
             onClick={onUpgrade}
-            aria-disabled={!can || undefined}
-            className={cn(gCta, "h-12 min-w-36 border-2 border-[#172e5b] px-6 text-[calc(9.5px*var(--ts))]", flat, !can && "bg-v2-ink/10 text-v2-ink-2")}
-          >
-            {upgrade.label}
-          </button>
+          />
         )}
       </div>
     </div>
+  )
+}
+
+/**
+ * One action of the selected building — the city-builder's square tile: cream face lit from above, a 2 px
+ * navy outline, the 3D icon big in the middle, the label outlined at the bottom; `top` rides on its top edge
+ * (the next level, where the reference shows the cost). Flat (no lip): a press squashes it.
+ */
+function ActionTile({ icon, label, top, dim, sound, onClick }: { icon: string; label: string; top?: string; dim?: boolean; sound?: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      data-uisfx={sound}
+      aria-disabled={dim || undefined}
+      className={cn(
+        "relative flex size-[76px] flex-col items-center justify-end rounded-[12px] border-2 border-[#172e5b] bg-[linear-gradient(#fffaf0,#efe0bf)] pb-1 shadow-[inset_0_2px_0_rgb(255_255_255/.9),0_4px_10px_rgb(0_0_0/.25)] transition-transform duration-100 active:scale-95",
+        // #fffaf0 → #efe0bf — the HUD's cream tile, a touch deeper at its foot
+        dim && "saturate-50 opacity-70",
+      )}
+    >
+      {top && (
+        <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-[#172e5b] bg-[linear-gradient(#ffe27a,#f5b301)] px-1.5 text-[calc(6.4px*var(--ts))] font-black leading-[1.35] text-white [-webkit-text-stroke:2.5px_#172e5b] [paint-order:stroke_fill]">
+          {top}
+        </span>
+      )}
+      <img src={icon} alt="" aria-hidden draggable={false} className="absolute left-1/2 top-[5px] size-[50px] -translate-x-1/2 select-none object-contain drop-shadow-[0_2px_2px_rgb(0_0_0/.25)]" />
+      <span className="relative text-[calc(8.4px*var(--ts))] font-black leading-none text-white [-webkit-text-stroke:3px_#172e5b] [paint-order:stroke_fill]">{label}</span>
+    </button>
   )
 }
 
