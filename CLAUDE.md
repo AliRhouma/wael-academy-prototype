@@ -132,6 +132,7 @@ src/
 ```
 
 ## Conventions
+- **Game apps (`/mobilegame`, the town « مدينة وائل ») — read the `wael-game-ui` skill before building or restyling any game surface.** It holds the game's design system (city-builder layout, button sizes, windows, panels, tower rooms, Scenario 3D icons).
 - **Sound effects (élève space `/student-v2`) — read `docs/sound-effects.md` before adding or changing any interaction.** Every user action there plays a semantic cue (`data-uisfx="<cue>"` or `sfx("<cue>")`, library `uisfx`); a new action without one is incomplete. Run `npm run check:sounds` after.
 - UI strings in the product's language (set once; it's the product language).
 - Reuse shared components from `components/` — don't re-style the same thing twice.

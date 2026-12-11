@@ -13,6 +13,10 @@ the default (`<html data-skin="play">`); `?skin=soft` is the flat Figma look for
 comparison. The research is `docs/mobile/gamification-design.md`; this is the operational
 half, written against the code as built.
 
+**The game apps** (`/mobilegame`, the town « مدينة وائل ») have their own design system —
+city-builder HUD, tiles, windows, panels, tower rooms, Scenario 3D icons: read the
+`wael-game-ui` skill (`.claude/skills/wael-game-ui/SKILL.md`). Rules 4 and 23 below apply there too.
+
 ## Start here, every time
 
 1. **Read, in this order:** `src/styles/skins/play.css` (every rule; the header lists the
