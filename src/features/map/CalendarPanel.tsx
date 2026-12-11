@@ -24,7 +24,7 @@ import { towerInfo } from "./townLayout"
  * « النهار »: a phone calendar on a wide screen — the MONTH on the right (RTL reading starts there) and the
  * chosen DAY's séances on the left:
  *
- *  - the month: « شهر ديسمبر », its arrows and « اليوم »; a 7-column grid Monday (right) → Sunday; each day
+ *  - the month: « شهر ديسمبر », its arrows; a 7-column grid Monday (right) → Sunday; each day
  *    a cell with its number and one dot per séance (navy coming, grey over, coral on air, hollow coral put
  *    off — three at most, then « + »), so a day with two or three séances still reads at a glance; today
  *    ringed, the chosen day filled navy;
@@ -123,7 +123,6 @@ export function CalendarPanel({ yearId, onClose }: { yearId: string; onSay?: (te
   const cells = Array.from({ length: weeks * 7 }, (_, i) => addDays(first, i))
   const prefix = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}`
   const count = [...byDay.entries()].reduce((n, [k, l]) => n + (k.startsWith(prefix) ? l.length : 0), 0)
-  const isThisMonth = month.getFullYear() === now.getFullYear() && month.getMonth() === now.getMonth()
 
   const step = (dir: 1 | -1) => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + dir, 1))
   const pick = (key: string) => {
@@ -191,15 +190,6 @@ export function CalendarPanel({ yearId, onClose }: { yearId: string; onSay?: (te
                 </button>
                 <button type="button" data-uisfx="swipe" aria-label="الشهر الجاي" onClick={() => step(1)} className={navBtn}>
                   <ChevronRight className="size-5" strokeWidth={2.6} />
-                </button>
-                <button
-                  type="button"
-                  data-uisfx="back"
-                  disabled={isThisMonth && selected === today}
-                  onClick={() => pick(today)}
-                  className="h-9 rounded-full border-2 border-[#172e5b]/20 bg-white px-3.5 text-[calc(7.6px*var(--ts))] font-black transition-transform active:scale-95 disabled:opacity-45"
-                >
-                  اليوم
                 </button>
               </div>
             </header>
