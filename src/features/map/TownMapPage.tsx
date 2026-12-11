@@ -764,7 +764,7 @@ function ActionTile({ icon, label, top, dim, sound, onClick }: { icon: string; l
       data-uisfx={sound}
       aria-disabled={dim || undefined}
       className={cn(
-        "relative flex size-[76px] flex-col items-center justify-end rounded-[12px] border-2 border-[#172e5b] bg-[linear-gradient(#fffaf0,#efe0bf)] pb-1 shadow-[inset_0_2px_0_rgb(255_255_255/.9),0_4px_10px_rgb(0_0_0/.25)] transition-transform duration-100 active:scale-95",
+        "relative flex size-[80px] flex-col items-center justify-end rounded-[12px] border-2 border-[#172e5b] bg-[linear-gradient(#fffaf0,#efe0bf)] pb-1 shadow-[inset_0_2px_0_rgb(255_255_255/.9),0_4px_10px_rgb(0_0_0/.25)] transition-transform duration-100 active:scale-95",
         // #fffaf0 → #efe0bf — the HUD's cream tile, a touch deeper at its foot
         dim && "saturate-50 opacity-70",
       )}
@@ -774,7 +774,7 @@ function ActionTile({ icon, label, top, dim, sound, onClick }: { icon: string; l
           {top}
         </span>
       )}
-      <img src={icon} alt="" aria-hidden draggable={false} className="absolute left-1/2 top-[5px] size-[50px] -translate-x-1/2 select-none object-contain drop-shadow-[0_2px_2px_rgb(0_0_0/.25)]" />
+      <img src={icon} alt="" aria-hidden draggable={false} className="absolute left-1/2 top-[5px] size-[54px] -translate-x-1/2 select-none object-contain drop-shadow-[0_2px_2px_rgb(0_0_0/.25)]" />
       <span className="relative text-[calc(8.4px*var(--ts))] font-black leading-none text-white [-webkit-text-stroke:3px_#172e5b] [paint-order:stroke_fill]">{label}</span>
     </button>
   )

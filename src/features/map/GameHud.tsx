@@ -45,7 +45,7 @@ export function GameHud({ level, onSoon, onBuild, onStudy, onChat, onProfile }: 
           <button type="button" onClick={() => {
               sfx("open")
               onProfile()
-            }} aria-label="بروفيلي" className={cn(square, "relative size-14 overflow-visible p-[3px]")}>
+            }} aria-label="بروفيلي" className={cn(square, "relative size-[60px] overflow-visible p-[3px]")}>
             <img src={avatarArt} alt="" draggable={false} className="size-full select-none rounded-[8px] object-cover" />
             {/* the level, on a 3D star at the corner */}
             <span className="absolute -left-2.5 -top-2.5 grid size-8 place-items-center">
@@ -57,10 +57,11 @@ export function GameHud({ level, onSoon, onBuild, onStudy, onChat, onProfile }: 
             {name}
           </p>
         </div>
-        <IconSquare icon={trophyIcon} label="الترتيب" onClick={soon("الترتيب")} />
+        <IconSquare icon={trophyIcon} label="الترتيب" onClick={soon("الترتيب")} size="sm" />
         <IconSquare
           icon={chatIcon}
           label="الشات"
+          size="lg"
           onClick={() => {
             sfx("open")
             onChat()
@@ -79,11 +80,11 @@ export function GameHud({ level, onSoon, onBuild, onStudy, onChat, onProfile }: 
           <button
             type="button"
             onClick={soon("المتجر")}
-            className={cn(tile, "h-[78px] w-[74px] bg-[linear-gradient(#2fc4d6,#0491a5)] shadow-[inset_0_3px_0_rgb(255_255_255/.45)]")}
+            className={cn(tile, "size-[60px] p-1 pb-1.5 bg-[linear-gradient(#2fc4d6,#0491a5)] shadow-[inset_0_3px_0_rgb(255_255_255/.45)]")}
             // the shop stands out in the brand teal (#0491a5, its darker edge #036b7a), as the reference's coloured shop tile
           >
-            <img src={shopIcon} alt="" aria-hidden draggable={false} className="-mt-2 size-[52px] select-none object-contain drop-shadow-[0_2px_2px_rgb(0_0_0/.3)]" />
-            <span className={cn(outlined, "text-[calc(8.6px*var(--ts))] leading-none")}>Shop</span>
+            <img src={shopIcon} alt="" aria-hidden draggable={false} className="-mt-2 size-[40px] select-none object-contain drop-shadow-[0_2px_2px_rgb(0_0_0/.3)]" />
+            <span className={cn(outlined, "text-[calc(7.6px*var(--ts))] leading-none")}>Shop</span>
           </button>
       </div>
 
@@ -99,9 +100,9 @@ export function GameHud({ level, onSoon, onBuild, onStudy, onChat, onProfile }: 
         />
         {/* the dark tray of the reference, its small buttons side by side with a divider */}
         <div className="pointer-events-auto flex items-center rounded-[12px] border-2 border-[#172e5b] bg-[#0b2d3a]/85 p-1.5 shadow-[inset_0_2px_0_rgb(255_255_255/.12)]">
-          <IconSquare icon={calendarIcon} label="الرزنامة" onClick={soon("الرزنامة")} small />
+          <IconSquare icon={calendarIcon} label="الرزنامة" onClick={soon("الرزنامة")} size="xs" />
           <span aria-hidden className="mx-1.5 h-9 w-0.5 rounded-full bg-white/20" />
-          <IconSquare icon={recordingsIcon} label="التسجيلات" onClick={soon("التسجيلات")} small />
+          <IconSquare icon={recordingsIcon} label="التسجيلات" onClick={soon("التسجيلات")} size="xs" />
         </div>
       </div>
 
@@ -132,13 +133,22 @@ const square =
 /** Chunky game text: white, a thick navy outline drawn under the fill. */
 const outlined = "font-black text-white [-webkit-text-stroke:3px_#172e5b] [paint-order:stroke_fill]"
 
-function IconSquare({ icon, label, onClick, small = false }: { icon: string; label: string; onClick: () => void; small?: boolean }) {
+function IconSquare({ icon, label, onClick, size = "md" }: { icon: string; label: string; onClick: () => void; size?: "xs" | "sm" | "md" | "lg" }) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} title={label} className={cn(square, small ? "size-12 p-1" : "size-[52px] p-1")}>
+    <button type="button" onClick={onClick} aria-label={label} title={label} className={cn(square, SQUARE[size])}>
       <img src={icon} alt="" aria-hidden draggable={false} className="size-full select-none object-contain" />
     </button>
   )
 }
+
+/**
+ * Sizes taken from the user's city-builder reference (a 1600 px-wide screen) scaled to the game's 926 pt landscape
+ * phone (× 0.58): the big corner buttons and the selected building's action tiles are one size (80 px — the
+ * reference's 130–137 px), the avatar, the clan chat and the shop 60 px (104 px), the trophy 48 px (80 px), the
+ * tray's buttons 44 px (75 px).
+ */
+export const BIG = "size-[80px]"
+const SQUARE = { xs: "size-11 p-1", sm: "size-12 p-1", md: "size-[52px] p-1", lg: "size-[60px] p-1" } as const
 
 /** A coloured tile (the shop, the big buttons): small corners, an even 2 px navy line, no lip; a press squashes it. */
 const tile =
@@ -154,10 +164,10 @@ function BigButton({ icon, label, onClick }: { icon: string; label: ReactNode; o
     <button
       type="button"
       onClick={onClick}
-      className={cn(tile, "h-[88px] w-[96px] bg-[linear-gradient(#ffe27a,#f5b301_60%)] shadow-[inset_0_3px_0_rgb(255_255_255/.6)]")}
+      className={cn(tile, `${BIG} bg-[linear-gradient(#ffe27a,#f5b301_60%)] shadow-[inset_0_3px_0_rgb(255_255_255/.6)]`)}
     >
-      <img src={icon} alt="" aria-hidden draggable={false} className="-mt-3 size-[56px] select-none object-contain drop-shadow-[0_3px_3px_rgb(0_0_0/.25)]" />
-      <span dir="rtl" className={cn(outlined, "whitespace-nowrap text-[calc(9px*var(--ts))] leading-none")}>
+      <img src={icon} alt="" aria-hidden draggable={false} className="-mt-3 size-[54px] select-none object-contain drop-shadow-[0_3px_3px_rgb(0_0_0/.25)]" />
+      <span dir="rtl" className={cn(outlined, "whitespace-nowrap text-[calc(8.4px*var(--ts))] leading-none")}>
         {label}
       </span>
     </button>
