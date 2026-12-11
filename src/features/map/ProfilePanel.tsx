@@ -82,10 +82,10 @@ export function ProfilePanel({ level, yearId, onSay, onClose }: { level: number;
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-[14px] rounded-tl-none border-2 border-[#172e5b] bg-[#fbf3e4] text-[#172e5b] [scrollbar-width:thin]">
           {tab === "profile" ? (
             <ProfileTab
-              name={user?.name ?? "ضيف"}
+              name={user?.name ?? "علي"}
               level={level}
               rows={[
-                ["الاسم الكامل", user?.name],
+                ["الاسم الكامل", user?.name ?? "علي"],
                 ["الرقم", user?.phone ? <bdi dir="ltr">{user.phone}</bdi> : undefined],
                 ["الإيميل", user?.email ? <bdi dir="ltr">{user.email}</bdi> : undefined],
                 ["العام", year],

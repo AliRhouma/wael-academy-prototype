@@ -32,7 +32,7 @@ import starIcon from "@/assets/hud/star.webp"
  */
 export function GameHud({ level, onSoon, onBuild, onStudy, onChat, onProfile }: { level: number; onSoon: (what: string) => void; onBuild: () => void; onStudy: () => void; onChat: () => void; onProfile: () => void }) {
   const user = useAuth((s) => s.currentUser)
-  const name = user?.name?.split(" ")[0] ?? "ضيف"
+  const name = user?.name?.split(" ")[0] ?? "علي"
   const soon = (what: string) => () => {
     sfx("open")
     onSoon(what)
