@@ -203,6 +203,8 @@ interface DataState {
 
   // Town chat (game app) — plain messages, `at` stamped by the store.
   addTownChatPost: (input: Omit<TownChatPost, "id" | "at">) => TownChatPost
+  /** Opening a group reads it — its unread count drops to 0. */
+  markTownChatGroupRead: (id: string) => void
 
   // Video comments — createdAt stamped by the store.
   addVideoComment: (input: Omit<VideoComment, "id" | "createdAt">) => VideoComment
@@ -715,6 +717,8 @@ export const useData = create<DataState>()((set) => ({
     set((s) => ({ townChatPosts: [...s.townChatPosts, post] }))
     return post
   },
+  markTownChatGroupRead: (id) =>
+    set((s) => ({ townChatGroups: s.townChatGroups.map((g) => (g.id === id ? { ...g, unread: 0 } : g)) })),
 
   addVideoComment: (input) => {
     const comment: VideoComment = {

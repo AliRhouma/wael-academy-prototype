@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
-import { ChevronLeft, SendHorizontal, Users, X } from "lucide-react"
+import { ChevronLeft, SendHorizontal, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { sfx } from "@/features/student-v2/sound"
 import { useData } from "@/stores/useData"
@@ -24,7 +24,7 @@ import { TabButton } from "./StudyPanel"
  * cream #fbf3e4, deep teal #0b2d3a, teal #0491a5, gold #ffe27a → #f5b301.
  */
 type Tab = "admin" | "groups" | "profs"
-type Thread = { channel: string; title: string; sub?: ReactNode }
+type Thread = { channel: string; title: string }
 
 const goldBtn =
   "rounded-[10px] border-2 border-[#172e5b] bg-[linear-gradient(#ffe27a,#f5b301_60%)] shadow-[inset_0_3px_0_rgb(255_255_255/.6)] transition-transform active:scale-95 disabled:opacity-50"
@@ -37,6 +37,7 @@ export function ChatPanel({ onSay, onClose }: { onSay: (text: string) => void; o
   const groups = useData((s) => s.townChatGroups)
   const teachers = useData((s) => s.teachers)
   const posts = useData((s) => s.townChatPosts)
+  const markRead = useData((s) => s.markTownChatGroupRead)
 
   // the newest message of each thread, for the cards
   const last = useMemo(() => {
@@ -97,7 +98,7 @@ export function ChatPanel({ onSay, onClose }: { onSay: (text: string) => void; o
 
           {tab !== "admin" && thread && (
             <>
-              {/* the open thread: its name, the way back at the top LEFT */}
+              {/* the open thread: the way back at the top LEFT, its name beside it */}
               <div dir="ltr" className="flex items-center gap-2 border-b-2 border-[#172e5b]/10 px-2 py-1.5">
                 <button
                   type="button"
@@ -108,10 +109,10 @@ export function ChatPanel({ onSay, onClose }: { onSay: (text: string) => void; o
                 >
                   <ChevronLeft className="size-5" strokeWidth={3} />
                 </button>
-                <p dir="auto" className="min-w-0 flex-1 truncate text-end text-[calc(8.6px*var(--ts))] font-black text-[#172e5b]">
+                {/* the name right after the way back, on the LEFT */}
+                <p dir="auto" className="min-w-0 flex-1 truncate text-left text-[calc(8.6px*var(--ts))] font-black text-[#172e5b]">
                   {thread.title}
                 </p>
-                {thread.sub && <span className="shrink-0 text-[calc(7px*var(--ts))] font-bold text-[#586989]">{thread.sub}</span>}
               </div>
               <Feed key={thread.channel} channel={thread.channel} onSay={onSay} />
             </>
@@ -124,23 +125,12 @@ export function ChatPanel({ onSay, onClose }: { onSay: (text: string) => void; o
                   key={g.id}
                   art={<img src={groupsIcon} alt="" aria-hidden className="size-10 object-contain" />}
                   title={g.name}
-                  meta={
-                    <span className="flex items-center gap-1">
-                      <Users className="size-3.5" /> {g.members}
-                    </span>
-                  }
                   last={last.get(g.id)}
-                  onClick={() =>
-                    open({
-                      channel: g.id,
-                      title: g.name,
-                      sub: (
-                        <span dir="ltr" className="flex items-center gap-1">
-                          <Users className="size-3.5" /> {g.members}
-                        </span>
-                      ),
-                    })
-                  }
+                  unread={g.unread}
+                  onClick={() => {
+                    if (g.unread) markRead(g.id)
+                    open({ channel: g.id, title: g.name })
+                  }}
                 />
               ))}
             </CardList>
@@ -154,8 +144,7 @@ export function ChatPanel({ onSay, onClose }: { onSay: (text: string) => void; o
                   art={<Initial name={t.name} color="#f5b301" />}
                   title={profName(t)}
                   meta={t.subject}
-                  last={last.get(`prof:${t.id}`)}
-                  onClick={() => open({ channel: `prof:${t.id}`, title: profName(t), sub: t.subject })}
+                  onClick={() => open({ channel: `prof:${t.id}`, title: profName(t) })}
                 />
               ))}
             </CardList>
@@ -180,8 +169,13 @@ function CardList({ empty, children }: { empty: string; children: ReactNode[] })
   )
 }
 
-/** A whole-card button: art, the name, a small meta, the last message under it and its time. */
-function ThreadCard({ art, title, meta, last, onClick }: { art: ReactNode; title: string; meta?: ReactNode; last?: TownChatPost; onClick: () => void }) {
+/**
+ * A whole-card button: art, the name and, for a group, the last message with its time (« 14:05 » today,
+ * « البارح », else the date) — unread like a messaging app: the time and the last line in bold teal, a count
+ * in a round badge.
+ */
+function ThreadCard({ art, title, meta, last, unread = 0, onClick }: { art: ReactNode; title: string; meta?: ReactNode; last?: TownChatPost; unread?: number; onClick: () => void }) {
+  const fresh = unread > 0
   return (
     <li>
       <button
@@ -195,18 +189,24 @@ function ThreadCard({ art, title, meta, last, onClick }: { art: ReactNode; title
             <span dir="auto" className="min-w-0 flex-1 truncate text-right text-[calc(8.4px*var(--ts))] font-black text-[#172e5b]">
               {title}
             </span>
-            {last && <span className="shrink-0 text-[calc(6.6px*var(--ts))] font-bold text-[#586989]/80">{ago(last.at)}</span>}
-          </span>
-          <span className="flex items-center gap-1.5 text-[calc(7px*var(--ts))] font-bold text-[#586989]">
-            {meta && <span className="shrink-0">{meta}</span>}
-            {meta && last && <span aria-hidden>·</span>}
             {last && (
-              <span dir="auto" className="min-w-0 truncate">
-                {last.authorId === "me" ? "انتَ: " : ""}
-                {last.text}
-              </span>
+              <span className={cn("shrink-0 text-[calc(6.6px*var(--ts))] tabular-nums", fresh ? "font-black text-[#0491a5]" : "font-bold text-[#586989]/80")}>{when(last.at)}</span>
             )}
           </span>
+          {(meta || last) && (
+            <span className="flex items-center gap-1.5 text-[calc(7px*var(--ts))] text-[#586989]">
+              {meta && <span className="shrink-0 font-bold">{meta}</span>}
+              {last && (
+                <span dir="auto" className={cn("min-w-0 flex-1 truncate text-right", fresh ? "font-black text-[#172e5b]" : "font-bold")}>
+                  {last.authorId === "me" ? "انتَ: " : `${last.authorName}: `}
+                  {last.text}
+                </span>
+              )}
+              {fresh && (
+                <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-[#0491a5] px-1.5 text-[calc(6.4px*var(--ts))] font-black text-white tabular-nums">{unread}</span>
+              )}
+            </span>
+          )}
         </span>
       </button>
     </li>
@@ -280,12 +280,14 @@ function Feed({ channel, onSay }: { channel: string; onSay: (text: string) => vo
   )
 }
 
-const ago = (iso: string) => {
-  const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000))
-  if (m < 1) return "توّا"
-  if (m < 60) return `قبل ${m} دق`
-  if (m < 1440) return `قبل ${Math.round(m / 60)} س`
-  return `قبل ${Math.round(m / 1440)} ي`
+// a thread's last time, as a messaging app: the clock today, « البارح » yesterday, else the date
+const when = (iso: string) => {
+  const d = new Date(iso)
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
+  const diff = Math.round((day(new Date()) - day(d)) / 86_400_000)
+  if (diff <= 0) return clock(iso)
+  if (diff === 1) return "البارح"
+  return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })
 }
 
 // a classmate's colour, picked from the brand's (teal, lime-deep, gold-deep, coral, navy-blue)

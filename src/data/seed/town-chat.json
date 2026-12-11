@@ -1,24 +1,143 @@
 {
   "groups": [
-    { "id": "tg-technique-classique", "name": "Technique classique", "members": 18 },
-    { "id": "tg-sciences-elite", "name": "Sciences — Élite", "members": 12 },
-    { "id": "tg-maths-intermediaire", "name": "Maths — Intermédiaire", "members": 24 },
-    { "id": "tg-groupe-soir", "name": "Groupe du soir", "members": 9 }
+    {
+      "id": "tg-technique-classique",
+      "name": "Technique classique",
+      "unread": 2
+    },
+    {
+      "id": "tg-sciences-elite",
+      "name": "Sciences — Élite",
+      "unread": 1
+    },
+    {
+      "id": "tg-maths-intermediaire",
+      "name": "Maths — Intermédiaire",
+      "unread": 0
+    },
+    {
+      "id": "tg-groupe-soir",
+      "name": "Groupe du soir",
+      "unread": 0
+    }
   ],
   "posts": [
-    { "id": "ta-1", "channel": "admin", "authorId": "admin", "authorName": "الإدارة", "authorRole": "admin", "text": "مرحبا بيك في وائل أكاديمي 👋 كان عندك أي سؤال على الاشتراك ولا الحصص، اكتبلنا هنا.", "ago": 2880 },
-    { "id": "ta-2", "channel": "admin", "authorId": "me", "authorName": "أنا", "authorRole": "student", "text": "عسلامة، الحصّة متاع الفيزياء نهار السبت باقية في وقتها؟", "ago": 180 },
-    { "id": "ta-3", "channel": "admin", "authorId": "admin", "authorName": "الإدارة", "authorRole": "admin", "text": "إيه، السبت على 10:00 كالعادة. بالتوفيق!", "ago": 165 },
-
-    { "id": "tg-1", "channel": "tg-technique-classique", "authorId": "s-youssef", "authorName": "يوسف", "authorRole": "student", "text": "شكون كمّل تمرين الميكانيك متاع البارح؟", "ago": 240 },
-    { "id": "tg-2", "channel": "tg-technique-classique", "authorId": "s-amira", "authorName": "أميرة", "authorRole": "student", "text": "أنا كمّلتو، السؤال 3 فيه حيلة: لازم تحوّل الوحدات قبل.", "ago": 220 },
-    { "id": "tg-3", "channel": "tg-technique-classique", "authorId": "t-mourad", "authorName": "مسيو مراد", "authorRole": "teacher", "text": "برافو أميرة 👏 نصلّحوه مع بعضنا في الحصّة الجاية.", "ago": 200 },
-    { "id": "tg-4", "channel": "tg-sciences-elite", "authorId": "s-sarra", "authorName": "سارة", "authorRole": "student", "text": "عملت ملخّص على الوراثة، نبعثهولكم؟", "ago": 75 },
-    { "id": "tg-5", "channel": "tg-sciences-elite", "authorId": "s-ines", "authorName": "إيناس", "authorRole": "student", "text": "إيه يعيشك 🙏", "ago": 70 },
-    { "id": "tg-6", "channel": "tg-maths-intermediaire", "authorId": "s-mohamed", "authorName": "محمّد", "authorRole": "student", "text": "شكون عندو باك 2024 رياضيات مصلّح؟", "ago": 300 },
-
-    { "id": "tp-1", "channel": "prof:t-karim", "authorId": "t-karim", "authorName": "مسيو كريم", "authorRole": "teacher", "text": "صباح الخير، ما تنساش تبعثلي الخدمة متاع الدوال الأسّية قبل الخميس.", "ago": 600 },
-    { "id": "tp-2", "channel": "prof:t-karim", "authorId": "me", "authorName": "أنا", "authorRole": "student", "text": "باهي مسيو، نبعثها غدوة إن شاء الله.", "ago": 540 },
-    { "id": "tp-3", "channel": "prof:t-leila", "authorId": "t-leila", "authorName": "مدام ليلى", "authorRole": "teacher", "text": "شفت الخدمة متاعك على الدارة RC، باهية برشا. ركّز على الوحدات في الجواب الأخير.", "ago": 1500 }
+    {
+      "id": "ta-1",
+      "channel": "admin",
+      "authorId": "admin",
+      "authorName": "الإدارة",
+      "authorRole": "admin",
+      "text": "مرحبا بيك في وائل أكاديمي 👋 كان عندك أي سؤال على الاشتراك ولا الحصص، اكتبلنا هنا.",
+      "ago": 2880
+    },
+    {
+      "id": "ta-2",
+      "channel": "admin",
+      "authorId": "me",
+      "authorName": "أنا",
+      "authorRole": "student",
+      "text": "عسلامة، الحصّة متاع الفيزياء نهار السبت باقية في وقتها؟",
+      "ago": 180
+    },
+    {
+      "id": "ta-3",
+      "channel": "admin",
+      "authorId": "admin",
+      "authorName": "الإدارة",
+      "authorRole": "admin",
+      "text": "إيه، السبت على 10:00 كالعادة. بالتوفيق!",
+      "ago": 165
+    },
+    {
+      "id": "tg-1",
+      "channel": "tg-technique-classique",
+      "authorId": "s-youssef",
+      "authorName": "يوسف",
+      "authorRole": "student",
+      "text": "شكون كمّل تمرين الميكانيك متاع البارح؟",
+      "ago": 240
+    },
+    {
+      "id": "tg-2",
+      "channel": "tg-technique-classique",
+      "authorId": "s-amira",
+      "authorName": "أميرة",
+      "authorRole": "student",
+      "text": "أنا كمّلتو، السؤال 3 فيه حيلة: لازم تحوّل الوحدات قبل.",
+      "ago": 220
+    },
+    {
+      "id": "tg-3",
+      "channel": "tg-technique-classique",
+      "authorId": "t-mourad",
+      "authorName": "مسيو مراد",
+      "authorRole": "teacher",
+      "text": "برافو أميرة 👏 نصلّحوه مع بعضنا في الحصّة الجاية.",
+      "ago": 200
+    },
+    {
+      "id": "tg-4",
+      "channel": "tg-sciences-elite",
+      "authorId": "s-sarra",
+      "authorName": "سارة",
+      "authorRole": "student",
+      "text": "عملت ملخّص على الوراثة، نبعثهولكم؟",
+      "ago": 75
+    },
+    {
+      "id": "tg-5",
+      "channel": "tg-sciences-elite",
+      "authorId": "s-ines",
+      "authorName": "إيناس",
+      "authorRole": "student",
+      "text": "إيه يعيشك 🙏",
+      "ago": 70
+    },
+    {
+      "id": "tg-6",
+      "channel": "tg-maths-intermediaire",
+      "authorId": "s-mohamed",
+      "authorName": "محمّد",
+      "authorRole": "student",
+      "text": "شكون عندو باك 2024 رياضيات مصلّح؟",
+      "ago": 1700
+    },
+    {
+      "id": "tp-1",
+      "channel": "prof:t-karim",
+      "authorId": "t-karim",
+      "authorName": "مسيو كريم",
+      "authorRole": "teacher",
+      "text": "صباح الخير، ما تنساش تبعثلي الخدمة متاع الدوال الأسّية قبل الخميس.",
+      "ago": 600
+    },
+    {
+      "id": "tp-2",
+      "channel": "prof:t-karim",
+      "authorId": "me",
+      "authorName": "أنا",
+      "authorRole": "student",
+      "text": "باهي مسيو، نبعثها غدوة إن شاء الله.",
+      "ago": 540
+    },
+    {
+      "id": "tp-3",
+      "channel": "prof:t-leila",
+      "authorId": "t-leila",
+      "authorName": "مدام ليلى",
+      "authorRole": "teacher",
+      "text": "شفت الخدمة متاعك على الدارة RC، باهية برشا. ركّز على الوحدات في الجواب الأخير.",
+      "ago": 1500
+    },
+    {
+      "id": "tg-7",
+      "channel": "tg-groupe-soir",
+      "authorId": "s-amira",
+      "authorName": "أميرة",
+      "authorRole": "student",
+      "text": "الحصّة الجاية نهار الإثنين على 18:30.",
+      "ago": 4400
+    }
   ]
 }

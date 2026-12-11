@@ -863,5 +863,6 @@ export interface TownChatPost {
 export interface TownChatGroup {
   id: Id
   name: string
-  members: number
+  /** Messages the student hasn't read yet — cleared when they open the group. */
+  unread: number
 }
