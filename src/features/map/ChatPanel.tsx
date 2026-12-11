@@ -256,7 +256,7 @@ function Feed({ channel, onSay }: { channel: string; onSay: (text: string) => vo
           </div>
         )}
         {posts.map((p) => (
-          <Message key={p.id} p={p} />
+          <Message key={p.id} p={p} showName={channel.startsWith("tg-")} />
         ))}
       </div>
 
@@ -300,10 +300,17 @@ function Initial({ name, color }: { name: string; color: string }) {
   )
 }
 
-function Message({ p }: { p: TownChatPost }) {
+// the message's clock time, as a messaging app (« 14:05 »)
+const clock = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+
+/**
+ * One message, as in every messaging app: mine on the RIGHT (teal), the others on the LEFT (white, their avatar
+ * beside, their name over it in a group); the time sits inside the bubble at its bottom LEFT, small, like WhatsApp.
+ */
+function Message({ p, showName }: { p: TownChatPost; showName: boolean }) {
   const mine = p.authorId === "me"
   return (
-    <article className={cn("flex items-start gap-2", mine && "flex-row-reverse")}>
+    <article dir="ltr" className={cn("flex items-end gap-2", mine ? "justify-end" : "justify-start")}>
       {!mine &&
         (p.authorRole === "admin" ? (
           <span className="size-9 shrink-0 overflow-hidden rounded-full border-2 border-[#172e5b] bg-[#cfeef5]">
@@ -312,27 +319,22 @@ function Message({ p }: { p: TownChatPost }) {
         ) : (
           <Initial name={p.authorName} color={p.authorRole === "teacher" ? "#f5b301" : tintOf(p.authorId)} />
         ))}
-      <div className={cn("min-w-0 max-w-[85%]", mine && "flex flex-col items-end")}>
-        <p className={cn("mb-0.5 flex items-center gap-1.5 text-[calc(7px*var(--ts))] font-black", mine && "flex-row-reverse")}>
-          <span className="text-[#172e5b]">{mine ? "انتَ" : p.authorName}</span>
-          {p.authorRole === "teacher" && <Badge className="bg-[#f5b301]">أستاذ</Badge>}
-          {p.authorRole === "admin" && <Badge className="bg-[#0491a5]">وائل أكاديمي ✓</Badge>}
-          <span className="font-bold text-[#586989]/80">{ago(p.at)}</span>
-        </p>
-        <p
-          dir="auto"
-          className={cn(
-            "whitespace-pre-wrap break-words rounded-[14px] border-2 px-3 py-2 text-[calc(8px*var(--ts))] font-bold leading-relaxed",
-            mine ? "rounded-se-[4px] border-[#172e5b] bg-[#0491a5] text-white" : "rounded-ss-[4px] border-[#172e5b]/15 bg-white text-[#172e5b]",
-          )}
-        >
+      <div
+        className={cn(
+          "min-w-[84px] max-w-[80%] rounded-[14px] border-2 px-3 pb-1 pt-2",
+          mine ? "rounded-br-[4px] border-[#172e5b] bg-[#0491a5] text-white" : "rounded-bl-[4px] border-[#172e5b]/15 bg-white text-[#172e5b]",
+        )}
+      >
+        {!mine && showName && (
+          <p dir="rtl" className="mb-0.5 text-right text-[calc(7px*var(--ts))] font-black" style={{ color: p.authorRole === "teacher" ? "#c98a00" : tintOf(p.authorId) }}>
+            {p.authorName}
+          </p>
+        )}
+        <p dir="auto" className="whitespace-pre-wrap break-words text-right text-[calc(8px*var(--ts))] font-bold leading-relaxed">
           {p.text}
         </p>
+        <p className={cn("mt-0.5 text-left text-[calc(6.4px*var(--ts))] font-bold tabular-nums", mine ? "text-white/75" : "text-[#586989]/80")}>{clock(p.at)}</p>
       </div>
     </article>
   )
-}
-
-function Badge({ className, children }: { className: string; children: ReactNode }) {
-  return <span className={cn("rounded-full px-1.5 py-px text-[calc(6px*var(--ts))] text-white", className)}>{children}</span>
 }

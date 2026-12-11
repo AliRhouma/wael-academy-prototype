@@ -3,7 +3,7 @@
 > **The single source of truth for what this project is building.** Every feature we want, where it lives, and how far it got.
 > **Rule for every session:** after you add, change or remove a feature, update this file (status, notes, changelog — each changelog line ends with `— *session: <session name>*`), then run `npm run features:html` to refresh the readable copy `docs/features.html`.
 
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-11
 
 ## How to read this file
 
@@ -228,6 +228,7 @@ Where each feature exists: the **HTML prototype** (`docs/next-update/prototype-*
 
 Newest first. One line per change: date — what changed — where — *session: name of the Claude session that made it*.
 
+- **2026-12-11** — Town chat messages laid out like a messaging app: mine on the RIGHT (teal), the others on the LEFT with their avatar; the « وائل أكاديمي ✓ » / « أستاذ » badges and the « قبل 3 س » line above the bubble are gone; the time (« 14:05 ») sits inside the bubble at its bottom left, small, like WhatsApp; in a group the sender's name tops their bubble in their colour. (`ChatPanel.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-10** — A chapter can have its own room: « Le condensateur » (physics, every bac section) now opens on وائل INSIDE a capacitor — a new Scenario room (Nano Banana 3, the physics lab as reference, ≈26 CU): the + plate (red) and the − plate (blue) facing each other, the electric field glowing between them, the voltmeter and a giant capacitor at the back, the lit floor in the middle for وائل. It shows on the chapter's room and behind its videos / PDF lists. Rooms are found by the chapter's name (`chapter_<slug>.webp` in `src/assets/towers-inside/`); a chapter without one keeps its tower's lab. (`TowerInside.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-10** — Tower rooms: picking a chapter in the « دروس » list now goes through the sky — the clouds of the tower's entrance (`CloudGate`) close over the room, the chapter's room is set behind them, and they part on it (≈1.8 s), instead of the abrupt cut. (`TowerInside.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-10** — Game video player: the row under the video (« التالي », the title, « تمرين مصلّح · n/N ») is removed — the video alone on the left, bigger; the playlist on the right is how to change video. (`GameVideoPlayer.tsx`) — *session: Wael Academy – Madina town prototype*
