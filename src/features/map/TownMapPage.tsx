@@ -20,6 +20,7 @@ import { TowerInside } from "./TowerInside"
 import { GameHud } from "./GameHud"
 import { StudyPanel } from "./StudyPanel"
 import { ChatPanel } from "./ChatPanel"
+import { ProfilePanel } from "./ProfilePanel"
 import "./map.css"
 
 /**
@@ -120,6 +121,7 @@ export default function TownMapPage({
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [studyOpen, setStudyOpen] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
   const selIdRef = useRef(selectedId)
   selIdRef.current = selectedId
   /** The game app's direct drag: where on the tower it was grabbed, where it is now, whether it left its tile. */
@@ -565,6 +567,10 @@ export default function TownMapPage({
             setSelectedId(null)
             setChatOpen(true)
           }}
+          onProfile={() => {
+            setSelectedId(null)
+            setProfileOpen(true)
+          }}
         />
       )}
 
@@ -583,6 +589,9 @@ export default function TownMapPage({
 
       {/* « الشات »: the administration, study groups and teachers, over the left of the town */}
       {framed && chatOpen && !enterB && <ChatPanel onSay={say} onClose={() => setChatOpen(false)} />}
+
+      {/* the avatar: the student's profile and settings, a window over the town */}
+      {framed && profileOpen && !enterB && <ProfilePanel level={townLevel} yearId={year} onSay={say} onClose={() => setProfileOpen(false)} />}
 
       {/* the game app: no card — the selected tower's name and its two actions, bottom centre */}
       {framed && selected && !moving && !editing && (

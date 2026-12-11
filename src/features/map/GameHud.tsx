@@ -30,7 +30,7 @@ import starIcon from "@/assets/hud/star.webp"
  * Colours on painted art are literals of the light theme (navy #172e5b, deep teal #0b2d3a, gold #f5b301,
  * teal #0491a5): the town never flips to dark, so neither does its HUD.
  */
-export function GameHud({ level, onSoon, onBuild, onStudy, onChat }: { level: number; onSoon: (what: string) => void; onBuild: () => void; onStudy: () => void; onChat: () => void }) {
+export function GameHud({ level, onSoon, onBuild, onStudy, onChat, onProfile }: { level: number; onSoon: (what: string) => void; onBuild: () => void; onStudy: () => void; onChat: () => void; onProfile: () => void }) {
   const user = useAuth((s) => s.currentUser)
   const name = user?.name?.split(" ")[0] ?? "ضيف"
   const soon = (what: string) => () => {
@@ -42,7 +42,10 @@ export function GameHud({ level, onSoon, onBuild, onStudy, onChat }: { level: nu
       {/* top left: avatar + name, then trophy and chat */}
       <div className="absolute flex flex-col items-start gap-2.5" style={{ left: "calc(var(--gs-left) + 10px)", top: "calc(var(--gs-top) + 6px)" }}>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={soon("بروفيلك")} aria-label="بروفيلي" className={cn(square, "relative size-14 overflow-visible p-[3px]")}>
+          <button type="button" onClick={() => {
+              sfx("open")
+              onProfile()
+            }} aria-label="بروفيلي" className={cn(square, "relative size-14 overflow-visible p-[3px]")}>
             <img src={avatarArt} alt="" draggable={false} className="size-full select-none rounded-[8px] object-cover" />
             {/* the level, on a 3D star at the corner */}
             <span className="absolute -left-2.5 -top-2.5 grid size-8 place-items-center">
