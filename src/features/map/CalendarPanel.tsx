@@ -203,12 +203,9 @@ export function CalendarPanel({ yearId, onSay, onClose }: { yearId: string; onSa
             })}
           </div>
 
-          {/* the count, then the legend */}
+          {/* the count, then the one state a colour can't tell by itself: put off */}
           <p className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-[calc(6.8px*var(--ts))] font-bold text-[#586989]">
             <span className="font-black text-[#172e5b]">{count === 0 ? `ما فمّا حتّى حصّة في ${MONTHS[month.getMonth()]}` : `${count} حصّة في ${MONTHS[month.getMonth()]}`}</span>
-            <Dot className="bg-[#e0584a]" /> مباشر
-            <Dot className="bg-[#172e5b]" /> جاية
-            <Dot className="bg-[#172e5b]/25" /> انتهت
             <Dot className="bg-[#e0584a]/40" /> تأجّلت / تلغات
           </p>
         </div>
