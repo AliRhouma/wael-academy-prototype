@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 import { sfx } from "@/features/student-v2/sound"
 import { useAuth } from "@/stores/useAuth"
+import { useGuestProfile } from "./guestProfile"
 import waelCoin from "@/assets/ui/wael_coin.webp"
 import avatarArt from "@/assets/hud/avatar.webp"
 import shopIcon from "@/assets/hud/shop.webp"
@@ -32,7 +33,8 @@ import starIcon from "@/assets/hud/star.webp"
  */
 export function GameHud({ level, onSoon, onBuild, onStudy, onChat, onProfile }: { level: number; onSoon: (what: string) => void; onBuild: () => void; onStudy: () => void; onChat: () => void; onProfile: () => void }) {
   const user = useAuth((s) => s.currentUser)
-  const name = user?.name?.split(" ")[0] ?? "علي"
+  const guest = useGuestProfile((s) => s.profile.name)
+  const name = (user?.name ?? guest).split(" ")[0]
   const soon = (what: string) => () => {
     sfx("open")
     onSoon(what)

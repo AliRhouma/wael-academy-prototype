@@ -1,8 +1,10 @@
 import { useState, type ReactNode } from "react"
-import { Bell, BellRing, Check, Lock, X } from "lucide-react"
+import { Bell, BellRing, Check, Lock, Pencil, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { sfx } from "@/features/student-v2/sound"
 import { useAuth } from "@/stores/useAuth"
+import { useData } from "@/stores/useData"
+import { useGuestProfile, type GameProfile } from "./guestProfile"
 import { yearById, yearLabel } from "@/features/mobilegame/onboarding/flow"
 import avatarArt from "@/assets/hud/avatar.webp"
 import starIcon from "@/assets/hud/star.webp"
@@ -39,6 +41,23 @@ const lime =
 export function ProfilePanel({ level, yearId, onSay, onClose }: { level: number; yearId: string; onSay: (text: string) => void; onClose: () => void }) {
   const [tab, setTab] = useState<Tab>("profile")
   const user = useAuth((s) => s.currentUser)
+  const signInAs = useAuth((s) => s.signInAs)
+  const updateUser = useData((s) => s.updateUser)
+  const guest = useGuestProfile((s) => s.profile)
+  const saveGuest = useGuestProfile((s) => s.save)
+  // the signed-in account's details, else the demo profile's
+  const profile: GameProfile = user
+    ? { name: user.name, phone: user.phone, email: user.email, school: user.school, city: user.city, town: user.town }
+    : guest
+  const save = (p: GameProfile) => {
+    if (user) {
+      const patch = { name: p.name, phone: p.phone ?? user.phone, email: p.email, school: p.school, city: p.city, town: p.town }
+      updateUser(user.id, patch)
+      signInAs({ ...user, ...patch })
+    } else saveGuest(p)
+    sfx("success")
+    onSay("تسجّلت المعلومات ✓")
+  }
   const pick = (t: Tab) => {
     if (t === tab) return
     sfx("toggle-on")
@@ -81,19 +100,7 @@ export function ProfilePanel({ level, yearId, onSay, onClose }: { level: number;
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-[14px] rounded-tl-none border-2 border-[#172e5b] bg-[#fbf3e4] text-[#172e5b] [scrollbar-width:thin]">
           {tab === "profile" ? (
-            <ProfileTab
-              name={user?.name ?? "علي"}
-              level={level}
-              rows={[
-                ["الاسم الكامل", user?.name ?? "علي"],
-                ["الرقم", user?.phone ? <bdi dir="ltr">{user.phone}</bdi> : undefined],
-                ["الإيميل", user?.email ? <bdi dir="ltr">{user.email}</bdi> : undefined],
-                ["العام", year],
-                ["المدرسة", user?.school],
-                ["المدينة", user?.city],
-                ["المنطقة", user?.town],
-              ]}
-            />
+            <ProfileTab profile={profile} year={year} level={level} onSave={save} />
           ) : (
             <SettingsTab year={year} onSay={onSay} />
           )}
@@ -105,7 +112,32 @@ export function ProfilePanel({ level, yearId, onSay, onClose }: { level: number;
 
 /* ------------------------------------------------------------- profile */
 
-function ProfileTab({ name, level, rows }: { name: string; level: number; rows: [string, ReactNode][] }) {
+const FIELDS: { key: keyof GameProfile; label: string; ltr?: boolean; type?: string }[] = [
+  { key: "name", label: "الاسم الكامل" },
+  { key: "phone", label: "الرقم", ltr: true, type: "tel" },
+  { key: "email", label: "الإيميل", ltr: true, type: "email" },
+  { key: "school", label: "المدرسة" },
+  { key: "city", label: "المدينة" },
+  { key: "town", label: "المنطقة" },
+]
+
+/**
+ * The student's card: the band (avatar, level, name), then « المعلومات الشخصية ». « عدّل » turns the fields
+ * into inputs (the year stays: the class is locked, see the settings); « سجّل » saves, « إلغاء » drops the edit.
+ */
+function ProfileTab({ profile, year, level, onSave }: { profile: GameProfile; year: string; level: number; onSave: (p: GameProfile) => void }) {
+  const [draft, setDraft] = useState<GameProfile | null>(null)
+  const editing = draft !== null
+  const set = (k: keyof GameProfile, v: string) => setDraft((d) => (d ? { ...d, [k]: v } : d))
+  const valid = !draft || draft.name.trim().length >= 2
+  const commit = () => {
+    if (!draft || !valid) return
+    const clean = Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, typeof v === "string" ? v.trim() || undefined : v])) as GameProfile
+    onSave({ ...clean, name: draft.name.trim() })
+    setDraft(null)
+  }
+  const show = (k: keyof GameProfile) => profile[k]
+
   return (
     <div className="flex flex-col gap-3 p-3">
       {/* who: the 3D avatar with the town level on its star, the name */}
@@ -118,25 +150,73 @@ function ProfileTab({ name, level, rows }: { name: string; level: number; rows: 
             <span className="relative text-[calc(7.4px*var(--ts))] font-black tabular-nums text-white [-webkit-text-stroke:2.5px_#172e5b] [paint-order:stroke_fill]">{level}</span>
           </span>
         </span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p dir="auto" className="truncate text-right text-[calc(11px*var(--ts))] font-black [-webkit-text-stroke:3px_#172e5b] [paint-order:stroke_fill]">
-            {name}
+            {profile.name}
           </p>
           <p className="text-[calc(7.4px*var(--ts))] font-bold text-white/85">مستوى المدينة {level}</p>
         </div>
       </div>
 
-      <h3 className="px-1 text-[calc(8.6px*var(--ts))] font-black">المعلومات الشخصية</h3>
+      <div className="flex items-center gap-2 px-1">
+        <h3 className="flex-1 text-[calc(8.6px*var(--ts))] font-black">المعلومات الشخصية</h3>
+        {editing ? (
+          <>
+            <button
+              type="button"
+              data-uisfx="cancel"
+              onClick={() => setDraft(null)}
+              className="h-10 rounded-[10px] border-2 border-[#172e5b] bg-white px-4 text-[calc(7.8px*var(--ts))] font-black transition-transform active:scale-95"
+            >
+              إلغاء
+            </button>
+            <button type="button" onClick={commit} disabled={!valid} className={cn(lime, "h-10")}>
+              <Check className="size-5 text-[#172e5b]" strokeWidth={3} /> سجّل
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            data-uisfx="open"
+            onClick={() => setDraft({ ...profile })}
+            className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border-2 border-[#172e5b] bg-white px-4 text-[calc(7.8px*var(--ts))] font-black transition-transform active:scale-95"
+          >
+            <Pencil className="size-4" strokeWidth={2.6} /> عدّل
+          </button>
+        )}
+      </div>
+
       <dl className="grid grid-cols-2 gap-2">
-        {rows.map(([label, value]) => (
-          <div key={label} className="rounded-[12px] border-2 border-[#172e5b]/12 bg-white px-3 py-2">
-            <dt className="text-[calc(6.8px*var(--ts))] font-bold text-[#586989]">{label}</dt>
-            <dd dir="auto" className={cn("truncate text-right text-[calc(8.4px*var(--ts))] font-black", !value && "text-[#586989]/60")}>
-              {value || "—"}
+        {FIELDS.map((f) => (
+          <div key={f.key} className={cn("rounded-[12px] border-2 bg-white px-3 py-2", editing ? "border-[#0491a5]/40" : "border-[#172e5b]/12")}>
+            <dt className="text-[calc(6.8px*var(--ts))] font-bold text-[#586989]">{f.label}</dt>
+            <dd>
+              {editing ? (
+                <input
+                  type={f.type ?? "text"}
+                  dir={f.ltr ? "ltr" : "auto"}
+                  value={draft?.[f.key] ?? ""}
+                  onChange={(e) => set(f.key, e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && commit()}
+                  placeholder="—"
+                  className="mt-0.5 h-8 w-full rounded-[8px] border-2 border-[#172e5b]/15 bg-[#fbf3e4] px-2 text-right text-[calc(8px*var(--ts))] font-black outline-none focus:border-[#0491a5]"
+                />
+              ) : (
+                <p dir={f.ltr ? "ltr" : "auto"} className={cn("truncate text-right text-[calc(8.4px*var(--ts))] font-black", !show(f.key) && "text-[#586989]/60")}>
+                  {show(f.key) || "—"}
+                </p>
+              )}
             </dd>
           </div>
         ))}
+        <div className="rounded-[12px] border-2 border-[#172e5b]/12 bg-white px-3 py-2">
+          <dt className="flex items-center gap-1 text-[calc(6.8px*var(--ts))] font-bold text-[#586989]">
+            العام {editing && <Lock className="size-3" />}
+          </dt>
+          <dd className="truncate text-right text-[calc(8.4px*var(--ts))] font-black">{year}</dd>
+        </div>
       </dl>
+      {editing && !valid && <p className="px-1 text-[calc(7px*var(--ts))] font-bold text-[#e0584a]">الاسم لازم يكون فيه زوز حروف على الأقل.</p>}
     </div>
   )
 }
