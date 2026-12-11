@@ -31,7 +31,7 @@ import starIcon from "@/assets/hud/star.webp"
  * Colours on painted art are literals of the light theme (navy #172e5b, deep teal #0b2d3a, gold #f5b301,
  * teal #0491a5): the town never flips to dark, so neither does its HUD.
  */
-export function GameHud({ level, onSoon, onBuild, onStudy, onChat, onProfile }: { level: number; onSoon: (what: string) => void; onBuild: () => void; onStudy: () => void; onChat: () => void; onProfile: () => void }) {
+export function GameHud({ level, onSoon, onBuild, onStudy, onChat, onProfile, onCalendar }: { level: number; onSoon: (what: string) => void; onBuild: () => void; onStudy: () => void; onChat: () => void; onProfile: () => void; onCalendar: () => void }) {
   const user = useAuth((s) => s.currentUser)
   const guest = useGuestProfile((s) => s.profile.name)
   const name = (user?.name ?? guest).split(" ")[0]
@@ -102,7 +102,10 @@ export function GameHud({ level, onSoon, onBuild, onStudy, onChat, onProfile }: 
         />
         {/* the dark tray of the reference, its small buttons side by side with a divider */}
         <div className="pointer-events-auto flex items-center rounded-[12px] border-2 border-[#172e5b] bg-[#0b2d3a]/85 p-1.5 shadow-[inset_0_2px_0_rgb(255_255_255/.12)]">
-          <IconSquare icon={calendarIcon} label="الرزنامة" onClick={soon("الرزنامة")} size="xs" />
+          <IconSquare icon={calendarIcon} label="الرزنامة" onClick={() => {
+            sfx("open")
+            onCalendar()
+          }} size="xs" />
           <span aria-hidden className="mx-1.5 h-9 w-0.5 rounded-full bg-white/20" />
           <IconSquare icon={recordingsIcon} label="التسجيلات" onClick={soon("التسجيلات")} size="xs" />
         </div>

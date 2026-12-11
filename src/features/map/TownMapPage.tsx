@@ -23,6 +23,7 @@ import { ChatPanel } from "./ChatPanel"
 import enterIcon from "@/assets/hud/enter.webp"
 import buildIcon from "@/assets/hud/build.webp"
 import { ProfilePanel } from "./ProfilePanel"
+import { CalendarPanel } from "./CalendarPanel"
 import "./map.css"
 
 /**
@@ -124,6 +125,7 @@ export default function TownMapPage({
   const [studyOpen, setStudyOpen] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [calendarOpen, setCalendarOpen] = useState(false)
   const selIdRef = useRef(selectedId)
   selIdRef.current = selectedId
   /** The game app's direct drag: where on the tower it was grabbed, where it is now, whether it left its tile. */
@@ -573,6 +575,10 @@ export default function TownMapPage({
             setSelectedId(null)
             setProfileOpen(true)
           }}
+          onCalendar={() => {
+            setSelectedId(null)
+            setCalendarOpen(true)
+          }}
         />
       )}
 
@@ -594,6 +600,9 @@ export default function TownMapPage({
 
       {/* the avatar: the student's profile and settings, a window over the town */}
       {framed && profileOpen && !enterB && <ProfilePanel level={townLevel} yearId={year} onSay={say} onClose={() => setProfileOpen(false)} />}
+
+      {/* the calendar button: the month's séances */}
+      {framed && calendarOpen && !enterB && <CalendarPanel yearId={year} onSay={say} onClose={() => setCalendarOpen(false)} />}
 
       {/* the game app: no card — the selected tower's name and its two actions, bottom centre */}
       {framed && selected && !moving && !editing && (

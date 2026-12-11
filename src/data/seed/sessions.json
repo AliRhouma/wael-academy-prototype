@@ -2398,5 +2398,1012 @@
     ],
     "teacherId": "t-nabil",
     "room": "قاعة A1"
+  },
+  {
+    "id": "ses-w-20261130",
+    "title": "حصّة العربية",
+    "academicYear": "2026/2027",
+    "date": "2026-11-30",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-arabe"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-hedi",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261202",
+    "title": "Séance de maths",
+    "academicYear": "2026/2027",
+    "date": "2026-12-02",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-karim",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261204",
+    "title": "Séance d'informatique",
+    "academicYear": "2026/2027",
+    "date": "2026-12-04",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-informatique"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-karim",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261205",
+    "title": "Séance de physique",
+    "academicYear": "2026/2027",
+    "date": "2026-12-05",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-sciences-physiques"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-mourad",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261206",
+    "title": "Séance de SVT",
+    "academicYear": "2026/2027",
+    "date": "2026-12-06",
+    "startTime": "17:00",
+    "endTime": "18:30",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-sciences-de-la-vie-et-de-la-terre"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-amel",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261207",
+    "title": "حصّة الفلسفة",
+    "academicYear": "2026/2027",
+    "date": "2026-12-07",
+    "startTime": "20:00",
+    "endTime": "21:30",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-philosophie"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-hedi",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261209",
+    "title": "Séance de maths",
+    "academicYear": "2026/2027",
+    "date": "2026-12-09",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-karim",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261210",
+    "title": "English session",
+    "academicYear": "2026/2027",
+    "date": "2026-12-10",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-anglais"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-nabil",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261211",
+    "title": "Séance de français",
+    "academicYear": "2026/2027",
+    "date": "2026-12-11",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-francais"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-sonia",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261214",
+    "title": "حصّة العربية",
+    "academicYear": "2026/2027",
+    "date": "2026-12-14",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-arabe"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-hedi",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261216",
+    "title": "Séance de maths",
+    "academicYear": "2026/2027",
+    "date": "2026-12-16",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-karim",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261218",
+    "title": "Séance d'informatique",
+    "academicYear": "2026/2027",
+    "date": "2026-12-18",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-informatique"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-karim",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261219",
+    "title": "Séance de physique",
+    "academicYear": "2026/2027",
+    "date": "2026-12-19",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-sciences-physiques"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-mourad",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261220",
+    "title": "Séance de SVT",
+    "academicYear": "2026/2027",
+    "date": "2026-12-20",
+    "startTime": "17:00",
+    "endTime": "18:30",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-sciences-de-la-vie-et-de-la-terre"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-amel",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261221",
+    "title": "حصّة الفلسفة",
+    "academicYear": "2026/2027",
+    "date": "2026-12-21",
+    "startTime": "20:00",
+    "endTime": "21:30",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-philosophie"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-hedi",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261223",
+    "title": "Séance de maths",
+    "academicYear": "2026/2027",
+    "date": "2026-12-23",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-karim",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261224",
+    "title": "English session",
+    "academicYear": "2026/2027",
+    "date": "2026-12-24",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-anglais"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-nabil",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261225",
+    "title": "Séance de français",
+    "academicYear": "2026/2027",
+    "date": "2026-12-25",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-francais"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-sonia",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261226",
+    "title": "Séance de physique",
+    "academicYear": "2026/2027",
+    "date": "2026-12-26",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-sciences-physiques"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-mourad",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261227",
+    "title": "Séance de SVT",
+    "academicYear": "2026/2027",
+    "date": "2026-12-27",
+    "startTime": "17:00",
+    "endTime": "18:30",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-sciences-de-la-vie-et-de-la-terre"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-amel",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261228",
+    "title": "حصّة العربية",
+    "academicYear": "2026/2027",
+    "date": "2026-12-28",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-arabe"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-hedi",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20261230",
+    "title": "Séance de maths",
+    "academicYear": "2026/2027",
+    "date": "2026-12-30",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-karim",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270101",
+    "title": "Séance d'informatique",
+    "academicYear": "2026/2027",
+    "date": "2027-01-01",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-informatique"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-karim",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270102",
+    "title": "Séance de physique",
+    "academicYear": "2026/2027",
+    "date": "2027-01-02",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-sciences-physiques"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-mourad",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270103",
+    "title": "Séance de SVT",
+    "academicYear": "2026/2027",
+    "date": "2027-01-03",
+    "startTime": "17:00",
+    "endTime": "18:30",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-sciences-de-la-vie-et-de-la-terre"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-amel",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270104",
+    "title": "حصّة الفلسفة",
+    "academicYear": "2026/2027",
+    "date": "2027-01-04",
+    "startTime": "20:00",
+    "endTime": "21:30",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-philosophie"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-hedi",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270106",
+    "title": "Séance de maths",
+    "academicYear": "2026/2027",
+    "date": "2027-01-06",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-karim",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270107",
+    "title": "English session",
+    "academicYear": "2026/2027",
+    "date": "2027-01-07",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-anglais"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-nabil",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270108",
+    "title": "Séance de français",
+    "academicYear": "2026/2027",
+    "date": "2027-01-08",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-francais"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-sonia",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270109",
+    "title": "Séance de physique",
+    "academicYear": "2026/2027",
+    "date": "2027-01-09",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-sciences-physiques"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-mourad",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270110",
+    "title": "Séance de SVT",
+    "academicYear": "2026/2027",
+    "date": "2027-01-10",
+    "startTime": "17:00",
+    "endTime": "18:30",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-sciences-de-la-vie-et-de-la-terre"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-amel",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270111",
+    "title": "حصّة العربية",
+    "academicYear": "2026/2027",
+    "date": "2027-01-11",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-arabe"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-hedi",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270113",
+    "title": "Séance de maths",
+    "academicYear": "2026/2027",
+    "date": "2027-01-13",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-karim",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270115",
+    "title": "Séance d'informatique",
+    "academicYear": "2026/2027",
+    "date": "2027-01-15",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-informatique"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-karim",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270116",
+    "title": "Séance de physique",
+    "academicYear": "2026/2027",
+    "date": "2027-01-16",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-sciences-physiques"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-mourad",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270117",
+    "title": "Séance de SVT",
+    "academicYear": "2026/2027",
+    "date": "2027-01-17",
+    "startTime": "17:00",
+    "endTime": "18:30",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-sciences-de-la-vie-et-de-la-terre"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-amel",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270118",
+    "title": "حصّة الفلسفة",
+    "academicYear": "2026/2027",
+    "date": "2027-01-18",
+    "startTime": "20:00",
+    "endTime": "21:30",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-philosophie"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-hedi",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270120",
+    "title": "Séance de maths",
+    "academicYear": "2026/2027",
+    "date": "2027-01-20",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-karim",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270121",
+    "title": "English session",
+    "academicYear": "2026/2027",
+    "date": "2027-01-21",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-anglais"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-nabil",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270122",
+    "title": "Séance de français",
+    "academicYear": "2026/2027",
+    "date": "2027-01-22",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-francais"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-sonia",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270123",
+    "title": "Séance de physique",
+    "academicYear": "2026/2027",
+    "date": "2027-01-23",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-sciences-physiques"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-mourad",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270124",
+    "title": "Séance de SVT",
+    "academicYear": "2026/2027",
+    "date": "2027-01-24",
+    "startTime": "17:00",
+    "endTime": "18:30",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-sciences-de-la-vie-et-de-la-terre"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-amel",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270125",
+    "title": "حصّة العربية",
+    "academicYear": "2026/2027",
+    "date": "2027-01-25",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-arabe"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-hedi",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270127",
+    "title": "Séance de maths",
+    "academicYear": "2026/2027",
+    "date": "2027-01-27",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-karim",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270129",
+    "title": "Séance d'informatique",
+    "academicYear": "2026/2027",
+    "date": "2027-01-29",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-informatique"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-karim",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270130",
+    "title": "Séance de physique",
+    "academicYear": "2026/2027",
+    "date": "2027-01-30",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-sciences-physiques"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-mourad",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270131",
+    "title": "Séance de SVT",
+    "academicYear": "2026/2027",
+    "date": "2027-01-31",
+    "startTime": "17:00",
+    "endTime": "18:30",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-sciences-de-la-vie-et-de-la-terre"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-amel",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270201",
+    "title": "حصّة الفلسفة",
+    "academicYear": "2026/2027",
+    "date": "2027-02-01",
+    "startTime": "20:00",
+    "endTime": "21:30",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-philosophie"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-hedi",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270203",
+    "title": "Séance de maths",
+    "academicYear": "2026/2027",
+    "date": "2027-02-03",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-mathematiques"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-karim",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270204",
+    "title": "English session",
+    "academicYear": "2026/2027",
+    "date": "2027-02-04",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-anglais"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-nabil",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270205",
+    "title": "Séance de français",
+    "academicYear": "2026/2027",
+    "date": "2027-02-05",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-francais"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-sonia",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270206",
+    "title": "Séance de physique",
+    "academicYear": "2026/2027",
+    "date": "2027-02-06",
+    "startTime": "19:30",
+    "endTime": "21:00",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-sciences-physiques"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-mourad",
+    "room": "En ligne"
+  },
+  {
+    "id": "ses-w-20270207",
+    "title": "Séance de SVT",
+    "academicYear": "2026/2027",
+    "date": "2027-02-07",
+    "startTime": "17:00",
+    "endTime": "18:30",
+    "yearIds": [
+      "y-bac-sci"
+    ],
+    "subjectIds": [
+      "subj-bac-sci-sciences-de-la-vie-et-de-la-terre"
+    ],
+    "groupIds": [
+      "g-bacsci-renfort"
+    ],
+    "teacherId": "t-amel",
+    "room": "En ligne"
   }
 ]
