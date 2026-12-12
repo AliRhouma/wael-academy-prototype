@@ -42,8 +42,6 @@ export const MAP_N = SRC_N + INS_X.length
  */
 export type TownShape = "island" | "planet" | "flat"
 
-/** The flat town's front border: rows of real trees outside the grid (the canopy texture does the rest). */
-const FLAT_BAND = 2
 
 /**
  * The flat town is the game's: a bare square of grass, bigger than the hand-drawn town, with only the
@@ -436,22 +434,11 @@ export interface TownLayout {
   props: Prop[]
 }
 
-/** The flat town's ground: all grass, its border trees outside the grid (see `FLAT_BAND`). */
+/** The flat town's ground: all grass, no border — the grass runs on past the grid (`Space.tsx`'s endless field). */
 function buildFlat(): TownLayout {
   const n = FLAT_N
   const ground: Ground[][] = Array.from({ length: n }, () => Array.from({ length: n }, () => "grass" as Ground))
-  const props: Prop[] = []
-  // the field's two FRONT edges get real trees outside the grid: they stand in front of the grass and hide
-  // where the forest texture (drawn under everything) meets it; the back edges need none
-  for (let gy = -FLAT_BAND; gy < n + FLAT_BAND; gy++)
-    for (let gx = -FLAT_BAND; gx < n + FLAT_BAND; gx++) {
-      if (gx < n && gy < n) continue // the field itself, or behind it
-      const r1 = hash(gx + 97, gy + 97, 1)
-      const r2 = hash(gx + 97, gy + 97, 2)
-      const kind: PropKind = r1 < 0.22 ? "pine" : "tree"
-      props.push({ id: `fb-${gx}-${gy}`, kind, gx, gy, dx: (r2 - 0.5) * 0.4, dy: (hash(gx + 97, gy + 97, 3) - 0.5) * 0.4, scale: 0.95 + r1 * 0.35, variant: Math.floor(r2 * 3) })
-    }
-  return { ground, props }
+  return { ground, props: [] }
 }
 
 function build(shape: TownShape): TownLayout {

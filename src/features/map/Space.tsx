@@ -1,10 +1,9 @@
 import { memo } from "react"
-import { hash, round, TILE_H } from "./iso"
+import { HALF_H, HALF_W, hash, iso, round, TILE_H } from "./iso"
 import { C } from "./palette"
 import { PLANET_PX } from "./Ground"
 import { WORLDS } from "./TownMap"
 import { TOWNS, type TownShape } from "./townLayout"
-import forestCanopy from "@/assets/town/forest_canopy.webp"
 
 /**
  * The space the town floats in: a finite field of stars, a few soft nebulae,
@@ -25,11 +24,14 @@ function spaceAround(world: Rect): Rect {
   const H = world.maxY - world.minY
   return { minX: world.minX - W * 1.1, maxX: world.maxX + W * 1.1, minY: world.minY - H * 1.3, maxY: world.maxY + H * 1.3 }
 }
-/** The flat town: a smaller roam — past the trees there's nothing to find, the forest just goes on. */
+/**
+ * The flat town has no edge (user decision, 2026-12-12: « make the town no limits »): the grass runs on in
+ * every direction, as far as the camera can go — six town-widths each way, which no hand reaches.
+ */
 function landAround(world: Rect): Rect {
   const W = world.maxX - world.minX
   const H = world.maxY - world.minY
-  return { minX: world.minX - W * 0.45, maxX: world.maxX + W * 0.45, minY: world.minY - H * 0.55, maxY: world.maxY + H * 0.55 }
+  return { minX: world.minX - W * 6, maxX: world.maxX + W * 6, minY: world.minY - H * 6, maxY: world.maxY + H * 6 }
 }
 export const SPACES: Record<TownShape, Rect> = {
   island: spaceAround(WORLDS.island),
@@ -38,10 +40,10 @@ export const SPACES: Record<TownShape, Rect> = {
 }
 
 /**
- * The flat town's farthest zoom: its diamond fills the screen's height — the top and bottom corners just
- * past the edges, the forest showing at the sides (a city-builder's « whole base » view).
+ * The flat town's farthest zoom: its field at about half the screen's height — the whole town and plenty of
+ * the endless grass around it.
  */
-export const flatMinScale = (_w: number, h: number) => h / (CLEARING_H * 0.97)
+export const flatMinScale = (_w: number, h: number) => (h / (CLEARING_H * 0.97)) * 0.55
 
 /** The clearing's height in world px: the grid's outer rows are forest, so measure the open ground (gx + gy). */
 const CLEARING_H = (() => {
@@ -58,14 +60,39 @@ const CLEARING_H = (() => {
 })()
 
 /**
- * The forest texture (`scripts/town-art/canopy.py`): 512 × 256 world px, its trees on the tile centres of
- * the grid, so its origin must sit on the world origin — the background position is that offset.
+ * The endless grass: the town's own tiles (grass / grass-alt diamonds, a few tufts) as a repeating SVG tile,
+ * 8 × 8 iso tiles = 512 × 256 world px (large enough that the repeat doesn't show). Its origin sits on the world origin, so its diamonds line up with the
+ * town's ground tiles and no seam shows where the field ends.
  */
-const CANOPY = { w: 512, h: 256 }
 const mod = (a: number, m: number) => ((a % m) + m) % m
+const PERIOD = 8
+const TILE = { w: PERIOD * 2 * HALF_W, h: PERIOD * 2 * HALF_H }
+const GRASS_TILE = (() => {
+  const parts: string[] = []
+  for (let gy = -PERIOD; gy < PERIOD * 2; gy++)
+    for (let gx = -PERIOD; gx < PERIOD * 2; gx++) {
+      const a = iso(gx, gy)
+      if (a.x > TILE.w || a.x + 2 * HALF_W < -HALF_W * 2 || a.y > TILE.h || a.y + 2 * HALF_H < 0) continue
+      const r = hash(mod(gx, PERIOD), mod(gy, PERIOD), 7)
+      const fill = r > 0.55 ? C.grassAlt : C.grass
+      const pts = [
+        [a.x, a.y],
+        [a.x + HALF_W, a.y + HALF_H],
+        [a.x, a.y + 2 * HALF_H],
+        [a.x - HALF_W, a.y + HALF_H],
+      ]
+      parts.push(`<polygon points="${pts.map(([x, y]) => `${x},${y}`).join(" ")}" fill="${fill}" stroke="${fill}" stroke-width="0.6"/>`)
+      if (r < 0.18) {
+        const c = iso(gx + 0.3 + r, gy + 0.5)
+        parts.push(`<path d="M${c.x} ${c.y}l-2 -5M${c.x + 3} ${c.y}l0 -6M${c.x + 6} ${c.y}l2 -5" stroke="${C.grassDeep}" stroke-width="1.4" stroke-linecap="round" fill="none"/>`)
+      }
+    }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${TILE.w}" height="${TILE.h}" viewBox="0 0 ${TILE.w} ${TILE.h}">${parts.join("")}</svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+})()
 
-/** The flat town's surroundings: the forest, everywhere the camera can go (the town's ground covers its part). */
-const ForestLayer = memo(function ForestLayer() {
+/** The flat town's surroundings: grass, everywhere the camera can go (the town's ground covers its part). */
+const GrassLayer = memo(function GrassLayer() {
   const world = WORLDS.flat
   const land = SPACES.flat
   return (
@@ -77,10 +104,10 @@ const ForestLayer = memo(function ForestLayer() {
         top: land.minY - world.minY,
         width: land.maxX - land.minX,
         height: land.maxY - land.minY,
-        backgroundColor: C.forest,
-        backgroundImage: `url(${forestCanopy})`,
-        backgroundSize: `${CANOPY.w}px ${CANOPY.h}px`,
-        backgroundPosition: `${mod(-land.minX, CANOPY.w)}px ${mod(-land.minY, CANOPY.h)}px`,
+        backgroundColor: C.grass,
+        backgroundImage: GRASS_TILE,
+        backgroundSize: `${TILE.w}px ${TILE.h}px`,
+        backgroundPosition: `${mod(-land.minX, TILE.w)}px ${mod(-land.minY, TILE.h)}px`,
       }}
     />
   )
@@ -126,7 +153,7 @@ const sparklePath = (r: number) => {
 }
 
 export const SpaceLayer = memo(function SpaceLayer({ shape }: { shape: TownShape }) {
-  if (shape === "flat") return <ForestLayer />
+  if (shape === "flat") return <GrassLayer />
   const world = WORLDS[shape]
   const space = SPACES[shape]
   const sky = SKIES[shape]

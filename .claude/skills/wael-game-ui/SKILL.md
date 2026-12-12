@@ -31,6 +31,9 @@ Every rule here was a user decision in the session « Wael Academy – Madina to
   `--gs-right`, `--gs-bottom` (notch side 47 px on iPhone). E.g. `left: calc(var(--gs-left) + 10px)`.
 - **The town is the screen:** no top bar, no title, no back, no zoom / recentre buttons, no programme
   label, no first-visit hint. Pinch / wheel zooms, drag pans. Selecting a tower never moves the camera.
+- **The town has no edge** (user decision, 2026-12-12): grass in every direction, no forest border, the
+  camera roams six town-widths each way and zooms out to about half the field's height (`Space.tsx`
+  `GrassLayer`, an 8 × 8-tile SVG pattern aligned on the town's tiles). Towers still stand on the 36 × 36 field.
 - **Never in the middle:** controls stay in the corners and edges; the middle is the town.
 
 ## Colours (light-theme literals on painted art — the town never goes dark)
