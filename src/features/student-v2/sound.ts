@@ -52,6 +52,17 @@ export function setSoundEnabled(on: boolean) {
   if (on) sfx("toggle-on")
 }
 
+/** The volume, 0 → 1 (the game's settings slider); a short cue lets the student hear the new level. */
+export function setSoundVolume(volume: number) {
+  soundPlayer().setVolume(Math.max(0, Math.min(1, volume)))
+  emit()
+}
+
+/** The volume, kept in step across every component that shows it. */
+export function useSoundVolume(): number {
+  return useSyncExternalStore(subscribe, () => soundPlayer().getVolume(), () => 0.6)
+}
+
 export function setSoundPack(pack: PackName) {
   soundPlayer().setPack(pack)
   emit()

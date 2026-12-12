@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react"
-import { Bell, BellRing, Check, Lock, Pencil, X } from "lucide-react"
+import { Bell, BellRing, Check, Lock, Pencil, Volume2, VolumeX, X } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { sfx } from "@/features/student-v2/sound"
+import { PACK_LABELS, setSoundEnabled, setSoundPack, setSoundVolume, sfx, useSound, useSoundVolume } from "@/features/student-v2/sound"
 import { useAuth } from "@/stores/useAuth"
 import { useData } from "@/stores/useData"
 import { useGuestProfile, type GameProfile } from "./guestProfile"
@@ -276,6 +276,8 @@ function SettingsTab({ year, onSay }: { year: string; onSay: (text: string) => v
         </Row>
       </Section>
 
+      <SoundSection />
+
       <Section title="قسمك ومادّتك الاختيارية">
         <Row title="القسم" body="القسم متاعك مسكّر: عندك اشتراك مسجّل في الأكاديمية. باش تبدّلو، كلّم الإدارة.">
           <span className="inline-flex h-11 items-center gap-2 rounded-[12px] border-2 border-[#172e5b]/20 bg-[#172e5b]/5 px-3 text-[calc(8px*var(--ts))] font-black">
@@ -314,6 +316,93 @@ function SettingsTab({ year, onSay }: { year: string; onSay: (text: string) => v
         </div>
       </Section>
     </div>
+  )
+}
+
+/**
+ * « الصوت » — the game's sounds, as a city-builder's settings show them: the sound effects on / off, their
+ * volume as a chunky bar with a speaker at its end (tap or drag it), and the sounds' style (uisfx packs) — a
+ * tap plays a sample. Remembered by the player (`sound.ts`, localStorage), shared with the student space.
+ */
+function SoundSection() {
+  const { enabled, pack } = useSound()
+  const volume = useSoundVolume()
+  const pct = Math.round(volume * 100)
+  const setFrom = (el: HTMLElement, clientX: number) => {
+    const r = el.getBoundingClientRect()
+    // the bar fills from the RIGHT in Arabic (RTL), like the reading
+    setSoundVolume((r.right - clientX) / r.width)
+  }
+  return (
+    <Section title="الصوت">
+      <Row title="المؤثرات الصوتية" body="صوت صغير مع كل حركة: كي تنزل على زرّ، تحلّ نافذة، تبعث رسالة…">
+        <button
+          type="button"
+          onClick={() => setSoundEnabled(!enabled)}
+          aria-pressed={enabled}
+          className={cn(
+            enabled
+              ? lime
+              : "inline-flex h-11 items-center gap-2 rounded-[12px] border-2 border-[#172e5b] bg-white px-4 text-[calc(8.2px*var(--ts))] font-black text-[#586989] transition-transform active:scale-95",
+          )}
+        >
+          {enabled ? <Volume2 className="size-5 text-[#172e5b]" strokeWidth={2.6} /> : <VolumeX className="size-5" strokeWidth={2.6} />}
+          {enabled ? "مشغّل" : "مسكّر"}
+        </button>
+      </Row>
+      <Row title="قوّة الصوت" body={enabled ? `${pct} %` : "شغّل المؤثرات باش تبدّلها."}>
+        <div className={cn("flex w-56 items-center gap-2", !enabled && "pointer-events-none opacity-45")}>
+          <div
+            role="slider"
+            tabIndex={0}
+            aria-label="قوّة الصوت"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={pct}
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId)
+              setFrom(e.currentTarget, e.clientX)
+            }}
+            onPointerMove={(e) => e.buttons && setFrom(e.currentTarget, e.clientX)}
+            onPointerUp={() => sfx("select")}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft") setSoundVolume(volume + 0.1)
+              if (e.key === "ArrowRight") setSoundVolume(volume - 0.1)
+            }}
+            className="relative h-5 flex-1 cursor-pointer touch-none overflow-hidden rounded-full border-2 border-[#172e5b] bg-[#172e5b]/10 outline-none focus-visible:ring-2 focus-visible:ring-[#0491a5]"
+          >
+            <div className="absolute inset-y-0 right-0 rounded-full bg-[linear-gradient(#d4f36b,#8cc614)]" style={{ width: `${pct}%` }} />
+          </div>
+          <span className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-[#172e5b] bg-white">
+            <Volume2 className="size-5" strokeWidth={2.6} />
+          </span>
+        </div>
+      </Row>
+      <div className={cn("flex flex-col gap-1.5 border-t-2 border-[#172e5b]/[.06] pt-2", !enabled && "pointer-events-none opacity-45")}>
+        <p className="text-[calc(8.2px*var(--ts))] font-black">نوع الصوت</p>
+        <div dir="ltr" className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]" role="radiogroup" aria-label="نوع الصوت">
+          {PACK_LABELS.map((p) => (
+            <button
+              key={p.pack}
+              type="button"
+              role="radio"
+              aria-checked={pack === p.pack}
+              title={p.hint}
+              onClick={() => setSoundPack(p.pack)}
+              className={cn(
+                "flex h-11 shrink-0 flex-col items-center justify-center rounded-[12px] border-2 px-3 transition-transform active:scale-95",
+                pack === p.pack ? "border-[#172e5b] bg-[#0491a5] text-white" : "border-[#172e5b]/20 bg-white text-[#172e5b]",
+              )}
+            >
+              <span className="text-[calc(7.6px*var(--ts))] font-black leading-tight">{p.label}</span>
+              <span dir="rtl" className={cn("text-[calc(5.8px*var(--ts))] font-bold leading-tight", pack === p.pack ? "text-white/80" : "text-[#586989]")}>
+                {p.hint}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </Section>
   )
 }
 

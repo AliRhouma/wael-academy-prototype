@@ -46,7 +46,7 @@ that don't come from a click call `sfx("<cue>")` in code. The élève can mute
 
 | File | Role |
 |---|---|
-| `src/features/student-v2/sound.ts` | **The only place that talks to uisfx.** Lazy player singleton (`soundPlayer()`), `sfx(cue)`, `useSound()` (reactive `{enabled, pack}`), `setSoundEnabled()`, `setSoundPack()`, `mountSound()`, `PACK_LABELS`, `DEFAULT_PACK`. |
+| `src/features/student-v2/sound.ts` | **The only place that talks to uisfx.** Lazy player singleton (`soundPlayer()`), `sfx(cue)`, `useSound()` (reactive `{enabled, pack}`), `setSoundEnabled()`, `setSoundPack()`, `setSoundVolume()` / `useSoundVolume()` (the game's settings slider), `mountSound()`, `PACK_LABELS`, `DEFAULT_PACK`. |
 | `src/features/student-v2/V2Layout.tsx` | `useEffect(() => mountSound(), [])` — binds `data-uisfx` on the **whole document** while the space is mounted (so dialogs, sheets and Radix menus, which portal to `<body>`, are covered) and unlocks Web Audio on the first real pointer/key. Unbinds and stops all sound on unmount. |
 | `src/features/student-v2/V2Shell.tsx` | `SoundToggle` — the speaker button in the top bar (phone + desktop). |
 | `src/features/auth/AuthFrame.tsx` | The same `mountSound()`, for the screens **outside** the space (`/connexion`, `/inscription`, `/mot-de-passe-oublie`) — the binding lives on the document, so a screen that never mounts `V2Layout` has to mount it itself or its `data-uisfx` attributes are silent. |
