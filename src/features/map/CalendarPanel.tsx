@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { ChevronLeft, ChevronRight, CirclePlay, X } from "lucide-react"
+import { ChevronLeft, ChevronRight, Play, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { sfx } from "@/features/student-v2/sound"
 import { useData } from "@/stores/useData"
@@ -206,19 +206,25 @@ export function CalendarPanel({ yearId, onClose }: { yearId: string; onSay?: (te
                               {key2 && <TowerCrop src={towerArt(key2)} className={cn("h-6 w-5 shrink-0", state === "terminee" && "opacity-60 grayscale-[.4]")} />}
                               <span className="text-[calc(7.6px*var(--ts))] font-black leading-none tabular-nums">{s.startTime}</span>
                             </span>
-                            <span dir="auto" className={cn("w-full truncate text-center text-[calc(6.8px*var(--ts))] font-black leading-tight", state === "reportee" && "line-through")}>
-                              {label(s)}
-                            </span>
-                            {(state === "en-cours" || state === "reportee" || (state === "terminee" && s.recordingUrl)) && (
-                              <span className={cn("inline-flex items-center gap-0.5 rounded-full px-1.5 text-[calc(5.8px*var(--ts))] font-black leading-[1.6]", CHIP[state].cls)}>
-                                {state === "terminee" ? (
-                                  <>
-                                    <CirclePlay className="size-3" strokeWidth={2.6} /> التسجيل
-                                  </>
-                                ) : (
-                                  CHIP[state].text
-                                )}
+                            {/* the matière, the state as a sign beside it (not words): a pulsing red dot = on air, a gold play
+                                = the replay is up */}
+                            <span className="flex w-full items-center justify-center gap-1">
+                              {state === "en-cours" && (
+                                <span role="img" aria-label="مباشر الآن" className="grid size-3.5 shrink-0 place-items-center rounded-full bg-[#e0584a]">
+                                  <span className="size-1.5 rounded-full bg-white motion-safe:animate-pulse" />
+                                </span>
+                              )}
+                              {state === "terminee" && s.recordingUrl && (
+                                <span role="img" aria-label="التسجيل" className="grid size-3.5 shrink-0 place-items-center rounded-full bg-[linear-gradient(#ffe27a,#f5b301)] text-[#172e5b]">
+                                  <Play className="size-2 translate-x-[0.5px]" strokeWidth={3} fill="currentColor" />
+                                </span>
+                              )}
+                              <span dir="auto" className={cn("min-w-0 truncate text-[calc(6.8px*var(--ts))] font-black leading-tight", state === "reportee" && "line-through")}>
+                                {label(s)}
                               </span>
+                            </span>
+                            {state === "reportee" && (
+                              <span className={cn("rounded-full px-1.5 text-[calc(5.8px*var(--ts))] font-black leading-[1.6]", CHIP.reportee.cls)}>{CHIP.reportee.text}</span>
                             )}
                           </button>
                         </li>
@@ -230,8 +236,21 @@ export function CalendarPanel({ yearId, onClose }: { yearId: string; onSay?: (te
               )
             })}
           </div>
-          <p className="shrink-0 text-[calc(6.8px*var(--ts))] font-bold text-[#586989]">
-            {weekCount === 0 ? "ما فمّا حتّى حصّة الأسبوع هذا." : `${weekCount} حصص الأسبوع هذا — إضغط على حصّة باش تشوفها.`}
+          <p className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-[calc(6.8px*var(--ts))] font-bold text-[#586989]">
+            <span className="font-black text-[#172e5b]">{weekCount === 0 ? "ما فمّا حتّى حصّة الأسبوع هذا" : `${weekCount} حصص الأسبوع هذا`}</span>
+            {/* the signs, once */}
+            <span className="inline-flex items-center gap-1">
+              <span className="grid size-3.5 place-items-center rounded-full bg-[#e0584a]">
+                <span className="size-1 rounded-full bg-white" />
+              </span>
+              مباشر
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="grid size-3.5 place-items-center rounded-full bg-[linear-gradient(#ffe27a,#f5b301)] text-[#172e5b]">
+                <Play className="size-2" strokeWidth={3} fill="currentColor" />
+              </span>
+              فيه تسجيل
+            </span>
           </p>
         </div>
       </section>
