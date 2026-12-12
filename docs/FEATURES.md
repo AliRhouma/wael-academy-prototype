@@ -3,7 +3,7 @@
 > **The single source of truth for what this project is building.** Every feature we want, where it lives, and how far it got.
 > **Rule for every session:** after you add, change or remove a feature, update this file (status, notes, changelog — each changelog line ends with `— *session: <session name>*`), then run `npm run features:html` to refresh the readable copy `docs/features.html`.
 
-**Last updated:** 2026-12-11
+**Last updated:** 2026-12-12
 
 ## How to read this file
 
@@ -228,6 +228,7 @@ Where each feature exists: the **HTML prototype** (`docs/next-update/prototype-*
 
 Newest first. One line per change: date — what changed — where — *session: name of the Claude session that made it*.
 
+- **2026-12-12** — « الرزنامة » simplified (user: the month view looked complex — 35 framed cells, cut-off names, many signals, two switches): one view, the WEEK on top (« هالأسبوع · 7 – 13 ديسمبر », week arrows, seven days with weekday, date and one dot per séance; today outlined, the chosen day navy) and the chosen DAY under it as big cards two a row (the matière's tower, full name, state chip, hours, teacher, « ادخل للحصّة » / « التسجيل » / « التفاصيل »); « نهار فاضي » + « أقرب حصّة » on a free day. The month grid and the « الشهر · النهار » switch are gone. Guide updated. (`CalendarPanel.tsx`, `.claude/skills/wael-game-ui/SKILL.md`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-11** — The game's design system is written down: a new project skill `wael-game-ui` (`.claude/skills/wael-game-ui/SKILL.md`) collects every game UI decision — the screen and insets, the colours, flat outlined buttons and their sizes (the reference × 0.58), fixed corners, the three overlays (side panel, window, peek card) and the folder tab, the tower rooms (وائل, his bubble, buttons, sky transition), the video player, the chat, the calendar, the Scenario 3D icon recipe, sounds, the surfaces to copy and a done-checklist. Linked from `wael-gamified` and CLAUDE.md's conventions. — *session: Wael Academy – Madina town prototype*
 - **2026-12-11** — « الرزنامة »: the « اليوم » button is removed (the month arrows and the « الشهر · النهار » switch stay; it still opens on today). (`CalendarPanel.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-11** — « الرزنامة » has two views behind one switch « الشهر · النهار » next to the month's arrows: « الشهر » (it opens on it) is the reference's whole month — each day with its first séance written in « 19:30 Maths » (navy / grey / coral / struck) and a teal « +1 » when there are more; tapping a day opens it in « النهار », the month of dots on the right and that day's séance cards on the left. (`CalendarPanel.tsx`) — *session: Wael Academy – Madina town prototype*

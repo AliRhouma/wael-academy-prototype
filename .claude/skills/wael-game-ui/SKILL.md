@@ -135,10 +135,12 @@ nothing under it; on the RIGHT a cream playlist (`w-[36%] max-w-[320px]`) that s
 
 ## Calendar (`CalendarPanel`)
 
-A switch « الشهر · النهار »: the month with each day's first séance written in « 19:30 Maths » (navy
-coming, grey over, coral live, struck coral put off) and « +1 » when there are more — a tap opens the day;
-the day view = the month of dots on the right, the day's séance cards on the left with one action each
-(« ادخل للحصّة » / « التسجيل » / « التفاصيل »). Legend: only « تأجّلت / تلغات ».
+Kept simple (user decision, 2026-12-12: the month grid with written-in chips read as too complex). ONE view:
+the **week** on top — « هالأسبوع · 7 – 13 ديسمبر », arrows on the left, seven day buttons Monday (right) →
+Sunday with weekday, date and one dot per séance (navy coming, grey over, coral live, hollow coral put off),
+today outlined, the chosen day filled navy — and the chosen **day** under it as big cards, two a row (tower,
+full matière name, state chip, hours, teacher, one action: « ادخل للحصّة » / « التسجيل » / « التفاصيل »).
+A free day: « نهار فاضي » + « أقرب حصّة ». No month grid, no view switch, no cut-off text.
 
 ## 3D icons — Scenario
 
