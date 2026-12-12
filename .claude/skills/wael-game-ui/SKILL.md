@@ -138,12 +138,12 @@ nothing under it; on the RIGHT a cream playlist (`w-[36%] max-w-[320px]`) that s
 
 ## Calendar (`CalendarPanel`)
 
-Kept simple (user decision, 2026-12-12: the month grid with written-in chips read as too complex). ONE view:
-the **week** on top — « هالأسبوع · 7 – 13 ديسمبر », arrows on the left, seven day buttons Monday (right) →
-Sunday with weekday, date and one dot per séance (navy coming, grey over, coral live, hollow coral put off),
-today outlined, the chosen day filled navy — and the chosen **day** under it as big cards, two a row (tower,
-full matière name, state chip, hours, teacher, one action: « ادخل للحصّة » / « التسجيل » / « التفاصيل »).
-A free day: « نهار فاضي » + « أقرب حصّة ». No month grid, no view switch, no cut-off text.
+The whole **week on one screen** (user decisions, 2026-12-12: the month grid was too complex; the week must
+show every séance at once). « هالأسبوع · 7 – 13 ديسمبر », week arrows on the left, then seven columns Monday
+(right) → Sunday: weekday + date (today « اليوم », navy disc, its column ringed), then each séance as a small
+tile — tower, start time, matière, a chip only when it matters (« مباشر الآن », « تأجّلت », « التسجيل »);
+coming = navy outline, live = coral, over = faded, put off = struck coral. A tap opens the replay if it's up,
+else the séance's page. Empty day « — ». No month grid, no view switch, no cut-off text.
 
 ## 3D icons — Scenario
 
