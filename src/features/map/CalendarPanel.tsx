@@ -197,12 +197,15 @@ export function CalendarPanel({ yearId, onClose }: { yearId: string; onSay?: (te
                             onClick={go}
                             title={`${label(s)} · ${s.startTime}–${s.endTime}${teacherOf(s) ? ` · ${teacherOf(s)}` : ""}`}
                             className={cn(
-                              "flex w-full flex-col items-center gap-0.5 rounded-[10px] border-2 px-1 py-1 text-center transition-transform active:scale-95",
+                              "flex w-full flex-col items-center gap-0.5 rounded-[10px] border-2 px-1 py-0.5 text-center transition-transform active:scale-95",
                               CARD[state],
                             )}
                           >
-                            {key2 && <TowerCrop src={towerArt(key2)} className={cn("h-7 w-6", state === "terminee" && "opacity-60 grayscale-[.4]")} />}
-                            <span className="text-[calc(7.6px*var(--ts))] font-black leading-none tabular-nums">{s.startTime}</span>
+                            {/* the tower and the time side by side — three séances fit a column */}
+                            <span className="flex items-center justify-center gap-1">
+                              {key2 && <TowerCrop src={towerArt(key2)} className={cn("h-6 w-5 shrink-0", state === "terminee" && "opacity-60 grayscale-[.4]")} />}
+                              <span className="text-[calc(7.6px*var(--ts))] font-black leading-none tabular-nums">{s.startTime}</span>
+                            </span>
                             <span dir="auto" className={cn("w-full truncate text-center text-[calc(6.8px*var(--ts))] font-black leading-tight", state === "reportee" && "line-through")}>
                               {label(s)}
                             </span>

@@ -63,6 +63,30 @@ import videoCommentsSeed from "@/data/seed/video-comments.json"
 import townChatSeed from "@/data/seed/town-chat.json"
 
 /**
+ * Three séances TODAY for the bac sciences demo, stamped against the clock when the app loads so the day
+ * always reads the same: one over (its replay up), one ON AIR (started 20 min ago), one later today.
+ * Demo data only, like the chat's « ago » minutes.
+ */
+function todaySessions(): Session[] {
+  const now = new Date()
+  const pad = (n: number) => String(n).padStart(2, "0")
+  const day = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+  // a time `min` minutes from now, on a 5-minute step, kept inside today
+  const at = (min: number) => {
+    const t = new Date(now.getTime() + min * 60_000)
+    const m = Math.max(0, Math.min(23 * 60 + 55, t.getDate() === now.getDate() ? t.getHours() * 60 + t.getMinutes() : min < 0 ? 0 : 23 * 60 + 55))
+    const r = Math.round(m / 5) * 5
+    return `${pad(Math.floor(r / 60))}:${pad(r % 60)}`
+  }
+  const base = { academicYear: "2026/2027", yearIds: ["y-bac-sci"], groupIds: ["g-bacsci-renfort"], room: "En ligne" }
+  return [
+    { ...base, id: "ses-today-1", title: "Le condensateur — cours", date: day, startTime: at(-210), endTime: at(-120), subjectIds: ["subj-bac-sci-sciences-physiques"], teacherId: "t-mourad", recordingUrl: "https://www.youtube.com/watch?v=B_Etim1UXQ4" },
+    { ...base, id: "ses-today-2", title: "Les nombres complexes — séance en direct", date: day, startTime: at(-20), endTime: at(70), subjectIds: ["subj-bac-sci-mathematiques"], teacherId: "t-karim" },
+    { ...base, id: "ses-today-3", title: "Génétique humaine", date: day, startTime: at(180), endTime: at(270), subjectIds: ["subj-bac-sci-sciences-de-la-vie-et-de-la-terre"], teacherId: "t-amel" },
+  ]
+}
+
+/**
  * The ONE shared dataset. Every role reads from here — dashboards filter it by
  * the current user; admin sees all of it. Seeded once from the JSON files;
  * in-memory only (resets on refresh). New rows get `crypto.randomUUID()` ids.
@@ -343,7 +367,7 @@ export const useData = create<DataState>()((set) => ({
   teachers: teachersSeed as Teacher[],
   courses: coursesSeed as Course[],
   groups: groupsSeed as Group[],
-  sessions: sessionsSeed as Session[],
+  sessions: [...(sessionsSeed as Session[]), ...todaySessions()],
   years: yearsSeed as Year[],
   subjects: subjectsSeed as Subject[],
   chapters: chaptersSeed as Chapter[],
