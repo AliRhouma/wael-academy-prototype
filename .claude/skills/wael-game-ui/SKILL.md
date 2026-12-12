@@ -142,7 +142,7 @@ The whole **week on one screen** (user decisions, 2026-12-12: the month grid was
 show every séance at once). « هالأسبوع · 7 – 13 ديسمبر », week arrows on the left, then seven columns Monday
 (right) → Sunday: weekday + date (today « اليوم », navy disc, its column ringed), then each séance as a small
 tile — tower + start time, then the matière with a SIGN beside it instead of words (a pulsing red dot = on air,
-a gold ▶ = the replay is up; « تأجّلت » stays a chip), a legend « مباشر · فيه تسجيل » under the week;
+a gold ▶ = the replay is up; « تأجّلت » stays a chip), nothing under the week (no count, no legend);
 coming = navy outline, live = coral, over = faded, put off = struck coral. A tap opens the replay if it's up,
 else the séance's page. Empty day « — ». No month grid, no view switch, no cut-off text.
 

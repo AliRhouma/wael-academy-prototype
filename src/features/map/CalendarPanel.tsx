@@ -21,7 +21,7 @@ import { towerInfo } from "./townLayout"
  * and date (today « اليوم » in a navy disc, its column ringed) and under it every séance of the day as a small
  * tile: the matière's tower, the start time, the matière, and a chip when it matters (« مباشر الآن », « تأجّلت »,
  * « التسجيل »). Coming = navy outline, on air = coral, over = faded, put off = struck coral. A tap opens the
- * replay when it's up, else the séance's page; an empty day shows « — ». The week's count under it.
+ * replay when it's up, else the séance's page; an empty day shows « — ».
  *
  * Opens on this week. Séances of the student's year (the account's, else the town's). The game's window frame
  * (folder tab, coral ✕, cream sheet). Light-theme literals on painted art: navy #172e5b, cream #fbf3e4, deep
@@ -107,7 +107,6 @@ export function CalendarPanel({ yearId, onClose }: { yearId: string; onSay?: (te
       ? `${monday.getDate()} – ${sunday.getDate()} ${MONTHS[monday.getMonth()]}`
       : `${monday.getDate()} ${MONTHS[monday.getMonth()]} – ${sunday.getDate()} ${MONTHS[sunday.getMonth()]}`
   const thisWeek = dateKey(weekStart(now)) === dateKey(monday)
-  const weekCount = days.reduce((n, d) => n + (byDay.get(dateKey(d))?.length ?? 0), 0)
 
   const step = (dir: 1 | -1) => setSelected(dateKey(addDays(parseDay(selected), dir * 7)))
 
@@ -236,22 +235,6 @@ export function CalendarPanel({ yearId, onClose }: { yearId: string; onSay?: (te
               )
             })}
           </div>
-          <p className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-[calc(6.8px*var(--ts))] font-bold text-[#586989]">
-            <span className="font-black text-[#172e5b]">{weekCount === 0 ? "ما فمّا حتّى حصّة الأسبوع هذا" : `${weekCount} حصص الأسبوع هذا`}</span>
-            {/* the signs, once */}
-            <span className="inline-flex items-center gap-1">
-              <span className="grid size-3.5 place-items-center rounded-full bg-[#e0584a]">
-                <span className="size-1 rounded-full bg-white" />
-              </span>
-              مباشر
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="grid size-3.5 place-items-center rounded-full bg-[linear-gradient(#ffe27a,#f5b301)] text-[#172e5b]">
-                <Play className="size-2" strokeWidth={3} fill="currentColor" />
-              </span>
-              فيه تسجيل
-            </span>
-          </p>
         </div>
       </section>
     </div>
