@@ -175,7 +175,7 @@ toggle-on / send / play / success / blocked / swipe. Not both for one click.
 - **Laying:** `ground` items (road, stone path) and `line` items (wall, hedge, fence) go down as a ROW: the drag
   is locked to the grid axis it starts along (rows run straight along the screen's diagonals), every tile between
   is filled (no gaps on a fast drag), and pulling 2 tiles sideways turns a corner from the row's end. A
-  screen-horizontal or vertical drag can only be a zigzag (the grid is diagonal, as in Clash of Clans); `prop` items follow the finger and land on release. One item
+  screen-horizontal or vertical drag can only be a zigzag (the grid is diagonal, as in Clash of Clans); `prop` items are placed by a TAP (a drag still pans the town to look for a spot; the bar says « انقر باش تحطّها · اسحب باش تتحرّك »). One item
   per tile; a tile under a tower, already used or unpaid is refused (red ghost, `invalid-drop` / `blocked`).
 - **Handling what was built** (outside build mode). Decorations are drawn ×2.2 (`DECOR_SCALE` in `TownMap.tsx`);
   every built tile has a hit area (`data-decor`: a decoration's body, a wall post, a road diamond).

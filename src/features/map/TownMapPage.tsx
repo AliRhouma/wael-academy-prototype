@@ -256,13 +256,15 @@ export default function TownMapPage({
     },
     // move mode: a press on the lifted tower drags it instead of panning the map
     grab: (t) =>
-      // building: the finger lays the item instead of panning
-      !!buildRef.current ||
-      // a built decoration: picked up at once (a press without a move just picks it)
-      (!movingRef.current && !editingRef.current && grabDecor(t)) ||
-      (!!movingRef.current && idFrom(t) === movingRef.current.id) ||
-      // the game app: the selected tower is picked up straight away, no « Déplacer » first
-      (framed && !editingRef.current && !!selIdRef.current && idFrom(t) === selIdRef.current && byIdRef.current.get(selIdRef.current)?.kind === "tower"),
+      // building: the finger lays roads and walls (and erases) instead of panning; a decoration is placed by a
+      // tap, so a drag still moves the town to look for a spot
+      (!!buildRef.current && (buildRef.current.erase || buildRef.current.item.layer !== "prop")) ||
+      (!buildRef.current &&
+        // a built decoration: picked up at once (a press without a move just picks it)
+        ((!movingRef.current && !editingRef.current && grabDecor(t)) ||
+          (!!movingRef.current && idFrom(t) === movingRef.current.id) ||
+          // the game app: the selected tower is picked up straight away, no « Déplacer » first
+          (framed && !editingRef.current && !!selIdRef.current && idFrom(t) === selIdRef.current && byIdRef.current.get(selIdRef.current)?.kind === "tower"))),
     onGrab: (world, phase) => buildRef.current ? paintRef.current(world, phase) : decorDragRef.current ? decorMoveRef.current(world, phase) : (dragRef.current || (framed && !movingRef.current) ? quickDragRef.current(world, phase) : placeRef.current(world, phase)),
     onHover: (t) => {
       const id = idFrom(t)
@@ -477,7 +479,7 @@ export default function TownMapPage({
 
     if (how === "end") lastCell.current = null
     setCursor(inside ? { x: gx, y: gy, ok } : null)
-    // a decoration is dropped where the drag ends (or the tap lands), not laid all along the way
+    // a decoration is placed by a tap (a drag pans the town, see `grab`)
     if (!bd.erase && bd.item.layer === "prop" && how === "move") return
     if (how !== "tap" && how !== "end" && lastCell.current === key) return
     if (bd.erase) lastCell.current = how === "end" ? null : key
@@ -1146,7 +1148,7 @@ function DecorBar({ item, count, row, rowSize, onRow, onRemove, onClose }: { ite
 }
 
 function BuildBar({ item, erase, coins, onErase, onShop, onDone }: { item: ShopItem; erase: boolean; coins: number; onErase: () => void; onShop: () => void; onDone: () => void }) {
-  const how = erase ? "اسحب على اللي تحب تنحّيه، ترجعلك فلوسو" : item.layer === "prop" ? "اسحبها وطلّقها وين تحب" : "اسحب صبعك على المدينة باش تبني"
+  const how = erase ? "اسحب على اللي تحب تنحّيه، ترجعلك فلوسو" : item.layer === "prop" ? "انقر باش تحطّها · اسحب باش تتحرّك" : "اسحب صبعك على المدينة باش تبني"
   const sq = "grid size-11 shrink-0 place-items-center rounded-[12px] border-2 border-[#172e5b] shadow-[inset_0_3px_0_rgb(255_255_255/.5)] transition-transform active:scale-95"
   return (
     <div className="pointer-events-none absolute inset-x-0 z-40 flex justify-center px-3" style={{ bottom: "calc(var(--gs-bottom) + 10px)", paddingLeft: "calc(var(--gs-left) + 12px)", paddingRight: "calc(var(--gs-right) + 12px)" }}>
