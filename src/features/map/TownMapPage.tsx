@@ -330,6 +330,36 @@ export default function TownMapPage({
    * says). With the eraser, the same gestures take things back and return their coins. A tile under a tower,
    * already holding something else, or past the town's edge is refused; so is one the coins can't pay for.
    */
+  /** Lays (or refuses) the build item on one tile; false when the coins ran out, so a row stops there. */
+  const layOne = (bd: { item: ShopItem }, gx: number, gy: number, how: "tap" | "move" | "end"): boolean => {
+    const key = cellKey(gx, gy)
+    const store = useTownDecor.getState()
+    const here = store.cells[key]
+    if (here === bd.item.id) return true
+    const inside = gx >= 0 && gy >= 0 && gx < N && gy < N
+    const underTower = buildings.some((b) => gx >= b.x && gx < b.x + b.w && gy >= b.y && gy < b.y + b.h)
+    if (!inside || underTower || here) {
+      sfx("invalid-drop")
+      if (how !== "move" && inside) say(underTower ? "هنا فمّا برج" : "الخانة هاذي فيها حاجة — امسحها بالممحاة")
+      return true
+    }
+    if (!store.build(key, bd.item.id)) {
+      sfx("blocked")
+      say("ما عندكش عملات كافية")
+      return false
+    }
+    sfx(bd.item.layer === "prop" ? "purchase" : "snap")
+    return true
+  }
+
+  /**
+   * A row being laid (roads, paths, walls, hedges, fences), the city-builder way: the drag is locked to one
+   * axis of the grid from where it started, so a row is straight along the diagonal even when the finger
+   * wanders, and every tile between is filled (no gaps when the finger moves fast). Pulling clearly sideways
+   * (2 tiles off the row) turns a corner: a new row starts from the current end along the other axis.
+   */
+  const rowRef = useRef<{ ax: number; ay: number; axis: "x" | "y" | null; ex: number; ey: number; dead: boolean } | null>(null)
+
   paintRef.current = (world, how) => {
     const bd = buildRef.current
     if (!bd) return
@@ -342,12 +372,59 @@ export default function TownMapPage({
     const here = store.cells[key]
     const underTower = buildings.some((b) => gx >= b.x && gx < b.x + b.w && gy >= b.y && gy < b.y + b.h)
     const ok = inside && !underTower && (bd.erase ? !!here : !here || here === bd.item.id)
+
+    // roads and walls: a straight row (with corners), gap-free
+    if (!bd.erase && bd.item.layer !== "prop") {
+      if (how === "tap") {
+        rowRef.current = null
+        setCursor(inside ? { x: gx, y: gy, ok } : null)
+        if (inside) layOne(bd, gx, gy, how)
+        return
+      }
+      let row = rowRef.current
+      if (!row) {
+        if (!inside) return
+        row = rowRef.current = { ax: gx, ay: gy, axis: null, ex: gx, ey: gy, dead: false }
+        if (!layOne(bd, gx, gy, how)) row.dead = true
+      }
+      for (let turns = 0; turns < 4 && !row.dead; turns++) {
+        const dx = gx - row.ax
+        const dy = gy - row.ay
+        if (!row.axis) {
+          if (dx === 0 && dy === 0) break
+          row.axis = Math.abs(dx) >= Math.abs(dy) ? "x" : "y"
+        }
+        const along = row.axis === "x" ? dx : dy
+        const side = row.axis === "x" ? dy : dx
+        // lay from the current end out to the finger's projection on the row
+        const tx = row.axis === "x" ? row.ax + along : row.ax
+        const ty = row.axis === "y" ? row.ay + along : row.ay
+        const step = Math.sign(row.axis === "x" ? tx - row.ex : ty - row.ey)
+        while (step && (row.ex !== tx || row.ey !== ty)) {
+          if (row.axis === "x") row.ex += step
+          else row.ey += step
+          if (!layOne(bd, row.ex, row.ey, "move")) {
+            row.dead = true
+            break
+          }
+        }
+        if (Math.abs(side) < 2) break
+        // turn the corner from the row's end
+        row.ax = row.ex
+        row.ay = row.ey
+        row.axis = row.axis === "x" ? "y" : "x"
+      }
+      setCursor({ x: row.ex, y: row.ey, ok: !row.dead })
+      if (how === "end") rowRef.current = null
+      return
+    }
+
     if (how === "end") lastCell.current = null
     setCursor(inside ? { x: gx, y: gy, ok } : null)
     // a decoration is dropped where the drag ends (or the tap lands), not laid all along the way
     if (!bd.erase && bd.item.layer === "prop" && how === "move") return
     if (how !== "tap" && how !== "end" && lastCell.current === key) return
-    if (bd.item.layer !== "prop" || bd.erase) lastCell.current = how === "end" ? null : key
+    if (bd.erase) lastCell.current = how === "end" ? null : key
     if (!inside) return
     if (bd.erase) {
       if (!here) return
@@ -355,19 +432,7 @@ export default function TownMapPage({
       sfx("delete")
       return
     }
-    if (here === bd.item.id) return
-    if (!ok) {
-      sfx("invalid-drop")
-      if (how !== "move") say(underTower ? "هنا فمّا برج" : "الخانة هاذي فيها حاجة — امسحها بالممحاة")
-      return
-    }
-    if (!store.build(key, bd.item.id)) {
-      sfx("blocked")
-      say("ما عندكش عملات كافية")
-      lastCell.current = key
-      return
-    }
-    sfx(bd.item.layer === "prop" ? "purchase" : "snap")
+    layOne(bd, gx, gy, how)
   }
   const startBuild = (item: ShopItem) => {
     setShopOpen(false)
@@ -382,6 +447,7 @@ export default function TownMapPage({
     setBuild(null)
     setCursor(null)
     lastCell.current = null
+    rowRef.current = null
   }
 
   const [barShake, setBarShake] = useState(0)
