@@ -373,11 +373,12 @@ export function townFor(yearId: string | null | undefined, shape: TownShape = "i
   if (hit) return hit
   // the flat town has room for every subject; the island and the planet keep their twelve slots
   const rows = flat ? programmeOf(id) : programmeOf(id).slice(0, TOWER_SLOTS.length)
-  const spots = flat ? flatSpots(rows.map((r) => (r.coef >= 3 ? 2 : 1))) : null
+  // every tower is 2 × 2, whatever its coefficient (user decision, 2026-12-14: all towers the same size)
+  const spots = flat ? flatSpots(rows.map(() => 2)) : null
   const towers: Building[] = rows
     .map(({ key, coef, est }, i) => {
       const [sx, sy] = spots ? spots[i] : TOWER_SLOTS[i]
-      const big = coef >= 3
+      const big = true
       // a 1 × 1 tower takes the cell of its slot nearest the town's centre — on the round planet the
       // outer slots' far corners are past the rim
       const [ox, oy] = big || spots ? [0, 0] : ([[0, 0], [1, 0], [0, 1], [1, 1]] as const).reduce((a, c) =>

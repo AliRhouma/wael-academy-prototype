@@ -162,6 +162,7 @@ Where each feature exists: the **HTML prototype** (`docs/next-update/prototype-*
 
 | Date | Decision |
 |---|---|
+| 2026-12-14 | Every subject tower is 2 × 2, whatever its coefficient (replaces « coefficient ≥ 3 → 2 × 2 » from 2026-11-20): all towers the same size in the town — *session: Wael Academy – Madina town prototype* |
 | 2026-12-14 | The town is built from the Shop by dragging, city-builder style: one item per tile; roads/paths/walls painted along the drag, decorations dropped where the finger lets go; the HUD's coins are spent and given back by the eraser (no economy engine) — *session: Wael Academy – Madina town prototype* |
 | 2026-12-14 | Every subject tower starts at level 1 (its new art, no worn level-0 towers in the demo town); each tower's room matches its building's vibe (the tent inside بيت الشعر, mission control inside the space centre…) — *session: Wael Academy – Madina town prototype* |
 | 2026-12-14 | Subject towers are SIMPLE (big smooth shapes, 2–3 features), each inspired by something real but not a copy (Eiffel, El Jem, a space centre…); physique and chimie are two towers from 2ème Sc./Info to the Bac; Bac/3ème Technique show génie mécanique + génie électrique; algo uses the informatique robot workshop — *session: Wael Academy – Madina town prototype* |
@@ -232,6 +233,7 @@ Where each feature exists: the **HTML prototype** (`docs/next-update/prototype-*
 
 Newest first. One line per change: date — what changed — where — *session: name of the Claude session that made it*.
 
+- **2026-12-14** — All subject towers have the same size (user request): every tower stands on a 2 × 2 base, the small-coefficient ones (français, philo, arabe…) no longer on 1 × 1, so their art is drawn at the same scale as the others; the flat town spreads them out with the same 4-tile gap. Heights still follow each tower's own shape (the tent is lower than the Eiffel-style tower). (`townLayout.ts`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-14** — The town now starts with 1 000 000 Wael coins (was 1 250) so every Shop item can be tried freely (user request); the HUD bar's scale follows (1 500 000). In memory: a refresh gives the million back. (`townDecor.ts`, `GameHud.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-14** — Walls, hedges, fences, roads and paths now build like decorations (user request): a tap places one tile and a drag moves the town; to lay a row, drag starting FROM a tile you placed and it extends straight from there (gap-free, corners). The eraser works the same way: a tap, or a drag that starts on something built. Bar: « انقر باش تحطّ · اسحب منها باش تطوّل الصف ». (`TownMapPage.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-14** — Placing a decoration: a tap puts it, a drag now moves the town to look for another spot instead of carrying the decoration (user feedback); the build bar says « انقر باش تحطّها · اسحب باش تتحرّك ». Roads, walls and the eraser still follow the finger. (`TownMapPage.tsx`) — *session: Wael Academy – Madina town prototype*
