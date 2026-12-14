@@ -22,7 +22,7 @@ LOOK = {
     "physique": "Centre spatial : tour de lancement blanc et marine, radar, fusée",
     "chimie": "Laboratoire : tour sarcelle, grande fiole verte, enseigne « NaOH »",
     "sciphys": "Centre spatial (collège et 1ère : physique-chimie en une tour)",
-    "svt": "Hôpital blanc et menthe, croix-cœur verte, héliport",
+    "svt": "Hôpital rouge et blanc, grand croissant rouge (الهلال الأحمر), héliport",
     "arabe": "بيت الشعر : la tente bédouine noire en poils, rayures blanches, sadou rouge, calame doré",
     "francais": "Tour inspirée de la tour Eiffel, bronze doré, plume de stylo au sommet",
     "anglais": "Tour-horloge en brique rouge, cabine téléphonique (inchangée)",
