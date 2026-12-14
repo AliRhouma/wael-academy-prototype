@@ -57,6 +57,7 @@ export function TownMap({
   ghost,
   movingId,
   decor,
+  pickedDecor,
 }: {
   shape: TownShape
   buildings: Building[]
@@ -69,6 +70,8 @@ export function TownMap({
   movingId?: string | null
   /** What the student built from the shop: "gx,gy" → item id (`townDecor.ts`). */
   decor?: Record<string, string>
+  /** The shop decoration picked by a tap ("gx,gy"), ringed on the ground. */
+  pickedDecor?: string | null
 }) {
   const base = TOWNS[shape]
   // the shop's roads and paths paint the ground; walls and decorations stand on it
@@ -85,7 +88,7 @@ export function TownMap({
       const it = ITEM.get(id)
       if (it?.layer !== "prop") continue
       const [gx, gy] = k.split(",").map(Number)
-      props.push({ id: `d-${k}`, kind: it.prop!, gx, gy, dx: 0, dy: 0, scale: 1, variant: 0 })
+      props.push({ id: `d-${k}`, kind: it.prop!, gx, gy, dx: 0, dy: 0, scale: DECOR_SCALE, variant: 0 })
     }
     return { ground, props }
   }, [base, decor])
@@ -150,6 +153,11 @@ export function TownMap({
         />
       )}
 
+      {pickedDecor && (() => {
+        const [gx, gy] = pickedDecor.split(",").map(Number)
+        return <polygon className="map-ring is-selected" points={diamond(gx - 0.08, gy - 0.08, 1.16, 1.16)} />
+      })()}
+
       {/* rings sit on the ground under the selected / hovered building */}
       {buildings.map((b) =>
         b.id === selectedId || b.id === hoveredId ? (
@@ -166,6 +174,8 @@ export function TownMap({
           <BuildingNode key={d.id} b={d.b} selected={d.b.id === selectedId} hovered={d.b.id === hoveredId} moving={d.b.id === movingId} onKeySelect={onKeySelect} />
         ) : d.l ? (
           <LineArt key={d.id} gx={d.l.gx} gy={d.l.gy} kind={d.l.kind} mask={d.l.mask} />
+        ) : d.id.startsWith("d-") ? (
+          <DecorNode key={d.id} p={d.p!} />
         ) : (
           <PropArt key={d.id} p={d.p!} />
         ),
@@ -268,3 +278,20 @@ const Label = memo(function Label({ b, active }: { b: Building; active: boolean 
     </g>
   )
 })
+
+/**
+ * A shop decoration drawn a size up from the town's own props (they read too small next to the towers),
+ * with a hit area over it (`data-decor`, the art itself ignores the pointer): a press drags it to another
+ * tile, a tap picks it (`TownMapPage`).
+ */
+const DECOR_SCALE = 2.2
+
+function DecorNode({ p }: { p: Prop }) {
+  const c = iso(p.gx + 0.5, p.gy + 0.5)
+  return (
+    <g data-decor={`${p.gx},${p.gy}`} style={{ cursor: "grab" }}>
+      <PropArt p={p} />
+      <rect x={c.x - 26} y={c.y - 84} width={52} height={98} fill="transparent" pointerEvents="all" />
+    </g>
+  )
+}

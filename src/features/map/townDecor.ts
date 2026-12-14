@@ -69,6 +69,8 @@ interface TownDecor {
   build: (key: string, itemId: string) => boolean
   /** Take it back, coins returned. */
   erase: (key: string) => void
+  /** Carry a built item to another (free) tile, for free. */
+  move: (from: string, to: string) => void
 }
 
 export const useTownDecor = create<TownDecor>()((set, get) => ({
@@ -87,5 +89,14 @@ export const useTownDecor = create<TownDecor>()((set, get) => ({
       const cells = { ...s.cells }
       delete cells[key]
       return { coins: s.coins + item.price, cells }
+    }),
+  move: (from, to) =>
+    set((s) => {
+      const id = s.cells[from]
+      if (!id || from === to || s.cells[to]) return s
+      const cells = { ...s.cells }
+      delete cells[from]
+      cells[to] = id
+      return { cells }
     }),
 }))
