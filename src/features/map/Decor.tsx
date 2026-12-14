@@ -3,7 +3,11 @@ import { Box } from "./shapes"
 import { GroundLayer } from "./Ground"
 import { E, N, S, W } from "./roads"
 import { C, shade } from "./palette"
-import type { Footprint } from "./iso"
+import { iso, type Footprint } from "./iso"
+import wallPillar from "../../assets/town/wall_pillar.png"
+import wallEnd from "../../assets/town/wall_end.png"
+import wallLinkSE from "../../assets/town/wall_link_se.png"
+import wallLinkSW from "../../assets/town/wall_link_sw.png"
 import type { Ground } from "./townLayout"
 import type { LineKind, ShopItem } from "./townDecor"
 
@@ -12,7 +16,7 @@ import type { LineKind, ShopItem } from "./townDecor"
  * post in the tile's middle and an arm toward every neighbour of the same kind (`mask`, the road bits of
  * `roads.ts`). Back arms (N, W) first, then the post, then the front arms (E, S), so they overlap right.
  *
- *  - wall: the medina's whitewash, a cream cap, its posts a little higher;
+ *  - wall: not drawn here any more, see `WallArt` (Scenario pieces); the style stays as a fallback;
  *  - hedge: a thick green hedge;
  *  - fence: low wooden rails between taller posts.
  */
@@ -22,7 +26,36 @@ const STYLE: Record<LineKind, { H: number; post: number; d: number; pd: number; 
   fence: { H: 9, post: 14, d: 0.04, pd: 0.07, color: C.wood, top: shade(C.wood, 0.3) },
 }
 
+/**
+ * The medina rampart, from 4 Scenario pieces (the Clash of Clans wall logic): every wall tile is a sandstone
+ * pillar; a short wall link fills the gap toward each neighbour along +gx (↘) and +gy (↙), so every gap gets
+ * one link and corners and crossings work by themselves; a row's two ends (and a lone wall) get the pillar
+ * with the Tunisian lantern. Drawn pillar first, then the front links, which the next tile's pillar covers.
+ * Sizes in map px (a tile is 64 × 32); the art keeps its own proportions (it is never stretched).
+ */
+const PILLAR_W = 27
+const PILLAR_H = PILLAR_W * (294 / 200)
+const LINK_W = 25
+const LINK = { [E]: { href: wallLinkSE, h: LINK_W * (295 / 240) }, [S]: { href: wallLinkSW, h: LINK_W * (288 / 240) } }
+
+function WallArt({ gx, gy, mask }: { gx: number; gy: number; mask: number }) {
+  const c = iso(gx + 0.5, gy + 0.5)
+  const links = [mask & E ? E : 0, mask & S ? S : 0].filter(Boolean) as (typeof E | typeof S)[]
+  const neighbours = [N, E, S, W].filter((b) => mask & b).length
+  return (
+    <g pointerEvents="none">
+      <image href={neighbours <= 1 ? wallEnd : wallPillar} x={c.x - PILLAR_W / 2} y={c.y + 7 - PILLAR_H} width={PILLAR_W} height={PILLAR_H} />
+      {links.map((side) => {
+        const m = side === E ? iso(gx + 1, gy + 0.5) : iso(gx + 0.5, gy + 1)
+        const l = LINK[side]
+        return <image key={side} href={l.href} x={m.x - LINK_W / 2} y={m.y + 6 - l.h} width={LINK_W} height={l.h} />
+      })}
+    </g>
+  )
+}
+
 export const LineArt = memo(function LineArt({ gx, gy, kind, mask }: { gx: number; gy: number; kind: LineKind; mask: number }) {
+  if (kind === "wall") return <WallArt gx={gx} gy={gy} mask={mask} />
   const s = STYLE[kind]
   const arm = (side: number): Footprint | null => {
     if (!(mask & side)) return null

@@ -177,6 +177,13 @@ toggle-on / send / play / success / blocked / swipe. Not both for one click.
   per tile; a tile under a tower, already used or unpaid is refused (red ghost, `invalid-drop` / `blocked`).
 - **New items:** add a row to `SHOP_ITEMS`. A decoration needs `prop_<kind>_01.png` (Scenario, same style as the
   existing props: no base, transparent, 1:1 1K, then `fit.py … prop <kind>` with a target in its `PROPS`).
+- **Art walls (the Clash of Clans logic):** the medina rampart is 4 Scenario pieces, `wall_pillar`, `wall_end`
+  (lantern), `wall_link_se` (↘, +gx) and `wall_link_sw` (↙, +gy), in `src/assets/town/` (`WallArt` in `Decor.tsx`).
+  Every wall tile draws a pillar, then one link toward its +gx and +gy neighbours (so each gap gets one link,
+  corners and crossings come free); a tile with ≤ 1 neighbour (row end, lone wall) uses the lantern pillar.
+  Sizes are in map px and keep each picture's proportions. A new wall style = the same 4 pieces redrawn: make
+  the pillar first, then the other 3 with the pillar as the reference image; links are shorter than the pillar
+  and hide their ends behind the pillars.
 
 ## Built surfaces to copy
 
