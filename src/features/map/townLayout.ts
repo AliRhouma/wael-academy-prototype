@@ -389,9 +389,8 @@ export function townFor(yearId: string | null | undefined, shape: TownShape = "i
         y: sy + oy,
         w: big ? 2 : 1,
         h: big ? 2 : 1,
-        // a believable mix: the two heaviest subjects already climbed, the light ones (coef ≤ 1.5) every other
-        // one still the old level-0 tower (its `_l0` art) — the student restores it by working on the subject
-        level: i < 2 ? 2 : coef <= 1.5 && i % 2 === 1 ? 0 : 1,
+        // every tower starts at level 1, its new art (user decision, 2026-12-14); it grows with the subject
+        level: 1,
         maxLevel: 10,
         subjects: [t.fr],
         subject: key,
