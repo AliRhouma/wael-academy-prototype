@@ -172,21 +172,13 @@ toggle-on / send / play / success / blocked / swipe. Not both for one click.
   price, « للخانة » for tile-laid items, « ×N » built, dimmed « ما يكفيش » when short).
 - **Build mode** (after a pick): the HUD hides, a cream bar sits bottom centre — the item, a one-line how-to, the
   coins, an eraser toggle (coral when on), the teal shop button, lime « تمّ ». The finger lays instead of panning.
-- **Laying:** `ground` items (road, stone path) and `line` items (wall, hedge, fence) go down as a ROW: the drag
-  is locked to the grid axis it starts along (rows run straight along the screen's diagonals), every tile between
-  is filled (no gaps on a fast drag), and pulling 2 tiles sideways turns a corner from the row's end. A
-  screen-horizontal or vertical drag can only be a zigzag (the grid is diagonal, as in Clash of Clans); `prop` items are placed by a TAP (a drag still pans the town to look for a spot; the bar says « انقر باش تحطّها · اسحب باش تتحرّك »). One item
-  per tile; a tile under a tower, already used or unpaid is refused (red ghost, `invalid-drop` / `blocked`).
-- **Handling what was built** (outside build mode). Decorations are drawn ×2.2 (`DECOR_SCALE` in `TownMap.tsx`);
-  every built tile has a hit area (`data-decor`: a decoration's body, a wall post, a road diamond).
-  - A decoration is picked up by a press straight away; a wall / road tile is picked by a TAP first (a press on
-    an unpicked road still pans the map), then a press on it carries it.
-  - The picked tiles get rings; carried tiles a green / red ghost each, landing only on free tiles
-    (`drag-start` → `drop` / `invalid-drop`), the whole group by one offset (`moveMany`).
-  - `DecorBar`: name (×N), how to move it, « الصف كامل ×N » for walls and roads (picks the joined row,
-    `rowOf`, like Clash of Clans' « select row »), coral « نحّيها +coins » (all picked tiles go, coins back), ✕.
-- **New items:** add a row to `SHOP_ITEMS`. A decoration needs `prop_<kind>_01.png` (Scenario, same style as the
-  existing props: no base, transparent, 1:1 1K, then `fit.py … prop <kind>` with a target in its `PROPS`).
+- **Laying (tap places, drag looks around):** in build mode a TAP places — one decoration, or one road / path /
+  wall / hedge / fence tile — and a plain drag pans the town to look for a spot. A drag that STARTS on a tile of
+  the item being built extends its row from there (`buildGrab`): the row is locked to the grid axis it leaves
+  along (straight along the screen's diagonals), fills every tile between (no gaps on a fast drag) and turns a
+  corner when the finger pulls 2 tiles sideways; a screen-horizontal drag can only be a zigzag (diagonal grid, as
+  in Clash of Clans). The eraser: a tap, or a drag starting on something built. One item per tile; a tile under a
+  tower, already used or unpaid is refused (red ghost, `invalid-drop` / `blocked`).
 - **Art walls, hedges and fences (the Clash of Clans logic):** each is 4 Scenario pieces in `src/assets/town/`,
   `<kind>_post` (the wall's is `wall_pillar`), `<kind>_end`, `<kind>_link_se` (↘, +gx) and `<kind>_link_sw`
   (↙, +gy), set in `ART` in `Decor.tsx` (size `w`, proportions `ar`, `foot`, `lift`). Every tile draws its post,

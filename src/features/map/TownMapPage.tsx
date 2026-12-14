@@ -205,6 +205,17 @@ export default function TownMapPage({
     decorDragRef.current = { keys, sx, sy, dx: 0, dy: 0, ok: true, moved: false }
     return true
   }
+  const rowStartRef = useRef<string | null>(null)
+  const buildGrab = (t: EventTarget | null) => {
+    const bd = buildRef.current
+    const key = decorAt(t)
+    if (!bd || !key) return false
+    const id = useTownDecor.getState().cells[key]
+    const ok = bd.erase ? !!id : bd.item.layer !== "prop" && id === bd.item.id
+    // the row starts from the tile pressed (a wall's post stands above the tiles behind it)
+    rowStartRef.current = ok && !bd.erase ? key : null
+    return ok
+  }
   const idFrom = (t: EventTarget | null) => (t instanceof Element ? t.closest("[data-bid]")?.getAttribute("data-bid") ?? null : null)
   const selectRef = useRef<(id: string | null) => void>(() => {})
   const placeRef = useRef<(world: { x: number; y: number }, how: "tap" | "move" | "end") => void>(() => {})
@@ -256,9 +267,10 @@ export default function TownMapPage({
     },
     // move mode: a press on the lifted tower drags it instead of panning the map
     grab: (t) =>
-      // building: the finger lays roads and walls (and erases) instead of panning; a decoration is placed by a
-      // tap, so a drag still moves the town to look for a spot
-      (!!buildRef.current && (buildRef.current.erase || buildRef.current.item.layer !== "prop")) ||
+      // building: a tap places (one decoration, one wall or road tile) and a drag moves the town to look for a
+      // spot — except a drag that starts ON a tile of the item being built, which extends its row from there,
+      // and, with the eraser, a drag that starts on something built, which erases along the way
+      (!!buildRef.current && buildGrab(t)) ||
       (!buildRef.current &&
         // a built decoration: picked up at once (a press without a move just picks it)
         ((!movingRef.current && !editingRef.current && grabDecor(t)) ||
@@ -416,7 +428,7 @@ export default function TownMapPage({
    * wanders, and every tile between is filled (no gaps when the finger moves fast). Pulling clearly sideways
    * (2 tiles off the row) turns a corner: a new row starts from the current end along the other axis.
    */
-  const rowRef = useRef<{ ax: number; ay: number; axis: "x" | "y" | null; ex: number; ey: number; dead: boolean } | null>(null)
+  const rowRef = useRef<{ ax: number; ay: number; axis: "x" | "y" | null; ex: number; ey: number; dead: boolean; ox: number; oy: number } | null>(null)
 
   paintRef.current = (world, how) => {
     const bd = buildRef.current
@@ -441,13 +453,17 @@ export default function TownMapPage({
       }
       let row = rowRef.current
       if (!row) {
-        if (!inside) return
-        row = rowRef.current = { ax: gx, ay: gy, axis: null, ex: gx, ey: gy, dead: false }
-        if (!layOne(bd, gx, gy, how)) row.dead = true
+        const start = rowStartRef.current?.split(",").map(Number)
+        rowStartRef.current = null
+        const [sx, sy] = start ?? [gx, gy]
+        if (!start && !inside) return
+        // ox / oy: how far the finger's tile is from the start tile (pressed high on a wall's post), kept off the row
+        row = rowRef.current = { ax: sx, ay: sy, axis: null, ex: sx, ey: sy, dead: false, ox: gx - sx, oy: gy - sy }
+        if (!layOne(bd, sx, sy, how)) row.dead = true
       }
       for (let turns = 0; turns < 4 && !row.dead; turns++) {
-        const dx = gx - row.ax
-        const dy = gy - row.ay
+        const dx = gx - row.ox - row.ax
+        const dy = gy - row.oy - row.ay
         if (!row.axis) {
           if (dx === 0 && dy === 0) break
           row.axis = Math.abs(dx) >= Math.abs(dy) ? "x" : "y"
@@ -1148,7 +1164,7 @@ function DecorBar({ item, count, row, rowSize, onRow, onRemove, onClose }: { ite
 }
 
 function BuildBar({ item, erase, coins, onErase, onShop, onDone }: { item: ShopItem; erase: boolean; coins: number; onErase: () => void; onShop: () => void; onDone: () => void }) {
-  const how = erase ? "اسحب على اللي تحب تنحّيه، ترجعلك فلوسو" : item.layer === "prop" ? "انقر باش تحطّها · اسحب باش تتحرّك" : "اسحب صبعك على المدينة باش تبني"
+  const how = erase ? "انقر ولا اسحب على اللي تحب تنحّيه" : item.layer === "prop" ? "انقر باش تحطّها · اسحب باش تتحرّك" : "انقر باش تحطّ · اسحب منها باش تطوّل الصف"
   const sq = "grid size-11 shrink-0 place-items-center rounded-[12px] border-2 border-[#172e5b] shadow-[inset_0_3px_0_rgb(255_255_255/.5)] transition-transform active:scale-95"
   return (
     <div className="pointer-events-none absolute inset-x-0 z-40 flex justify-center px-3" style={{ bottom: "calc(var(--gs-bottom) + 10px)", paddingLeft: "calc(var(--gs-left) + 12px)", paddingRight: "calc(var(--gs-right) + 12px)" }}>
