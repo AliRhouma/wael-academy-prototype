@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom"
-import { Check, CheckCircle2, ChevronLeft, Hand, LocateFixed, Minus, Move, Navigation2, Plus, RotateCcw, X } from "lucide-react"
+import { Check, CheckCircle2, ChevronLeft, Eraser, Hand, LocateFixed, Minus, Move, Navigation2, Plus, RotateCcw, Store, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useIsMobile } from "@/lib/hooks"
 import { mountSound, sfx } from "@/features/student-v2/sound"
@@ -24,6 +24,9 @@ import enterIcon from "@/assets/hud/enter.webp"
 import buildIcon from "@/assets/hud/build.webp"
 import { ProfilePanel } from "./ProfilePanel"
 import { CalendarPanel } from "./CalendarPanel"
+import { ShopPanel, Thumb } from "./ShopPanel"
+import { cellKey, useTownDecor, type ShopItem } from "./townDecor"
+import waelCoin from "@/assets/ui/wael_coin.webp"
 import "./map.css"
 
 /**
@@ -128,6 +131,19 @@ export default function TownMapPage({
   const [calendarOpen, setCalendarOpen] = useState(false)
   const selIdRef = useRef(selectedId)
   selIdRef.current = selectedId
+  /* ---- the shop: what the student built (store), and the build mode — an item picked, laid by dragging */
+  const [shopOpen, setShopOpen] = useState(false)
+  const decorCells = useTownDecor((s) => s.cells)
+  const coins = useTownDecor((s) => s.coins)
+  const [build, setBuild] = useState<{ item: ShopItem; erase: boolean } | null>(null)
+  const buildRef = useRef(build)
+  buildRef.current = build
+  /** The tile under the finger while building: green where the item goes, red where it can't. */
+  const [cursor, setCursor] = useState<{ x: number; y: number; ok: boolean } | null>(null)
+  const lastCell = useRef<string | null>(null)
+  const paintRef = useRef<(world: { x: number; y: number }, how: "tap" | "move" | "end") => void>(() => {})
+  // the game's town only: a tower can't land on a tile the student built on
+  const builtAt = useCallback((gx: number, gy: number) => shape === "flat" && !!useTownDecor.getState().cells[cellKey(gx, gy)], [shape])
   /** The game app's direct drag: where on the tower it was grabbed, where it is now, whether it left its tile. */
   const dragRef = useRef<{ id: string; ox: number; oy: number; x: number; y: number; moved: boolean } | null>(null)
   const quickDragRef = useRef<(world: { x: number; y: number }, phase: "move" | "end") => void>(() => {})
@@ -137,7 +153,7 @@ export default function TownMapPage({
   const [away, setAway] = useState<number | null>(null)
   const selected = selectedId ? byId.get(selectedId) ?? null : null
   const movingB = moving ? byId.get(moving.id) ?? null : null
-  const movingOk = movingB ? spotFree(shape, buildings.filter((o) => o.id !== movingB.id), movingB.x, movingB.y, movingB.w, movingB.h) : false
+  const movingOk = movingB ? spotFree(shape, buildings.filter((o) => o.id !== movingB.id), movingB.x, movingB.y, movingB.w, movingB.h, builtAt) : false
 
   /* ---- toast (top, so it never sits on the sheet) */
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null)
@@ -183,13 +199,15 @@ export default function TownMapPage({
       const c = iso(mid, mid - 0.6 * K)
       return { cx: c.x, cy: c.y - 20 * K, s: Math.max(minS, Math.min(vw / (1250 * K), vh / (760 * K))) }
     },
-    onTap: (t, world) => (movingRef.current ? placeRef.current(world, "tap") : editingRef.current ? pickRef.current(idFrom(t)) : selectRef.current(idFrom(t))),
+    onTap: (t, world) => buildRef.current ? paintRef.current(world, "tap") : (movingRef.current ? placeRef.current(world, "tap") : editingRef.current ? pickRef.current(idFrom(t)) : selectRef.current(idFrom(t))),
     // move mode: a press on the lifted tower drags it instead of panning the map
     grab: (t) =>
+      // building: the finger lays the item instead of panning
+      !!buildRef.current ||
       (!!movingRef.current && idFrom(t) === movingRef.current.id) ||
       // the game app: the selected tower is picked up straight away, no « Déplacer » first
       (framed && !editingRef.current && !!selIdRef.current && idFrom(t) === selIdRef.current && byIdRef.current.get(selIdRef.current)?.kind === "tower"),
-    onGrab: (world, phase) => (dragRef.current || (framed && !movingRef.current) ? quickDragRef.current(world, phase) : placeRef.current(world, phase)),
+    onGrab: (world, phase) => buildRef.current ? paintRef.current(world, phase) : (dragRef.current || (framed && !movingRef.current) ? quickDragRef.current(world, phase) : placeRef.current(world, phase)),
     onHover: (t) => {
       const id = idFrom(t)
       setHoveredId((prev) => (prev === id ? prev : id))
@@ -262,7 +280,7 @@ export default function TownMapPage({
     const y = Math.min(N - b.h, Math.max(0, Math.floor(g.y - b.h / 2 + 0.5)))
     if (x !== m.x || y !== m.y) setMoving({ id: m.id, x, y })
     if (how === "move") return
-    const ok = spotFree(shape, buildings.filter((o) => o.id !== b.id), x, y, b.w, b.h)
+    const ok = spotFree(shape, buildings.filter((o) => o.id !== b.id), x, y, b.w, b.h, builtAt)
     sfx(ok ? (how === "end" ? "drop" : "snap") : "invalid-drop")
   }
   /**
@@ -293,7 +311,7 @@ export default function TownMapPage({
     }
     dragRef.current = null
     if (!d.moved) return
-    const ok = spotFree(shape, buildings.filter((o) => o.id !== d.id), d.x, d.y, b.w, b.h)
+    const ok = spotFree(shape, buildings.filter((o) => o.id !== d.id), d.x, d.y, b.w, b.h, builtAt)
     if (ok) {
       const home = BUILDINGS.find((o) => o.id === d.id)
       if (home && home.x === d.x && home.y === d.y) unmoveTower(year, d.id)
@@ -304,6 +322,66 @@ export default function TownMapPage({
       say("Pas ici : la tour revient à sa place")
     }
     setMoving(null)
+  }
+
+  /**
+   * Build mode: the finger lays the shop item. Roads, paths and walls go down tile by tile under a drag (each
+   * new tile paid as it is laid); a decoration follows the finger and lands where it is let go (or where a tap
+   * says). With the eraser, the same gestures take things back and return their coins. A tile under a tower,
+   * already holding something else, or past the town's edge is refused; so is one the coins can't pay for.
+   */
+  paintRef.current = (world, how) => {
+    const bd = buildRef.current
+    if (!bd) return
+    const g = toGrid(world.x, world.y)
+    const gx = Math.floor(g.x)
+    const gy = Math.floor(g.y)
+    const inside = gx >= 0 && gy >= 0 && gx < N && gy < N
+    const key = cellKey(gx, gy)
+    const store = useTownDecor.getState()
+    const here = store.cells[key]
+    const underTower = buildings.some((b) => gx >= b.x && gx < b.x + b.w && gy >= b.y && gy < b.y + b.h)
+    const ok = inside && !underTower && (bd.erase ? !!here : !here || here === bd.item.id)
+    if (how === "end") lastCell.current = null
+    setCursor(inside ? { x: gx, y: gy, ok } : null)
+    // a decoration is dropped where the drag ends (or the tap lands), not laid all along the way
+    if (!bd.erase && bd.item.layer === "prop" && how === "move") return
+    if (how !== "tap" && how !== "end" && lastCell.current === key) return
+    if (bd.item.layer !== "prop" || bd.erase) lastCell.current = how === "end" ? null : key
+    if (!inside) return
+    if (bd.erase) {
+      if (!here) return
+      store.erase(key)
+      sfx("delete")
+      return
+    }
+    if (here === bd.item.id) return
+    if (!ok) {
+      sfx("invalid-drop")
+      if (how !== "move") say(underTower ? "هنا فمّا برج" : "الخانة هاذي فيها حاجة — امسحها بالممحاة")
+      return
+    }
+    if (!store.build(key, bd.item.id)) {
+      sfx("blocked")
+      say("ما عندكش عملات كافية")
+      lastCell.current = key
+      return
+    }
+    sfx(bd.item.layer === "prop" ? "purchase" : "snap")
+  }
+  const startBuild = (item: ShopItem) => {
+    setShopOpen(false)
+    setSelectedId(null)
+    setMoving(null)
+    setEditing(false)
+    setBuild({ item, erase: false })
+    setTouched(true)
+  }
+  const endBuild = () => {
+    sfx("success")
+    setBuild(null)
+    setCursor(null)
+    lastCell.current = null
   }
 
   const [barShake, setBarShake] = useState(0)
@@ -426,7 +504,8 @@ export default function TownMapPage({
             hoveredId={isMobile || moving ? null : hoveredId}
             onKeySelect={onKeySelect}
             movingId={moving?.id ?? null}
-            ghost={movingB ? { x: movingB.x, y: movingB.y, w: movingB.w, h: movingB.h, ok: movingOk } : null}
+            ghost={movingB ? { x: movingB.x, y: movingB.y, w: movingB.w, h: movingB.h, ok: movingOk } : build && cursor ? { ...cursor, w: 1, h: 1 } : null}
+            decor={shape === "flat" ? decorCells : undefined}
           />
         </div>
       </div>
@@ -555,9 +634,14 @@ export default function TownMapPage({
       )}
 
       {/* the game app's HUD: avatar, resources, shop, study, build — around the town, never over its middle */}
-      {framed && !enterB && (
+      {framed && !enterB && !build && (
         <GameHud
           level={townLevel}
+          coins={coins}
+          onShop={() => {
+            setSelectedId(null)
+            setShopOpen(true)
+          }}
           onSoon={(what) => say(`${what} — قريباً`)}
           onBuild={() => {
             if (selected && selected.kind === "tower") upgrade(selected)
@@ -601,11 +685,34 @@ export default function TownMapPage({
       {/* the avatar: the student's profile and settings, a window over the town */}
       {framed && profileOpen && !enterB && <ProfilePanel level={townLevel} yearId={year} onSay={say} onClose={() => setProfileOpen(false)} />}
 
+      {/* « Shop »: roads, walls and decorations to build the town with */}
+      {framed && shopOpen && !enterB && <ShopPanel onPick={startBuild} onClose={() => setShopOpen(false)} />}
+
+      {/* build mode: the item, the coins left, the eraser, back to the shop, done */}
+      {framed && build && !enterB && (
+        <BuildBar
+          item={build.item}
+          erase={build.erase}
+          coins={coins}
+          onErase={() => {
+            sfx(build.erase ? "toggle-off" : "toggle-on")
+            setBuild({ ...build, erase: !build.erase })
+          }}
+          onShop={() => {
+            sfx("open")
+            setBuild(null)
+            setCursor(null)
+            setShopOpen(true)
+          }}
+          onDone={endBuild}
+        />
+      )}
+
       {/* the calendar button: the month's séances */}
       {framed && calendarOpen && !enterB && <CalendarPanel yearId={year} onSay={say} onClose={() => setCalendarOpen(false)} />}
 
       {/* the game app: no card — the selected tower's name and its two actions, bottom centre */}
-      {framed && selected && !moving && !editing && (
+      {framed && selected && !moving && !editing && !build && (
         <TowerActions
           b={selected}
           upgrade={upgradeOf(selected)}
@@ -779,6 +886,56 @@ function ActionTile({ icon, label, dim, sound, onClick }: { icon: string; label:
 }
 
 /** « Entrer » — the inside of a building is the next step; a warm placeholder until then. */
+/**
+ * The build mode's bar, bottom centre (the HUD steps aside): the item and how to lay it, the coins left, the
+ * eraser (a toggle: lit when on), « المتجر » to pick something else, the lime « تمّ » to finish. The game's
+ * cream tile look; light-theme literals as the HUD: navy #172e5b, cream #fbf3e4, muted #586989, coral #e0584a.
+ */
+function BuildBar({ item, erase, coins, onErase, onShop, onDone }: { item: ShopItem; erase: boolean; coins: number; onErase: () => void; onShop: () => void; onDone: () => void }) {
+  const how = erase ? "اسحب على اللي تحب تنحّيه، ترجعلك فلوسو" : item.layer === "prop" ? "اسحبها وطلّقها وين تحب" : "اسحب صبعك على المدينة باش تبني"
+  const sq = "grid size-11 shrink-0 place-items-center rounded-[12px] border-2 border-[#172e5b] shadow-[inset_0_3px_0_rgb(255_255_255/.5)] transition-transform active:scale-95"
+  return (
+    <div className="pointer-events-none absolute inset-x-0 z-40 flex justify-center px-3" style={{ bottom: "calc(var(--gs-bottom) + 10px)", paddingLeft: "calc(var(--gs-left) + 12px)", paddingRight: "calc(var(--gs-right) + 12px)" }}>
+      <div
+        dir="rtl"
+        lang="ar"
+        role="group"
+        aria-label={`تبني: ${item.ar}`}
+        className="pointer-events-auto flex w-full max-w-[560px] items-center gap-2.5 rounded-[18px] border-2 border-[#172e5b] bg-[#fbf3e4] p-1.5 ps-2 text-[#172e5b] shadow-[0_10px_28px_rgb(0_0_0/.3)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-200"
+      >
+        <span className="grid size-12 shrink-0 place-items-center rounded-[12px] border-2 border-[#172e5b] bg-[linear-gradient(#cfeef5,#f3fbf0)] p-1">
+          {erase ? <Eraser className="size-6 text-[#e0584a]" strokeWidth={2.6} /> : <Thumb item={item} className="size-full" />}
+        </span>
+        <div className="min-w-0 flex-1 leading-tight" aria-live="polite">
+          <p className="truncate text-[calc(9.4px*var(--ts))] font-black">{erase ? "الممحاة" : item.ar}</p>
+          <p className="truncate text-[calc(7.6px*var(--ts))] font-bold text-[#586989]">{how}</p>
+        </div>
+        <span className="flex shrink-0 items-center gap-1 rounded-full border-2 border-[#172e5b] bg-white py-0.5 pe-2.5 ps-1 text-[calc(8.4px*var(--ts))] font-black tabular-nums">
+          <img src={waelCoin} alt="" aria-hidden className="size-6 select-none" />
+          {coins.toLocaleString("fr-FR")}
+        </span>
+        <button
+          type="button"
+          onClick={onErase}
+          aria-pressed={erase}
+          aria-label="الممحاة"
+          className={cn(sq, erase ? "bg-[linear-gradient(#ff8a7a,#e0584a_60%)] text-white" : "bg-white text-[#172e5b]")}
+          // #ff8a7a → #e0584a — the brand coral: the eraser lit, like the windows' ✕
+        >
+          <Eraser className="size-5" strokeWidth={2.6} />
+        </button>
+        <button type="button" onClick={onShop} aria-label="المتجر" className={cn(sq, "bg-[linear-gradient(#2fc4d6,#0491a5)] text-white")}>
+          {/* the shop's teal, as its HUD tile */}
+          <Store className="size-5" strokeWidth={2.6} />
+        </button>
+        <button type="button" onClick={onDone} className={cn(gCta, "h-11 shrink-0 gap-1.5 rounded-[12px] px-4 text-[calc(9px*var(--ts))]")}>
+          <Check className="size-5" strokeWidth={3} /> تمّ
+        </button>
+      </div>
+    </div>
+  )
+}
+
 function Interior({ b, onBack, framed = false }: { b: Building; onBack: () => void; framed?: boolean }) {
   const ui = KIND_UI[b.kind]
   const l = iso(b.x, b.y + b.h)

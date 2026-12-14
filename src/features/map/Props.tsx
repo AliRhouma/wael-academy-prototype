@@ -151,7 +151,7 @@ function Fountain() {
 export function propShadow(p: Prop) {
   if (p.kind === "fountain" || p.kind === "flowers") return null
   const c = iso(p.gx + 0.5 + p.dx, p.gy + 0.5 + p.dy)
-  const big = p.kind === "tree" || p.kind === "pine"
+  const big = p.kind === "tree" || p.kind === "pine" || p.kind === "palm" || p.kind === "well"
   const rx = (big ? 13 : 7) * p.scale
   return <ellipse key={p.id} cx={round(c.x + rx * 0.35)} cy={round(c.y + 1)} rx={round(rx)} ry={round(rx * 0.5)} />
 }

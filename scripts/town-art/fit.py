@@ -35,6 +35,15 @@ PROPS = {
     "lamp": ("h", 560, 0.01),
     "bench": ("w", 380, 0.14),
     "parasol": ("h", 560, 0.03),
+    # the shop's decorations
+    "palm": ("h", 760, 0.02),
+    "flag": ("h", 760, 0.02),
+    "birdcage": ("h", 520, 0.04),
+    "pottery": ("w", 420, 0.12),
+    "jasmine": ("h", 420, 0.06),
+    "well": ("w", 520, 0.14),
+    "clock": ("h", 640, 0.02),
+    "signpost": ("h", 560, 0.02),
     # the fountain covers 2 x 2 tiles and is drawn at 1/8, its basin 92 map px wide
     "fountain": ("w", 736, 0.25),
 }

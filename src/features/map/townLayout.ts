@@ -93,7 +93,10 @@ const ROWS: string[] = (() => {
 
 export type Ground = "grass" | "forest" | "road" | "plaza"
 
-export type PropKind = "tree" | "pine" | "bush" | "flowers" | "rocks" | "lamp" | "bench" | "parasol" | "fountain"
+export type PropKind =
+  | "tree" | "pine" | "bush" | "flowers" | "rocks" | "lamp" | "bench" | "parasol" | "fountain"
+  // the shop's decorations (Scenario art only, `prop_<kind>_01.png`)
+  | "palm" | "flag" | "birdcage" | "pottery" | "jasmine" | "well" | "clock" | "signpost"
 
 export interface Prop {
   id: string
@@ -496,7 +499,16 @@ if (import.meta.env.DEV) {
  * (inside the planet's rim), and free of the `others` buildings. Trees, lamps
  * and benches don't block: the town clears them under a building (`TownMap`).
  */
-export function spotFree(shape: TownShape, others: readonly Pick<Building, "x" | "y" | "w" | "h">[], x: number, y: number, w: number, h: number): boolean {
+export function spotFree(
+  shape: TownShape,
+  others: readonly Pick<Building, "x" | "y" | "w" | "h">[],
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  /** a tile the student built on (a road, a wall, a decoration from the shop) */
+  built?: (gx: number, gy: number) => boolean,
+): boolean {
   const n = gridN(shape)
   if (x < 0 || y < 0 || x + w > n || y + h > n) return false
   const ground = TOWNS[shape].ground
@@ -504,6 +516,7 @@ export function spotFree(shape: TownShape, others: readonly Pick<Building, "x" |
     for (let gx = x; gx < x + w; gx++) {
       const g = ground[gy]?.[gx]
       if (g !== "grass" && g !== "plaza") return false
+      if (built?.(gx, gy)) return false
       if (shape !== "flat" && gx >= FOUNTAIN.x && gx < FOUNTAIN.x + FOUNTAIN.w && gy >= FOUNTAIN.y && gy < FOUNTAIN.y + FOUNTAIN.h) return false
     }
   if (shape === "planet")

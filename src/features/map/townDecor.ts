@@ -1,0 +1,91 @@
+import { create } from "zustand"
+import type { PropKind } from "./townLayout"
+
+/**
+ * « Shop » — what the student can build in their town with Wael coins, and where they built it.
+ *
+ * Three kinds of item, all laid by dragging on the town (`TownMapPage`'s build mode):
+ *  - `ground`: painted tile by tile under the finger — the road (auto-tiled asphalt, `roads.ts`) and the
+ *    paved path (the plaza's stone);
+ *  - `line`: a wall, a hedge or a fence, tile by tile, each piece joining its neighbours of the same kind
+ *    (`Decor.tsx`);
+ *  - `prop`: one decoration per drop (a palm, a flag, a well…), the art in `src/assets/town/prop_<kind>_01.png`.
+ *
+ * One item per tile. In memory only, like the rest of the prototype — a refresh empties the town and gives the
+ * coins back. No economy engine: a price is paid when a tile is built and given back when it is erased.
+ */
+
+export type ShopCat = "routes" | "walls" | "deco"
+export type LineKind = "wall" | "hedge" | "fence"
+
+export interface ShopItem {
+  id: string
+  cat: ShopCat
+  /** the name in the shop and the build bar */
+  ar: string
+  /** Wael coins, per tile for roads and walls, per piece for decorations */
+  price: number
+  layer: "ground" | "line" | "prop"
+  ground?: "road" | "plaza"
+  line?: LineKind
+  prop?: PropKind
+}
+
+export const SHOP_ITEMS: ShopItem[] = [
+  { id: "road", cat: "routes", ar: "طريق", price: 5, layer: "ground", ground: "road" },
+  { id: "path", cat: "routes", ar: "ممشى بالحجر", price: 4, layer: "ground", ground: "plaza" },
+  { id: "wall", cat: "walls", ar: "سور المدينة", price: 10, layer: "line", line: "wall" },
+  { id: "hedge", cat: "walls", ar: "سياج أخضر", price: 6, layer: "line", line: "hedge" },
+  { id: "fence", cat: "walls", ar: "حاجز خشب", price: 8, layer: "line", line: "fence" },
+  { id: "flowers", cat: "deco", ar: "ورد", price: 20, layer: "prop", prop: "flowers" },
+  { id: "bush", cat: "deco", ar: "شجيرة", price: 25, layer: "prop", prop: "bush" },
+  { id: "rocks", cat: "deco", ar: "حجر", price: 20, layer: "prop", prop: "rocks" },
+  { id: "jasmine", cat: "deco", ar: "ياسمين", price: 70, layer: "prop", prop: "jasmine" },
+  { id: "tree", cat: "deco", ar: "شجرة", price: 60, layer: "prop", prop: "tree" },
+  { id: "pine", cat: "deco", ar: "سرو", price: 60, layer: "prop", prop: "pine" },
+  { id: "palm", cat: "deco", ar: "نخلة", price: 90, layer: "prop", prop: "palm" },
+  { id: "bench", cat: "deco", ar: "بنك", price: 40, layer: "prop", prop: "bench" },
+  { id: "lamp", cat: "deco", ar: "فنار", price: 50, layer: "prop", prop: "lamp" },
+  { id: "parasol", cat: "deco", ar: "مظلّة", price: 60, layer: "prop", prop: "parasol" },
+  { id: "signpost", cat: "deco", ar: "لافتة", price: 50, layer: "prop", prop: "signpost" },
+  { id: "pottery", cat: "deco", ar: "فخّار نابل", price: 70, layer: "prop", prop: "pottery" },
+  { id: "clock", cat: "deco", ar: "ساعة", price: 120, layer: "prop", prop: "clock" },
+  { id: "well", cat: "deco", ar: "بير", price: 150, layer: "prop", prop: "well" },
+  { id: "birdcage", cat: "deco", ar: "قفص سيدي بوسعيد", price: 150, layer: "prop", prop: "birdcage" },
+  { id: "flag", cat: "deco", ar: "العلم التونسي", price: 200, layer: "prop", prop: "flag" },
+]
+export const ITEM = new Map(SHOP_ITEMS.map((i) => [i.id, i]))
+
+export const cellKey = (gx: number, gy: number) => `${gx},${gy}`
+
+/** The coins a new student starts with (the HUD's bar). */
+export const START_COINS = 1250
+
+interface TownDecor {
+  coins: number
+  /** "gx,gy" → the item built there */
+  cells: Record<string, string>
+  /** Pay for an item on a tile. False when the coins are short. */
+  build: (key: string, itemId: string) => boolean
+  /** Take it back, coins returned. */
+  erase: (key: string) => void
+}
+
+export const useTownDecor = create<TownDecor>()((set, get) => ({
+  coins: START_COINS,
+  cells: {},
+  build: (key, itemId) => {
+    const item = ITEM.get(itemId)
+    if (!item || get().coins < item.price) return false
+    set((s) => ({ coins: s.coins - item.price, cells: { ...s.cells, [key]: itemId } }))
+    return true
+  },
+  erase: (key) =>
+    set((s) => {
+      const item = ITEM.get(s.cells[key])
+      if (!item) return s
+      const cells = { ...s.cells }
+      delete cells[key]
+      return { coins: s.coins + item.price, cells }
+    }),
+}))

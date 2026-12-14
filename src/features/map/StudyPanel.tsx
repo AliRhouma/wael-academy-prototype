@@ -148,7 +148,7 @@ export function StudyPanel({ towers, yearId, onEnter, onClose }: { towers: Build
   )
 }
 
-export function TabButton({ on, icon, label, onClick }: { on: boolean; icon: string; label: string; onClick: () => void }) {
+export function TabButton({ on, icon, label, onClick }: { on: boolean; icon: string | ReactNode; label: string; onClick: () => void }) {
   return (
     <button
       type="button"
@@ -161,7 +161,7 @@ export function TabButton({ on, icon, label, onClick }: { on: boolean; icon: str
         // #1d4a57 / #245866 — the panel's deep teal lifted a step for an idle tab (no new hue)
       )}
     >
-      <img src={icon} alt="" aria-hidden draggable={false} className="size-8 select-none object-contain" />
+      {typeof icon === "string" ? <img src={icon} alt="" aria-hidden draggable={false} className="size-8 select-none object-contain" /> : icon}
       {label}
     </button>
   )

@@ -5,7 +5,9 @@ import { GroundLayer, PLANET_PX } from "./Ground"
 import { diamond, HALF_W, iso, round, TILE_H } from "./iso"
 import { C, SHADOW } from "./palette"
 import { PropArt, propShadow } from "./Props"
-import { FLAT_N, FOUNTAIN, MAP_N, TOWNS, type Building, type Prop, type TownShape } from "./townLayout"
+import { FLAT_N, FOUNTAIN, MAP_N, TOWNS, type Building, type Ground, type Prop, type TownShape } from "./townLayout"
+import { LineArt, lineMask } from "./Decor"
+import { ITEM, type LineKind } from "./townDecor"
 
 /**
  * The town, as one SVG in world pixels. Layers, back to front:
@@ -44,7 +46,7 @@ export function buildingAnchor(b: Building) {
   return iso(b.x + b.w / 2, b.y + b.h / 2, topHeight(b) * 0.45)
 }
 
-type Drawable = { key: number; tie: number; id: string; b?: Building; p?: Prop }
+type Drawable = { key: number; tie: number; id: string; b?: Building; p?: Prop; l?: { gx: number; gy: number; kind: LineKind; mask: number } }
 
 export function TownMap({
   shape,
@@ -54,6 +56,7 @@ export function TownMap({
   onKeySelect,
   ghost,
   movingId,
+  decor,
 }: {
   shape: TownShape
   buildings: Building[]
@@ -64,8 +67,38 @@ export function TownMap({
   ghost?: { x: number; y: number; w: number; h: number; ok: boolean } | null
   /** The tower being moved (lifted, grabbable). */
   movingId?: string | null
+  /** What the student built from the shop: "gx,gy" → item id (`townDecor.ts`). */
+  decor?: Record<string, string>
 }) {
-  const town = TOWNS[shape]
+  const base = TOWNS[shape]
+  // the shop's roads and paths paint the ground; walls and decorations stand on it
+  const town = useMemo(() => {
+    const cells = Object.entries(decor ?? {})
+    const painted = cells.filter(([, id]) => ITEM.get(id)?.layer === "ground")
+    const ground: Ground[][] = painted.length ? base.ground.map((row) => [...row]) : base.ground
+    for (const [k, id] of painted) {
+      const [gx, gy] = k.split(",").map(Number)
+      if (ground[gy]?.[gx] !== undefined) ground[gy][gx] = ITEM.get(id)!.ground!
+    }
+    const props: Prop[] = [...base.props]
+    for (const [k, id] of cells) {
+      const it = ITEM.get(id)
+      if (it?.layer !== "prop") continue
+      const [gx, gy] = k.split(",").map(Number)
+      props.push({ id: `d-${k}`, kind: it.prop!, gx, gy, dx: 0, dy: 0, scale: 1, variant: 0 })
+    }
+    return { ground, props }
+  }, [base, decor])
+  const lines = useMemo(
+    () =>
+      Object.entries(decor ?? {}).flatMap(([k, id]) => {
+        const it = ITEM.get(id)
+        if (it?.layer !== "line") return []
+        const [gx, gy] = k.split(",").map(Number)
+        return [{ gx, gy, kind: it.line!, mask: lineMask(decor!, gx, gy, id) }]
+      }),
+    [decor],
+  )
   const world = WORLDS[shape]
   const worldW = world.maxX - world.minX
   const worldH = world.maxY - world.minY
@@ -83,9 +116,10 @@ export function TownMap({
         return { key: cx + cy, tie: cx, id: p.id, p }
       }),
       ...buildings.map((b) => ({ key: b.x + b.w / 2 + b.y + b.h / 2, tie: b.x + b.w / 2, id: b.id, b })),
+      ...lines.map((l) => ({ key: l.gx + l.gy + 1, tie: l.gx + 0.5, id: `l-${l.gx},${l.gy}`, l })),
     ]
     return list.sort((a, z) => a.key - z.key || a.tie - z.tie)
-  }, [buildings, props])
+  }, [buildings, props, lines])
 
   return (
     <svg
@@ -130,6 +164,8 @@ export function TownMap({
       {drawables.map((d) =>
         d.b ? (
           <BuildingNode key={d.id} b={d.b} selected={d.b.id === selectedId} hovered={d.b.id === hoveredId} moving={d.b.id === movingId} onKeySelect={onKeySelect} />
+        ) : d.l ? (
+          <LineArt key={d.id} gx={d.l.gx} gy={d.l.gy} kind={d.l.kind} mask={d.l.mask} />
         ) : (
           <PropArt key={d.id} p={d.p!} />
         ),

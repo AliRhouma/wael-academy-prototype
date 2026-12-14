@@ -25,13 +25,14 @@ import starIcon from "@/assets/hud/star.webp"
  *   bottom left  « نحب نقرا » (study: opens the study panel, `StudyPanel`), then calendar and recordings
  *   bottom right « طوّر مدينتك » (build)
  *
- * Display only: the numbers are the prototype's (no economy engine); every button answers — the ones whose
+ * The coins are the shop's (`townDecor.ts`, spent and given back as the student builds); the points are the
+ * prototype's (no economy engine). Every button answers — the ones whose
  * screen isn't built yet say so (`onSoon`).
  *
  * Colours on painted art are literals of the light theme (navy #172e5b, deep teal #0b2d3a, gold #f5b301,
  * teal #0491a5): the town never flips to dark, so neither does its HUD.
  */
-export function GameHud({ level, onSoon, onBuild, onStudy, onChat, onProfile, onCalendar }: { level: number; onSoon: (what: string) => void; onBuild: () => void; onStudy: () => void; onChat: () => void; onProfile: () => void; onCalendar: () => void }) {
+export function GameHud({ level, coins, onSoon, onBuild, onShop, onStudy, onChat, onProfile, onCalendar }: { level: number; coins: number; onSoon: (what: string) => void; onBuild: () => void; onShop: () => void; onStudy: () => void; onChat: () => void; onProfile: () => void; onCalendar: () => void }) {
   const user = useAuth((s) => s.currentUser)
   const guest = useGuestProfile((s) => s.profile.name)
   const name = (user?.name ?? guest).split(" ")[0]
@@ -73,7 +74,7 @@ export function GameHud({ level, onSoon, onBuild, onStudy, onChat, onProfile, on
 
       {/* top right: the resource bars */}
       <div className="absolute flex flex-col items-end gap-2" style={{ right: "calc(var(--gs-right) + 10px)", top: "calc(var(--gs-top) + 8px)" }}>
-        <ResourceBar icon={waelCoin} value={1250} max={2000} fill="#f5b301" edge="#c98a00" label="العملات" />
+        <ResourceBar icon={waelCoin} value={coins} max={2000} fill="#f5b301" edge="#c98a00" label="العملات" />
         <ResourceBar icon={starIcon} value={340} max={1000} fill="#0491a5" edge="#036b7a" label="النقاط" />
       </div>
 
@@ -81,7 +82,10 @@ export function GameHud({ level, onSoon, onBuild, onStudy, onChat, onProfile, on
       <div className="absolute top-1/2 -translate-y-1/2" style={{ right: "calc(var(--gs-right) + 10px)" }}>
           <button
             type="button"
-            onClick={soon("المتجر")}
+            onClick={() => {
+              sfx("open")
+              onShop()
+            }}
             className={cn(tile, "size-[60px] p-1 pb-1.5 bg-[linear-gradient(#2fc4d6,#0491a5)] shadow-[inset_0_3px_0_rgb(255_255_255/.45)]")}
             // the shop stands out in the brand teal (#0491a5, its darker edge #036b7a), as the reference's coloured shop tile
           >
