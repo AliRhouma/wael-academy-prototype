@@ -59,7 +59,7 @@ export const ITEM = new Map(SHOP_ITEMS.map((i) => [i.id, i]))
 export const cellKey = (gx: number, gy: number) => `${gx},${gy}`
 
 /** The coins a new student starts with (the HUD's bar). */
-export const START_COINS = 1250
+export const START_COINS = 1_000_000 // the prototype: plenty, to try every item (user request, 2026-12-14)
 
 interface TownDecor {
   coins: number

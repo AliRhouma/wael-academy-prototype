@@ -74,7 +74,7 @@ export function GameHud({ level, coins, onSoon, onBuild, onShop, onStudy, onChat
 
       {/* top right: the resource bars */}
       <div className="absolute flex flex-col items-end gap-2" style={{ right: "calc(var(--gs-right) + 10px)", top: "calc(var(--gs-top) + 8px)" }}>
-        <ResourceBar icon={waelCoin} value={coins} max={2000} fill="#f5b301" edge="#c98a00" label="العملات" />
+        <ResourceBar icon={waelCoin} value={coins} max={1_500_000} fill="#f5b301" edge="#c98a00" label="العملات" />
         <ResourceBar icon={starIcon} value={340} max={1000} fill="#0491a5" edge="#036b7a" label="النقاط" />
       </div>
 
