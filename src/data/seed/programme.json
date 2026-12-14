@@ -1,8 +1,10 @@
 {
-  "_source": "Programmes officiels — C:/Projects/Doc project/programme-tunisie (ministry grids, CNP manuals, Bac 2025 exam headers). Exam subjects only: a subject is listed when it carries a coefficient; options (3rd language, arts, project) and EPS (the stadium) are not towers. Collège (7ème–9ème, décret 2019-1085 grid via tawjih.tn) added 2026-12-09 from programme-tunisie/parts/03. `est` marks a coefficient estimated from the nearest section because the sources give none.",
+  "_source": "Programmes officiels — C:/Projects/Doc project/programme-tunisie (ministry grids, CNP manuals, Bac 2025 exam headers). Exam subjects only: a subject is listed when it carries a coefficient; options (3rd language, arts, project) and EPS (the stadium) are not towers. Collège (7ème–9ème, décret 2019-1085 grid via tawjih.tn) added 2026-12-09 from programme-tunisie/parts/03. `est` marks a coefficient estimated from the nearest section because the sources give none. 2026-12-14: physique and chimie are two towers from 2ème Sciences/Info up to the Bac (one shared exam, both carry its coefficient; `sciphys` stays one tower elsewhere); Bac/3ème Technique split technologie into mecanique + electrique (both carry the technologie coefficient).",
   "towers": {
     "maths": { "ar": "رياضيات", "fr": "Mathématiques" },
-    "physique": { "ar": "علوم فيزيائية", "fr": "Sciences physiques" },
+    "physique": { "ar": "فيزياء", "fr": "Physique" },
+    "chimie": { "ar": "كيمياء", "fr": "Chimie" },
+    "sciphys": { "ar": "علوم فيزيائية", "fr": "Sciences physiques" },
     "svt": { "ar": "علوم الحياة والأرض", "fr": "SVT" },
     "arabe": { "ar": "عربية", "fr": "Arabe" },
     "francais": { "ar": "فرنسية", "fr": "Français" },
@@ -14,6 +16,8 @@
     "civique": { "ar": "تربية مدنية", "fr": "Éducation civique" },
     "informatique": { "ar": "إعلامية", "fr": "Informatique" },
     "technologie": { "ar": "تكنولوجيا", "fr": "Technologie" },
+    "mecanique": { "ar": "هندسة ميكانيكية", "fr": "Génie mécanique" },
+    "electrique": { "ar": "هندسة كهربائية", "fr": "Génie électrique" },
     "algo": { "ar": "خوارزميات وبرمجة", "fr": "Algorithmique et programmation" },
     "sti": { "ar": "أنظمة وتكنولوجيات المعلومات", "fr": "STI" },
     "economie": { "ar": "اقتصاد", "fr": "Économie" },
@@ -22,31 +26,27 @@
     "sport": { "ar": "اختصاص رياضي", "fr": "Spécialité sportive" }
   },
   "years": {
-    "y-7": [["arabe", 4], ["francais", 4], ["maths", 3], ["anglais", 1.5], ["physique", 1], ["svt", 1], ["histoire", 1], ["geographie", 1], ["islamique", 1], ["civique", 1], ["informatique", 1], ["technologie", 1]],
-    "y-8": [["arabe", 4], ["francais", 4], ["maths", 3], ["anglais", 1.5], ["physique", 1], ["svt", 1], ["histoire", 1], ["geographie", 1], ["islamique", 1], ["civique", 1], ["informatique", 1], ["technologie", 1]],
-    "y-9": [["arabe", 4], ["francais", 4], ["maths", 3], ["anglais", 1.5], ["physique", 1], ["svt", 1], ["histoire", 1], ["geographie", 1], ["islamique", 1], ["civique", 1], ["informatique", 1], ["technologie", 1]],
-
-    "y-1": [["arabe", 3], ["maths", 3], ["francais", 2.5], ["physique", 2.5], ["anglais", 1.5], ["svt", 1.5], ["histoire", 1.5], ["geographie", 1.5], ["informatique", 1.5], ["technologie", 1], ["islamique", 1], ["civique", 1]],
-
-    "y-2-sci": [["maths", 4, "est"], ["physique", 3, "est"], ["svt", 2, "est"], ["arabe", 2, "est"], ["francais", 2, "est"], ["anglais", 2, "est"], ["technologie", 1.5, "est"], ["informatique", 1, "est"], ["histoire", 1, "est"], ["geographie", 1, "est"], ["islamique", 1, "est"], ["civique", 1, "est"]],
-    "y-2-info": [["maths", 4], ["physique", 3], ["informatique", 3], ["technologie", 2], ["arabe", 2], ["francais", 2], ["anglais", 2], ["histoire", 1], ["geographie", 1], ["islamique", 1], ["civique", 1]],
+    "y-7": [["arabe", 4], ["francais", 4], ["maths", 3], ["anglais", 1.5], ["sciphys", 1], ["svt", 1], ["histoire", 1], ["geographie", 1], ["islamique", 1], ["civique", 1], ["informatique", 1], ["technologie", 1]],
+    "y-8": [["arabe", 4], ["francais", 4], ["maths", 3], ["anglais", 1.5], ["sciphys", 1], ["svt", 1], ["histoire", 1], ["geographie", 1], ["islamique", 1], ["civique", 1], ["informatique", 1], ["technologie", 1]],
+    "y-9": [["arabe", 4], ["francais", 4], ["maths", 3], ["anglais", 1.5], ["sciphys", 1], ["svt", 1], ["histoire", 1], ["geographie", 1], ["islamique", 1], ["civique", 1], ["informatique", 1], ["technologie", 1]],
+    "y-1": [["arabe", 3], ["maths", 3], ["francais", 2.5], ["sciphys", 2.5], ["anglais", 1.5], ["svt", 1.5], ["histoire", 1.5], ["geographie", 1.5], ["informatique", 1.5], ["technologie", 1], ["islamique", 1], ["civique", 1]],
+    "y-2-sci": [["maths", 4, "est"], ["physique", 3, "est"], ["chimie", 3, "est"], ["svt", 2, "est"], ["arabe", 2, "est"], ["francais", 2, "est"], ["anglais", 2, "est"], ["technologie", 1.5, "est"], ["informatique", 1, "est"], ["histoire", 1, "est"], ["geographie", 1, "est"], ["islamique", 1, "est"], ["civique", 1, "est"]],
+    "y-2-info": [["maths", 4], ["physique", 3], ["chimie", 3], ["informatique", 3], ["technologie", 2], ["arabe", 2], ["francais", 2], ["anglais", 2], ["histoire", 1], ["geographie", 1], ["islamique", 1], ["civique", 1]],
     "y-2-lettres": [["arabe", 4], ["francais", 4], ["anglais", 3], ["histoire", 1.5], ["geographie", 1.5], ["islamique", 1], ["civique", 1], ["maths", 1], ["svt", 1]],
     "y-2-eco": [["economie", 3], ["gestion", 3], ["maths", 2.5], ["arabe", 2], ["francais", 2], ["anglais", 2], ["histoire", 1.5], ["geographie", 1.5], ["islamique", 1], ["civique", 1], ["informatique", 1]],
-
-    "y-3-math": [["maths", 4], ["physique", 4], ["arabe", 2], ["francais", 2], ["anglais", 2], ["svt", 1], ["informatique", 1], ["histoire", 1], ["geographie", 1], ["islamique", 1], ["philo", 1]],
-    "y-3-sci": [["svt", 4], ["physique", 4], ["maths", 3], ["arabe", 2], ["francais", 2], ["anglais", 2], ["informatique", 1], ["histoire", 1], ["geographie", 1], ["islamique", 1], ["philo", 1]],
-    "y-3-tech": [["technologie", 4], ["physique", 4], ["maths", 3], ["francais", 2], ["anglais", 2], ["arabe", 1], ["histoire", 1], ["geographie", 1], ["philo", 1], ["informatique", 1]],
-    "y-3-info": [["algo", 3], ["sti", 3], ["maths", 3], ["physique", 3], ["francais", 2], ["anglais", 2], ["arabe", 1], ["histoire", 1], ["geographie", 1], ["philo", 1]],
+    "y-3-math": [["maths", 4], ["physique", 4], ["chimie", 4], ["arabe", 2], ["francais", 2], ["anglais", 2], ["svt", 1], ["informatique", 1], ["histoire", 1], ["geographie", 1], ["islamique", 1], ["philo", 1]],
+    "y-3-sci": [["svt", 4], ["physique", 4], ["chimie", 4], ["maths", 3], ["arabe", 2], ["francais", 2], ["anglais", 2], ["informatique", 1], ["histoire", 1], ["geographie", 1], ["islamique", 1], ["philo", 1]],
+    "y-3-tech": [["mecanique", 4], ["electrique", 4], ["physique", 4], ["chimie", 4], ["maths", 3], ["francais", 2], ["anglais", 2], ["arabe", 1], ["histoire", 1], ["geographie", 1], ["philo", 1], ["informatique", 1]],
+    "y-3-info": [["algo", 3], ["sti", 3], ["maths", 3], ["physique", 3], ["chimie", 3], ["francais", 2], ["anglais", 2], ["arabe", 1], ["histoire", 1], ["geographie", 1], ["philo", 1]],
     "y-3-lettres": [["arabe", 4], ["francais", 3], ["anglais", 3], ["histoire", 1.5], ["geographie", 1.5], ["philo", 1], ["islamique", 1], ["civique", 1], ["maths", 1], ["svt", 1], ["informatique", 1]],
     "y-3-eco": [["economie", 4], ["gestion", 4], ["maths", 2.5], ["arabe", 2], ["francais", 2], ["anglais", 2], ["histoire", 1.5], ["geographie", 1.5], ["philo", 1], ["informatique", 1]],
-    "y-3-sport": [["biologie", 3, "est"], ["sport", 3, "est"], ["philo", 1.5, "est"], ["francais", 1.5, "est"], ["anglais", 1.5, "est"], ["maths", 1, "est"], ["physique", 1, "est"], ["arabe", 1, "est"], ["histoire", 1, "est"], ["geographie", 1, "est"], ["civique", 1, "est"], ["informatique", 1, "est"]],
-
-    "y-bac-math": [["maths", 4], ["physique", 4], ["svt", 1], ["informatique", 1], ["arabe", 1], ["francais", 1], ["anglais", 1], ["philo", 1]],
-    "y-bac-sci": [["svt", 4], ["physique", 4], ["maths", 3], ["informatique", 1], ["arabe", 1], ["francais", 1], ["anglais", 1], ["philo", 1]],
-    "y-bac-tech": [["technologie", 3], ["maths", 3], ["physique", 3], ["informatique", 1], ["arabe", 1], ["francais", 1], ["anglais", 1], ["philo", 1]],
-    "y-bac-info": [["algo", 3], ["sti", 2, "est"], ["maths", 3], ["physique", 2], ["arabe", 1], ["francais", 1], ["anglais", 1], ["philo", 1]],
+    "y-3-sport": [["biologie", 3, "est"], ["sport", 3, "est"], ["philo", 1.5, "est"], ["francais", 1.5, "est"], ["anglais", 1.5, "est"], ["maths", 1, "est"], ["sciphys", 1, "est"], ["arabe", 1, "est"], ["histoire", 1, "est"], ["geographie", 1, "est"], ["civique", 1, "est"], ["informatique", 1, "est"]],
+    "y-bac-math": [["maths", 4], ["physique", 4], ["chimie", 4], ["svt", 1], ["informatique", 1], ["arabe", 1], ["francais", 1], ["anglais", 1], ["philo", 1]],
+    "y-bac-sci": [["svt", 4], ["physique", 4], ["chimie", 4], ["maths", 3], ["informatique", 1], ["arabe", 1], ["francais", 1], ["anglais", 1], ["philo", 1]],
+    "y-bac-tech": [["mecanique", 3], ["electrique", 3], ["maths", 3], ["physique", 3], ["chimie", 3], ["informatique", 1], ["arabe", 1], ["francais", 1], ["anglais", 1], ["philo", 1]],
+    "y-bac-info": [["algo", 3], ["sti", 2, "est"], ["maths", 3], ["physique", 2], ["chimie", 2], ["arabe", 1], ["francais", 1], ["anglais", 1], ["philo", 1]],
     "y-bac-lettres": [["arabe", 4], ["philo", 4], ["histoire", 1.5], ["geographie", 1.5], ["francais", 2], ["anglais", 2], ["islamique", 1], ["informatique", 1]],
     "y-bac-eco": [["economie", 3], ["gestion", 3], ["maths", 2], ["histoire", 1], ["geographie", 1], ["arabe", 1], ["francais", 1], ["anglais", 1], ["philo", 1], ["informatique", 1]],
-    "y-bac-sport": [["biologie", 3], ["sport", 3], ["philo", 1.5], ["francais", 1.5], ["anglais", 1.5], ["maths", 1], ["physique", 1], ["arabe", 1]]
+    "y-bac-sport": [["biologie", 3], ["sport", 3], ["philo", 1.5], ["francais", 1.5], ["anglais", 1.5], ["maths", 1], ["sciphys", 1], ["arabe", 1]]
   }
 }

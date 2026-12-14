@@ -32,11 +32,15 @@ import { towerInfo } from "./townLayout"
 const SHORT: Record<string, string> = {
   maths: "Maths",
   physique: "Physique",
+  chimie: "Chimie",
+  sciphys: "Physique",
   svt: "SVT",
   francais: "Français",
   anglais: "Anglais",
   informatique: "Informatique",
   technologie: "Technique",
+  mecanique: "Mécanique",
+  electrique: "Électrique",
   philo: "فلسفة",
   arabe: "عربية",
 }

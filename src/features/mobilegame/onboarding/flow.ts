@@ -94,6 +94,8 @@ export interface Matiere {
 const MATIERE_OF_TOWER: Record<string, string> = {
   maths: "رياضيات",
   physique: "علوم فيزيائية",
+  chimie: "علوم فيزيائية",
+  sciphys: "علوم فيزيائية",
   svt: "علوم الحياة والأرض",
   arabe: "عربية",
   francais: "فرنسية",
@@ -105,6 +107,8 @@ const MATIERE_OF_TOWER: Record<string, string> = {
   civique: "تربية مدنية",
   informatique: "إعلامية",
   technologie: "تكنولوجيا",
+  mecanique: "تكنولوجيا",
+  electrique: "تكنولوجيا",
   algo: "خوارزميات",
   sti: "أنظمة وتكنولوجيات المعلومات",
   economie: "اقتصاد",

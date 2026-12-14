@@ -368,7 +368,8 @@ export function townFor(yearId: string | null | undefined, shape: TownShape = "i
   const flat = shape === "flat"
   const hit = townCache.get(`${flat ? "flat" : "town"}:${id}`)
   if (hit) return hit
-  const rows = programmeOf(id).slice(0, TOWER_SLOTS.length)
+  // the flat town has room for every subject; the island and the planet keep their twelve slots
+  const rows = flat ? programmeOf(id) : programmeOf(id).slice(0, TOWER_SLOTS.length)
   const spots = flat ? flatSpots(rows.map((r) => (r.coef >= 3 ? 2 : 1))) : null
   const towers: Building[] = rows
     .map(({ key, coef, est }, i) => {

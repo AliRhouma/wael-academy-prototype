@@ -98,9 +98,9 @@ export function TowerCrop({ src, className }: { src: string | undefined; classNa
 
 /** The subject badge (وائل dressed for it) of a programme tower, as a URL. */
 const BADGE_OF_TOWER: Record<string, string> = {
-  maths: "math", physique: "physique", svt: "svt", arabe: "arabe", francais: "francais", anglais: "anglais", philo: "philo",
+  maths: "math", physique: "physique", chimie: "physique", sciphys: "physique", svt: "svt", arabe: "arabe", francais: "francais", anglais: "anglais", philo: "philo",
   histoire: "histoire", geographie: "geographie", islamique: "islamique", civique: "civique", informatique: "info",
-  technologie: "mecanique", algo: "algo", sti: "sti", economie: "economie", gestion: "gestion", biologie: "biologie", sport: "sport",
+  technologie: "mecanique", mecanique: "mecanique", electrique: "mecanique", algo: "algo", sti: "sti", economie: "economie", gestion: "gestion", biologie: "biologie", sport: "sport",
 }
 export const subjectBadge = (towerKey: string) => url("subjects3d", BADGE_OF_TOWER[towerKey] ?? "")
 

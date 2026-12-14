@@ -52,9 +52,9 @@ type Step = "hello" | "mine" | "mission" | "towers" | "tap" | "card" | "play" | 
 
 /** The subject with its article, for « برج … » in وائل's lines (the programme names them bare). */
 const DEFINITE: Record<string, string> = {
-  maths: "الرياضيات", physique: "العلوم الفيزيائية", svt: "علوم الحياة والأرض", arabe: "العربية", francais: "الفرنسية",
+  maths: "الرياضيات", physique: "الفيزياء", chimie: "الكيمياء", sciphys: "العلوم الفيزيائية", svt: "علوم الحياة والأرض", arabe: "العربية", francais: "الفرنسية",
   anglais: "الأنڤليزية", philo: "الفلسفة", histoire: "التاريخ", geographie: "الجغرافيا", islamique: "التفكير الإسلامي",
-  civique: "التربية المدنية", informatique: "الإعلامية", technologie: "التكنولوجيا", algo: "الخوارزميات والبرمجة",
+  civique: "التربية المدنية", informatique: "الإعلامية", technologie: "التكنولوجيا", mecanique: "الهندسة الميكانيكية", electrique: "الهندسة الكهربائية", algo: "الخوارزميات والبرمجة",
   sti: "أنظمة وتكنولوجيات المعلومات", economie: "الاقتصاد", gestion: "التصرّف", biologie: "العلوم البيولوجية", sport: "الاختصاص الرياضي",
 }
 
