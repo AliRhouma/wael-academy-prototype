@@ -177,10 +177,14 @@ toggle-on / send / play / success / blocked / swipe. Not both for one click.
   is filled (no gaps on a fast drag), and pulling 2 tiles sideways turns a corner from the row's end. A
   screen-horizontal or vertical drag can only be a zigzag (the grid is diagonal, as in Clash of Clans); `prop` items follow the finger and land on release. One item
   per tile; a tile under a tower, already used or unpaid is refused (red ghost, `invalid-drop` / `blocked`).
-- **Built decorations** are drawn ×2.2 (`DECOR_SCALE` in `TownMap.tsx`) with a hit area (`data-decor`). Outside
-  build mode a press on one carries it (green/red ghost, `drag-start` → `drop` / `invalid-drop`; free tiles only);
-  a tap picks it (ring) and opens `DecorBar`: its name, « اسحبها باش تبدّلها بلاصتها », coral « نحّيها +price »
-  (coins back) and ✕. The HUD steps aside while it is open.
+- **Handling what was built** (outside build mode). Decorations are drawn ×2.2 (`DECOR_SCALE` in `TownMap.tsx`);
+  every built tile has a hit area (`data-decor`: a decoration's body, a wall post, a road diamond).
+  - A decoration is picked up by a press straight away; a wall / road tile is picked by a TAP first (a press on
+    an unpicked road still pans the map), then a press on it carries it.
+  - The picked tiles get rings; carried tiles a green / red ghost each, landing only on free tiles
+    (`drag-start` → `drop` / `invalid-drop`), the whole group by one offset (`moveMany`).
+  - `DecorBar`: name (×N), how to move it, « الصف كامل ×N » for walls and roads (picks the joined row,
+    `rowOf`, like Clash of Clans' « select row »), coral « نحّيها +coins » (all picked tiles go, coins back), ✕.
 - **New items:** add a row to `SHOP_ITEMS`. A decoration needs `prop_<kind>_01.png` (Scenario, same style as the
   existing props: no base, transparent, 1:1 1K, then `fit.py … prop <kind>` with a target in its `PROPS`).
 - **Art walls, hedges and fences (the Clash of Clans logic):** each is 4 Scenario pieces in `src/assets/town/`,

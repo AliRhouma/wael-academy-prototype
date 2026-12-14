@@ -71,6 +71,8 @@ interface TownDecor {
   erase: (key: string) => void
   /** Carry a built item to another (free) tile, for free. */
   move: (from: string, to: string) => void
+  /** Carry several tiles (a picked row) by the same offset; the caller checks the landing tiles are free. */
+  moveMany: (keys: string[], dx: number, dy: number) => void
 }
 
 export const useTownDecor = create<TownDecor>()((set, get) => ({
@@ -99,4 +101,35 @@ export const useTownDecor = create<TownDecor>()((set, get) => ({
       cells[to] = id
       return { cells }
     }),
+  moveMany: (keys, dx, dy) =>
+    set((s) => {
+      const cells = { ...s.cells }
+      const ids = keys.map((k) => s.cells[k])
+      for (const k of keys) delete cells[k]
+      keys.forEach((k, i) => {
+        if (!ids[i]) return
+        const [x, y] = k.split(",").map(Number)
+        cells[cellKey(x + dx, y + dy)] = ids[i]
+      })
+      return { cells }
+    }),
 }))
+
+/** The tiles joined to `key` that hold the same item (a wall's whole row, a road's whole stretch). */
+export function rowOf(cells: Record<string, string>, key: string): string[] {
+  const id = cells[key]
+  if (!id) return []
+  const seen = new Set([key])
+  const todo = [key]
+  while (todo.length) {
+    const [x, y] = todo.pop()!.split(",").map(Number)
+    for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+      const k = cellKey(nx, ny)
+      if (!seen.has(k) && cells[k] === id) {
+        seen.add(k)
+        todo.push(k)
+      }
+    }
+  }
+  return [...seen]
+}

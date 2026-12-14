@@ -57,7 +57,7 @@ export function TownMap({
   ghost,
   movingId,
   decor,
-  pickedDecor,
+  decorMarks,
 }: {
   shape: TownShape
   buildings: Building[]
@@ -70,8 +70,8 @@ export function TownMap({
   movingId?: string | null
   /** What the student built from the shop: "gx,gy" → item id (`townDecor.ts`). */
   decor?: Record<string, string>
-  /** The shop decoration picked by a tap ("gx,gy"), ringed on the ground. */
-  pickedDecor?: string | null
+  /** The shop tiles picked (a ring) or being carried (a green / red ghost each). */
+  decorMarks?: { x: number; y: number; ok?: boolean }[]
 }) {
   const base = TOWNS[shape]
   // the shop's roads and paths paint the ground; walls and decorations stand on it
@@ -153,10 +153,20 @@ export function TownMap({
         />
       )}
 
-      {pickedDecor && (() => {
-        const [gx, gy] = pickedDecor.split(",").map(Number)
-        return <polygon className="map-ring is-selected" points={diamond(gx - 0.08, gy - 0.08, 1.16, 1.16)} />
-      })()}
+      {/* the roads and paths built from the shop: a hit area per tile (tap to pick, then drag) */}
+      {Object.entries(decor ?? {}).map(([k, id]) => {
+        if (ITEM.get(id)?.layer !== "ground") return null
+        const [gx, gy] = k.split(",").map(Number)
+        return <polygon key={`hit-${k}`} data-decor={k} points={diamond(gx, gy, 1, 1)} fill="transparent" pointerEvents="all" />
+      })}
+
+      {decorMarks?.map((m) => (
+        <polygon
+          key={`mark-${m.x},${m.y}`}
+          className={m.ok === undefined ? "map-ring is-selected" : m.ok ? "map-ghost is-ok" : "map-ghost is-bad"}
+          points={diamond(m.x - 0.06, m.y - 0.06, 1.12, 1.12)}
+        />
+      ))}
 
       {/* rings sit on the ground under the selected / hovered building */}
       {buildings.map((b) =>
@@ -173,7 +183,10 @@ export function TownMap({
         d.b ? (
           <BuildingNode key={d.id} b={d.b} selected={d.b.id === selectedId} hovered={d.b.id === hoveredId} moving={d.b.id === movingId} onKeySelect={onKeySelect} />
         ) : d.l ? (
-          <LineArt key={d.id} gx={d.l.gx} gy={d.l.gy} kind={d.l.kind} mask={d.l.mask} />
+          <g key={d.id} data-decor={`${d.l.gx},${d.l.gy}`}>
+            <LineArt gx={d.l.gx} gy={d.l.gy} kind={d.l.kind} mask={d.l.mask} />
+            <LineHit gx={d.l.gx} gy={d.l.gy} />
+          </g>
         ) : d.id.startsWith("d-") ? (
           <DecorNode key={d.id} p={d.p!} />
         ) : (
@@ -285,6 +298,12 @@ const Label = memo(function Label({ b, active }: { b: Building; active: boolean 
  * tile, a tap picks it (`TownMapPage`).
  */
 const DECOR_SCALE = 2.2
+
+/** A wall, hedge or fence tile's hit area: its post, so a tap picks it and a press drags it once picked. */
+function LineHit({ gx, gy }: { gx: number; gy: number }) {
+  const c = iso(gx + 0.5, gy + 0.5)
+  return <rect x={c.x - 16} y={c.y - 40} width={32} height={50} fill="transparent" pointerEvents="all" />
+}
 
 function DecorNode({ p }: { p: Prop }) {
   const c = iso(p.gx + 0.5, p.gy + 0.5)
