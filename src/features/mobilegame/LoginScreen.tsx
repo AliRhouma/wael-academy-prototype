@@ -26,7 +26,7 @@ export default function LoginScreen() {
     <MobileScreen className="bg-v2-mint-grid">
       {/* fixed corners in every language: back at the top LEFT */}
       <Link
-        to="/mobilegame"
+        to="/mobilegame/chargement"
         data-uisfx="back"
         aria-label="رجوع للبداية"
         className={cn(ui.back, "absolute z-20")}

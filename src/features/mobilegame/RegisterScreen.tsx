@@ -150,7 +150,7 @@ export default function RegisterScreen() {
       step={STEPS.result}
       progress={(STEP_N[step] - 0.5) / 3}
       center
-      back={step === "phone" ? (finished ? "/mobilegame/resultat" : "/mobilegame") : undefined}
+      back={step === "phone" ? (finished ? "/mobilegame/resultat" : "/mobilegame/chargement") : undefined}
       backLabel="رجوع"
       end={
         step === "phone" ? null : (

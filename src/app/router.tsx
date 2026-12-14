@@ -249,8 +249,10 @@ export const router = createBrowserRouter([
     path: "/mobilegame",
     element: <MobileGameLayout />,
     children: [
+      /* the game link opens straight on the town (the user's choice, 14 Dec 2026) */
+      { index: true, element: <MobileTown /> },
       /* first launch: the loading screen asks the level before anything else… */
-      { index: true, element: <MobileLoading /> },
+      { path: "chargement", element: <MobileLoading /> },
       /* …then وائل's guided tour of THAT town — earn points, restore its first tower */
       { path: "visite", element: <MobileTutorial /> },
       /* the earlier greeting, with the four outfit options of وائل side by side (to compare) */

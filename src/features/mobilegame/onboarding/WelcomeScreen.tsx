@@ -30,7 +30,7 @@ export default function WelcomeScreen() {
   return (
     <FlowScreen
       step={STEPS.welcome}
-      back="/mobilegame"
+      back="/mobilegame/chargement"
       backLabel="رجوع للبداية"
       end={
         <Link viewTransition to="/mobilegame/connexion" data-uisfx="forward" className={cn(ui.link, "text-[calc(8px*var(--ts))] text-v2-cta!")}>

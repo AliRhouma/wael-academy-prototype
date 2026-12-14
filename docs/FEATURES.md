@@ -3,7 +3,7 @@
 > **The single source of truth for what this project is building.** Every feature we want, where it lives, and how far it got.
 > **Rule for every session:** after you add, change or remove a feature, update this file (status, notes, changelog — each changelog line ends with `— *session: <session name>*`), then run `npm run features:html` to refresh the readable copy `docs/features.html`.
 
-**Last updated:** 2026-12-12
+**Last updated:** 2026-12-14
 
 ## How to read this file
 
@@ -26,7 +26,7 @@
 | Role spaces | `/admin`, `/teacher`, `/parent`, `/student`, picker at `/roles` | `src/features/<role>/` | 🟡 | One shared dataset; several nav items are "coming soon" |
 | Mobile gallery | `/mobile` or `mobile.localhost:5173` | `src/features/mobile/` | ✅ | Student space inside iPhone 13 Pro Max and Galaxy A55 frames |
 | Next-update docs | `/next-update/` (Vercel: `wael-academy-prototype.vercel.app/next-update/`) | `public/next-update/` (source `docs/next-update/`) | ✅ | HTML prototypes, critique, cahier des charges |
-| Game app (phone, landscape) | `/mobilegame` (`?device=galaxy`) | `src/features/mobilegame/` | 🟡 | Splash, first-launch game, sign-up and login done; login lands in the town (`/mobilegame/accueil`, the `/map` town framed in the phone) |
+| Game app (phone, landscape) | `/mobilegame` (`?device=galaxy`) | `src/features/mobilegame/` | 🟡 | Splash, first-launch game, sign-up and login done; `/mobilegame` opens straight on the town (also `/mobilegame/accueil`, the `/map` town framed in the phone) |
 | Game web (responsive) | `/webgame` | `src/features/webgame/` | 🟡 | Landing + login done |
 | Town map (test page) | `/map` (island) · `/map/planete` (planet) · `/map/plat` (flat) · `/mobilegame/accueil` | `src/features/map/` | 🟡 | Zoomable isometric town; three shapes to compare — the island and the planet float in space, the flat town lies on land with a forest all around (the game app's shape); now the game app's home after login (`framed` mode); `/webgame` still to do |
 | Art atelier (asset checks) | `/map/atelier` | `src/features/map/ArtAtelier.tsx`, `art.ts` | ✅ | Checks the artist's PNGs against the guide and tries them in the town; bundled art goes in `src/assets/town/` . First set bundled: 11 buildings + 10 props, generated in Scenario (`scripts/town-art/`) |
@@ -69,7 +69,7 @@ Where each feature exists: the **HTML prototype** (`docs/next-update/prototype-*
 |---|---|---|---|---|
 | Landing page | — | — | ✅ | Hero, 3 steps, town, playing with friends, parents' promise, app band |
 | Splash screen | — | ✅ | — | No fake loading bar; signed out → « يلّا نبداو » (the first-launch game) or « عندي كونط »; layout B « presenter beside his town » (3D knowledge base § 6): floating 3D town + 3D وائل at its inner edge, waving to a new guest then presenting the CTA, blink, < 600 ms entrance |
-| First launch: loading screen + level | — | ✅ | 🔲 | `/mobilegame` — key art, logo, loading bar; the level question appears over the bar before anything else: a switch إعدادي · ثانوي (ثانوي first) over that stage's tiles — 7ème → 9ème, أولى → باك (sections open in place) |
+| First launch: loading screen + level | — | ✅ | 🔲 | `/mobilegame/chargement` — key art, logo, loading bar; the level question appears over the bar before anything else: a switch إعدادي · ثانوي (ثانوي first) over that stage's tiles — 7ème → 9ème, أولى → باك (sections open in place) |
 | First launch: guided town tour | — | ✅ | 🔲 | `/mobilegame/visite` — وائل shows the town, zooms on the old maths tower, tap it → 30 ★ needed → « العب واربح » (3 questions, +10 each) → « طوّر البرج » → build animation → level 1; then the account |
 | First launch: Wael's welcome | — | ✅ | 🔲 | `/mobilegame/bienvenue` — Wael's bubble, the 3 steps as a route, « عندي كونط » on every step |
 | First launch: level + section | — | ✅ | 🔲 | `/mobilegame/niveau` — 4 tiles (أولى → باك), sections open in place, auto-advance after 300 ms; from `years.json` |
@@ -228,6 +228,7 @@ Where each feature exists: the **HTML prototype** (`docs/next-update/prototype-*
 
 Newest first. One line per change: date — what changed — where — *session: name of the Claude session that made it*.
 
+- **2026-12-14** — The game link opens straight on the town: `/mobilegame` now shows the town (HUD, towers, calendar) instead of the first-launch flow; the loading screen + level question moved to `/mobilegame/chargement` (the welcome, login and sign-up back buttons point there); the hub card says so. (`router.tsx`, `WelcomeScreen.tsx`, `LoginScreen.tsx`, `RegisterScreen.tsx`, `scripts/build-hub.mjs`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-12** — The profile window's « الإعدادات » gains a « الصوت » section (sound config, a city-builder's settings): « المؤثرات الصوتية » on / off (lime « مشغّل » ↔ « مسكّر »), « قوّة الصوت » as a chunky lime bar filling from the right with a speaker at its end (tap or drag; arrows on the keyboard), and « نوع الصوت » — the 12 uisfx packs as chips (name + its Arabic hint), a tap plays a sample. Remembered by the sound player (localStorage), shared with the student space; `sound.ts` gains `setSoundVolume` / `useSoundVolume`. (`ProfilePanel.tsx`, `src/features/student-v2/sound.ts`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-12** — Week calendar: the line under the week (« 8 حصص الأسبوع هذا » and the « مباشر · فيه تسجيل » legend) is removed. (`CalendarPanel.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-12** — Week calendar: the « مباشر الآن » and « التسجيل » words on the tiles are replaced by signs beside the matière — a pulsing red dot for on air (the tile stays coral), a gold ▶ badge when the replay is up — with a one-line legend under the week (« مباشر · فيه تسجيل »); « تأجّلت » stays a chip. (`CalendarPanel.tsx`) — *session: Wael Academy – Madina town prototype*
