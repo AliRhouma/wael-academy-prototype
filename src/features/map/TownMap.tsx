@@ -48,7 +48,7 @@ export function buildingAnchor(b: Building) {
 
 type Drawable = { key: number; tie: number; id: string; b?: Building; p?: Prop; l?: { gx: number; gy: number; kind: LineKind; mask: number } }
 
-export function TownMap({
+export const TownMap = memo(function TownMap({
   shape,
   buildings,
   selectedId,
@@ -199,7 +199,7 @@ export function TownMap({
       ))}
     </svg>
   )
-}
+})
 
 const BuildingNode = memo(function BuildingNode({
   b,

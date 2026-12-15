@@ -189,6 +189,14 @@ toggle-on / send / play / success / blocked / swipe. Not both for one click.
   corner when the finger pulls 2 tiles sideways; a screen-horizontal drag can only be a zigzag (diagonal grid, as
   in Clash of Clans). The eraser: a tap, or a drag starting on something built. One item per tile; a tile under a
   tower, already used or unpaid is refused (red ghost, `invalid-drop` / `blocked`).
+- **Gestures outside build mode (tested 2026-12-15, keep them):** a drag that starts on anything NOT picked —
+  grass, a tower, a decoration, a road — pans the town (after a design the town is full of decorations: grabbing
+  them on press froze the camera). A TAP picks a decoration / tile (DecorBar) or a tower; only what is picked is
+  carried by a drag. A carried decoration moves by the tiles the finger travelled from where it PRESSED (`fx/fy`):
+  a tall sprite is pressed above its own tile, so measuring from its tile made a plain tap move it. Towers can
+  stand on roads and paving (not on walls or decorations), or a designed town would lock them in place. Pointer
+  moves set state only when the tile or verdict changes, and `TownMap` is memoised, so a drag doesn't redraw
+  the whole town on every move.
 - **Art walls, hedges and fences (the Clash of Clans logic):** each is 4 Scenario pieces in `src/assets/town/`,
   `<kind>_post` (the wall's is `wall_pillar`), `<kind>_end`, `<kind>_link_se` (↘, +gx) and `<kind>_link_sw`
   (↙, +gy), set in `ART` in `Decor.tsx` (size `w`, proportions `ar`, `foot`, `lift`). Every tile draws its post,

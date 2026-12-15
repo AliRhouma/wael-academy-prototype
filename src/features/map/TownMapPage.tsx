@@ -140,14 +140,22 @@ export default function TownMapPage({
   const buildRef = useRef(build)
   buildRef.current = build
   /** The tile under the finger while building: green where the item goes, red where it can't. */
-  const [cursor, setCursor] = useState<{ x: number; y: number; ok: boolean } | null>(null)
+  const [cursor, setCursorRaw] = useState<{ x: number; y: number; ok: boolean } | null>(null)
+  // the build cursor moves with every pointer event: only a new tile (or verdict) re-renders the town
+  const setCursor = useCallback(
+    (c: { x: number; y: number; ok: boolean } | null) =>
+      setCursorRaw((prev) => (prev === c || (prev && c && prev.x === c.x && prev.y === c.y && prev.ok === c.ok) ? prev : c)),
+    [],
+  )
   // a built decoration: picked by a tap (its bar: remove it), carried by a press-and-drag
   const [decorSel, setDecorSel] = useState<{ key: string; row: boolean } | null>(null)
   // the picked tiles: one decoration or one wall / road tile, or its whole row
   const selKeys = useMemo(() => (!decorSel || !decorCells[decorSel.key] ? [] : decorSel.row ? rowOf(decorCells, decorSel.key) : [decorSel.key]), [decorSel, decorCells])
   const selKeysRef = useRef<string[]>([])
   selKeysRef.current = selKeys
-  const [decorDrag, setDecorDrag] = useState<{ keys: string[]; sx: number; sy: number; dx: number; dy: number; ok: boolean; moved: boolean } | null>(null)
+  // fx / fy: the tile under the finger when it pressed (a tall sprite is pressed above its own tile), the drag is
+  // measured from there — so a press that doesn't move never moves anything
+  const [decorDrag, setDecorDrag] = useState<{ keys: string[]; sx: number; sy: number; fx?: number; fy?: number; dx: number; dy: number; ok: boolean; moved: boolean } | null>(null)
   const decorDragRef = useRef<typeof decorDrag>(null)
   const decorMoveRef = useRef<(world: { x: number; y: number }, phase: "move" | "end") => void>(() => {})
   const shift = (k: string, dx: number, dy: number) => {
@@ -171,8 +179,16 @@ export default function TownMapPage({
   )
   const lastCell = useRef<string | null>(null)
   const paintRef = useRef<(world: { x: number; y: number }, how: "tap" | "move" | "end") => void>(() => {})
-  // the game's town only: a tower can't land on a tile the student built on
-  const builtAt = useCallback((gx: number, gy: number) => shape === "flat" && !!useTownDecor.getState().cells[cellKey(gx, gy)], [shape])
+  // the game's town only: a tower can't land on a wall or a decoration the student built — roads and paving don't
+  // block it (it simply stands on them), or a town laid from a design, paved round every tower, would freeze them
+  const builtAt = useCallback(
+    (gx: number, gy: number) => {
+      if (shape !== "flat") return false
+      const id = useTownDecor.getState().cells[cellKey(gx, gy)]
+      return !!id && ITEM.get(id)?.layer !== "ground"
+    },
+    [shape],
+  )
   /** The game app's direct drag: where on the tower it was grabbed, where it is now, whether it left its tile. */
   const dragRef = useRef<{ id: string; ox: number; oy: number; x: number; y: number; moved: boolean } | null>(null)
   const quickDragRef = useRef<(world: { x: number; y: number }, phase: "move" | "end") => void>(() => {})
@@ -183,6 +199,11 @@ export default function TownMapPage({
   const selected = selectedId ? byId.get(selectedId) ?? null : null
   const movingB = moving ? byId.get(moving.id) ?? null : null
   const movingOk = movingB ? spotFree(shape, buildings.filter((o) => o.id !== movingB.id), movingB.x, movingB.y, movingB.w, movingB.h, builtAt) : false
+  // the green / red footprint: a stable object, so the (memoised) town only redraws when it changes
+  const ghost = useMemo(
+    () => (movingB ? { x: movingB.x, y: movingB.y, w: movingB.w, h: movingB.h, ok: movingOk } : build && cursor ? { ...cursor, w: 1, h: 1 } : null),
+    [movingB, movingOk, build, cursor],
+  )
 
   /* ---- toast (top, so it never sits on the sheet) */
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null)
@@ -199,9 +220,10 @@ export default function TownMapPage({
     const key = decorAt(t)
     if (!key) return false
     const cells = useTownDecor.getState().cells
-    // a decoration is picked up at once; a wall or road tile only once picked (a press on a road still pans)
-    const keys = ITEM.get(cells[key])?.layer === "prop" ? [key] : selKeysRef.current.includes(key) ? selKeysRef.current : null
-    if (!keys) return false
+    // only what is already picked (a tap picks it): a press on anything else pans the town — after a design the
+    // town is full of decorations, and a drag on one must still move the town (user feedback, 2026-12-15)
+    if (!cells[key] || !selKeysRef.current.includes(key)) return false
+    const keys = selKeysRef.current
     const [sx, sy] = key.split(",").map(Number)
     decorDragRef.current = { keys, sx, sy, dx: 0, dy: 0, ok: true, moved: false }
     return true
@@ -255,7 +277,7 @@ export default function TownMapPage({
       if (buildRef.current) return paintRef.current(world, "tap")
       const k = decorAt(t)
       if (k && !movingRef.current && !editingRef.current) {
-        // a wall or road tile: pick it (a decoration is picked through its press, see grabDecor)
+        // anything built: a tap picks it (then a drag from it carries it, see grabDecor)
         sfx("select")
         setSelectedId(null)
         setDecorSel({ key: k, row: false })
@@ -273,7 +295,7 @@ export default function TownMapPage({
       // and, with the eraser, a drag that starts on something built, which erases along the way
       (!!buildRef.current && buildGrab(t)) ||
       (!buildRef.current &&
-        // a built decoration: picked up at once (a press without a move just picks it)
+        // what is picked (a decoration, a tile or a row): carried by the drag
         ((!movingRef.current && !editingRef.current && grabDecor(t)) ||
           (!!movingRef.current && idFrom(t) === movingRef.current.id) ||
           // the game app: the selected tower is picked up straight away, no « Déplacer » first
@@ -390,7 +412,7 @@ export default function TownMapPage({
       sfx("drop")
     } else {
       sfx("invalid-drop")
-      say("Pas ici : la tour revient à sa place")
+      say(framed ? "ما تنجمش تحطّها هنا · رجعت لبلاصتها" : "Pas ici : la tour revient à sa place")
     }
     setMoving(null)
   }
@@ -514,8 +536,12 @@ export default function TownMapPage({
     const d = decorDragRef.current
     if (!d) return
     const g = toGrid(world.x, world.y)
-    const dx = Math.floor(g.x) - d.sx
-    const dy = Math.floor(g.y) - d.sy
+    if (d.fx === undefined || d.fy === undefined) {
+      decorDragRef.current = { ...d, fx: Math.floor(g.x), fy: Math.floor(g.y) }
+      return
+    }
+    const dx = Math.floor(g.x) - d.fx
+    const dy = Math.floor(g.y) - d.fy
     const cells = useTownDecor.getState().cells
     let blocker = ""
     for (const k of d.keys) {
@@ -533,8 +559,9 @@ export default function TownMapPage({
     }
     const next = { ...d, dx, dy, ok, moved }
     if (phase === "move") {
+      const same = dx === d.dx && dy === d.dy && ok === d.ok && moved === d.moved
       decorDragRef.current = next
-      setDecorDrag(moved ? next : null)
+      if (!same) setDecorDrag(moved ? next : null)
       return
     }
     decorDragRef.current = null
@@ -717,7 +744,7 @@ export default function TownMapPage({
             hoveredId={isMobile || moving ? null : hoveredId}
             onKeySelect={onKeySelect}
             movingId={moving?.id ?? null}
-            ghost={movingB ? { x: movingB.x, y: movingB.y, w: movingB.w, h: movingB.h, ok: movingOk } : build && cursor ? { ...cursor, w: 1, h: 1 } : null}
+            ghost={ghost}
             decor={shape === "flat" ? shownDecor : undefined}
             decorMarks={decorMarks}
           />
