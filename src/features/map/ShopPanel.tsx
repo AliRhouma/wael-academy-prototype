@@ -11,7 +11,8 @@ import { ITEM, SHOP_ITEMS, useTownDecor, type ShopCat, type ShopItem } from "./t
 import { TOWN_DESIGNS, designCells, designPrice, type TownDesign } from "./townDesigns"
 
 /**
- * « Shop » — the things a student builds their town with, bought with Wael coins: roads and paths
+ * « طوّر مدينتك » (opened by the HUD's build button; the Shop itself sells the Wael books, `books/BooksPanel`)
+ * — the things a student builds their town with, bought with Wael coins: roads and paths
  * (« الطرقات »), walls, hedges and fences (« الأسوار »), and decorations (« الزينة »). The game's window frame
  * (folder tabs from the left, the coral ✕, the cream sheet), the student's coins at the top of the sheet.
  *
@@ -67,7 +68,7 @@ export function ShopPanel({
       <section
         dir="rtl"
         lang="ar"
-        aria-label="المتجر"
+        aria-label="طوّر مدينتك"
         className="relative flex h-full max-h-[410px] w-full max-w-[800px] flex-col rounded-[20px] border-2 border-[#172e5b] bg-[#0b2d3a] p-2 shadow-[0_14px_40px_rgb(0_0_0/.45)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 motion-safe:duration-200"
       >
         {/* the folder tabs from the LEFT, the ✕ at the top RIGHT */}

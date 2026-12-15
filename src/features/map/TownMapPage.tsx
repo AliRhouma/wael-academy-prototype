@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom"
 import { Check, CheckCircle2, ChevronLeft, Eraser, Hand, LocateFixed, Minus, Move, Navigation2, Plus, RotateCcw, Store, X } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -29,6 +29,8 @@ import { cellKey, ITEM, rowOf, useTownDecor, type ShopItem } from "./townDecor"
 import type { TownDesign } from "./townDesigns"
 import waelCoin from "@/assets/ui/wael_coin.webp"
 import "./map.css"
+
+const BooksPanel = lazy(() => import("./books/BooksPanel").then((m) => ({ default: m.BooksPanel })))
 
 /**
  * `/map` — « مدينتي », the student's isometric town (game version).
@@ -133,7 +135,8 @@ export default function TownMapPage({
   const selIdRef = useRef(selectedId)
   selIdRef.current = selectedId
   /* ---- the shop: what the student built (store), and the build mode — an item picked, laid by dragging */
-  const [shopOpen, setShopOpen] = useState(false)
+  const [buildOpen, setBuildOpen] = useState(false)
+  const [booksOpen, setBooksOpen] = useState(false)
   const decorCells = useTownDecor((s) => s.cells)
   const coins = useTownDecor((s) => s.coins)
   const [build, setBuild] = useState<{ item: ShopItem; erase: boolean } | null>(null)
@@ -598,7 +601,7 @@ export default function TownMapPage({
       sfx("blocked")
       return
     }
-    setShopOpen(false)
+    setBuildOpen(false)
     setDecorSel(null)
     setSelectedId(null)
     setTouched(true)
@@ -609,7 +612,7 @@ export default function TownMapPage({
 
   const startBuild = (item: ShopItem) => {
     setDecorSel(null)
-    setShopOpen(false)
+    setBuildOpen(false)
     setSelectedId(null)
     setMoving(null)
     setEditing(false)
@@ -881,12 +884,12 @@ export default function TownMapPage({
           coins={coins}
           onShop={() => {
             setSelectedId(null)
-            setShopOpen(true)
+            setBooksOpen(true)
           }}
           onSoon={(what) => say(`${what} — قريباً`)}
           onBuild={() => {
-            if (selected && selected.kind === "tower") upgrade(selected)
-            else say("اختار برج من مدينتك باش تطوّرو")
+            setSelectedId(null)
+            setBuildOpen(true)
           }}
           onStudy={() => {
             setSelectedId(null)
@@ -926,8 +929,15 @@ export default function TownMapPage({
       {/* the avatar: the student's profile and settings, a window over the town */}
       {framed && profileOpen && !enterB && <ProfilePanel level={townLevel} yearId={year} onSay={say} onClose={() => setProfileOpen(false)} />}
 
-      {/* « Shop »: roads, walls and decorations to build the town with */}
-      {framed && shopOpen && !enterB && <ShopPanel onPick={startBuild} onDesign={applyDesign} towers={towerRects} n={N} onClose={() => setShopOpen(false)} />}
+      {/* « Shop »: the Wael books — the waeldocuments.com catalogue, its pages, a bag (loaded on first open) */}
+      {framed && booksOpen && !enterB && (
+        <Suspense fallback={null}>
+          <BooksPanel yearId={year} onSay={say} onClose={() => setBooksOpen(false)} />
+        </Suspense>
+      )}
+
+      {/* « طوّر مدينتك »: roads, walls, decorations and ready-made designs to build the town with */}
+      {framed && buildOpen && !enterB && <ShopPanel onPick={startBuild} onDesign={applyDesign} towers={towerRects} n={N} onClose={() => setBuildOpen(false)} />}
 
       {/* build mode: the item, the coins left, the eraser, back to the shop, done */}
       {framed && build && !enterB && (
@@ -943,7 +953,7 @@ export default function TownMapPage({
             sfx("open")
             setBuild(null)
             setCursor(null)
-            setShopOpen(true)
+            setBuildOpen(true)
           }}
           onDone={endBuild}
         />
@@ -1239,7 +1249,7 @@ function BuildBar({ item, erase, coins, onErase, onShop, onDone }: { item: ShopI
         >
           <Eraser className="size-5" strokeWidth={2.6} />
         </button>
-        <button type="button" onClick={onShop} aria-label="المتجر" className={cn(sq, "bg-[linear-gradient(#2fc4d6,#0491a5)] text-white")}>
+        <button type="button" onClick={onShop} aria-label="طوّر مدينتك" className={cn(sq, "bg-[linear-gradient(#2fc4d6,#0491a5)] text-white")}>
           {/* the shop's teal, as its HUD tile */}
           <Store className="size-5" strokeWidth={2.6} />
         </button>

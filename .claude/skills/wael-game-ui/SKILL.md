@@ -165,9 +165,24 @@ else the séance's page. Empty day « — ». No month grid, no view switch, no 
 Every tap has a cue (`data-uisfx` or `sfx()`, `docs/sound-effects.md`): open / close / back / select /
 toggle-on / send / play / success / blocked / swipe. Not both for one click.
 
-## Shop and build mode (`ShopPanel`, `townDecor.ts`, `Decor.tsx`)
+## Shop = the Wael books (`books/BooksPanel`, `books/books.ts`)
 
-- **Shop** = a framed window (as the calendar): tabs « الطرقات » · « الأسوار » · « الزينة », the coins in a white
+- The HUD's **Shop** sells the **Wael books** of waeldocuments.com (all of « nos-livres », regenerated with
+  `scripts/waelbooks/build.py` from the site's store API). Same window frame as the build window; tabs « كتب وائل »
+  · « السلة · n » · « كتبي ».
+- Years down the start side (short names « السادسة » … « الباكالوريا », « إعادة التوجيه », a count, a dot on the
+  student's own year, opened first), sections as teal chips, a 4-column grid: the subject's **Scenario 3D book**
+  (`src/assets/books/<subject>.webp`, 18, coin style ref, `-trim -resize 320 -extent 320`) on the soft sky, the
+  code (navy pill), a kind ribbon, the title (`dir="auto"`, 2 lines), the price « 27,5 د.ت » (old one struck).
+  One 3D book per SUBJECT, never per book; the real cover and pages are the site's images.
+- A book: its real cover left (tap = pages), chips, title, « لـ: … », sample-page thumbnails, price, teal
+  « تصفّح الصفحات », gold « زيد للسلة » (lime « في السلة » once in). Page viewer: deep-teal sheet, next on the
+  LEFT, swipe, thumbnail strip (gold ring on the current), tap the page to zoom and scroll it.
+
+## Build mode — « طوّر مدينتك » (`ShopPanel`, `townDecor.ts`, `Decor.tsx`)
+
+- « طوّر مدينتك » opens the build window (it used to upgrade the selected tower; that is the tower's own « طوّر »).
+- **Build window** = a framed window (as the calendar): tabs « الطرقات » · « الأسوار » · « الزينة », the coins in a white
   pill at the top of the sheet, a 5-column grid of cards (item on the soft sky `#cfeef5 → #f3fbf0`, name, coin +
   price, « للخانة » for tile-laid items, « ×N » built, dimmed « ما يكفيش » when short).
 - **« عصري » tab:** the modern / smart town's 12 decorations (planter, modern lamp, bikes, recycling bins, bus
