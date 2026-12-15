@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Eye, Trash2, X } from "lucide-react"
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Trash2, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { sfx } from "@/features/student-v2/sound"
 import shopIcon from "@/assets/hud/shop.webp"
@@ -253,35 +253,45 @@ function BookCard({ book: b, inBag, onClick }: { book: Book; inBag: boolean; onC
   )
 }
 
-/** One book: its real cover (or its 3D book), what it is, who it's for, the bag, its pages. */
+/**
+ * One book: a big page on the start side (the cover first), what it is and who it's for, ALL its pages as
+ * thumbnails in rows under that (no side scroll), the price and « زيد للسلة ». A thumbnail shows its page in
+ * place of the cover; a tap on the big page opens it full size in the viewer (to zoom).
+ */
 function BookPage({ book: b, onBack, onPages, onSay }: { book: Book; onBack: () => void; onPages: (at: number) => void; onSay: (t: string) => void }) {
   const inBag = useBookBag((s) => s.bag.includes(b.id))
   const owned = useBookBag((s) => s.mine.includes(b.id))
   const toggle = useBookBag((s) => s.toggle)
-  const [coverOk, setCoverOk] = useState(true)
-  const cover = b.pages[0]
-  const more = b.pages.slice(1)
-  const k = KIND[b.kind]
+  const [sel, setSel] = useState(0)
+  const [broken, setBroken] = useState<Record<number, boolean>>({})
+  const n = b.pages.length
+  const shown = n && !broken[sel] ? b.pages[sel] : null
 
   return (
     <div className="flex min-w-0 flex-1 gap-3 p-2.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-left-3 motion-safe:duration-200">
-      {/* the cover — a tap opens the pages */}
+      {/* the selected page (the cover first) — a tap opens it full size */}
       <div className="relative flex w-[36%] shrink-0 flex-col">
         <button
           type="button"
-          onClick={() => (b.pages.length ? onPages(0) : undefined)}
-          disabled={!b.pages.length}
-          aria-label={b.pages.length ? "تصفّح الصفحات" : undefined}
-          className="group relative grid min-h-0 flex-1 place-items-center overflow-hidden rounded-[14px] border-2 border-[#172e5b] bg-[linear-gradient(#cfeef5,#f3fbf0)] p-2"
+          onClick={() => (shown ? onPages(sel) : undefined)}
+          disabled={!shown}
+          aria-label={shown ? "كبّر الصفحة" : undefined}
+          className="relative grid min-h-0 flex-1 cursor-zoom-in place-items-center overflow-hidden rounded-[14px] border-2 border-[#172e5b] bg-[linear-gradient(#cfeef5,#f3fbf0)] p-2 disabled:cursor-default"
         >
-          {cover && coverOk ? (
-            <img src={pageUrl(cover)} alt={`غلاف ${b.code}`} onError={() => setCoverOk(false)} className="max-h-full max-w-full rounded-[6px] object-contain shadow-[0_4px_14px_rgb(0_0_0/.25)]" />
+          {shown ? (
+            <img
+              key={sel}
+              src={pageUrl(shown)}
+              alt={sel === 0 ? `غلاف ${b.code}` : `${b.code} — صفحة ${sel + 1}`}
+              onError={() => setBroken((x) => ({ ...x, [sel]: true }))}
+              className="max-h-full max-w-full rounded-[6px] object-contain shadow-[0_4px_14px_rgb(0_0_0/.25)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200"
+            />
           ) : (
             <img src={bookArt(b.subject)} alt="" aria-hidden className="size-[78%] object-contain drop-shadow-[0_4px_4px_rgb(0_0_0/.2)]" />
           )}
-          {b.pages.length > 0 && (
-            <span className="absolute bottom-2 start-2 flex items-center gap-1 rounded-full border-2 border-[#172e5b] bg-white/95 px-2 py-0.5 text-[calc(7px*var(--ts))] font-black">
-              <Eye className="size-3.5" strokeWidth={3} /> {b.pages.length} {b.pages.length > 1 ? "صفحات" : "صفحة"}
+          {n > 1 && (
+            <span className="absolute bottom-2 start-2 rounded-full border-2 border-[#172e5b] bg-white/95 px-2 py-0.5 text-[calc(7px*var(--ts))] font-black tabular-nums">
+              {sel === 0 ? "الغلاف" : `صفحة ${sel + 1}`} <span className="text-[#586989]">/ {n}</span>
             </span>
           )}
         </button>
@@ -292,8 +302,6 @@ function BookPage({ book: b, onBack, onPages, onSay }: { book: Book; onBack: () 
           <button type="button" onClick={onBack} aria-label="رجوع" className="grid size-9 shrink-0 place-items-center rounded-[10px] border-2 border-[#172e5b] bg-white transition-transform active:scale-95">
             <ArrowRight className="size-5" strokeWidth={3} />
           </button>
-          <span dir="ltr" className="rounded-full bg-[#172e5b] px-2 py-0.5 text-[calc(7.4px*var(--ts))] font-black text-white">{b.code}</span>
-          <span className="rounded-full px-2 py-0.5 text-[calc(7.2px*var(--ts))] font-black" style={{ background: k.bg, color: k.fg }}>{kindLabel(b)}</span>
           <span className="flex items-center gap-1 rounded-full border-2 border-[#172e5b]/20 bg-white px-1.5 py-0.5 text-[calc(7px*var(--ts))] font-bold">
             <img src={bookArt(b.subject)} alt="" aria-hidden className="size-4 object-contain" /> {SUBJECT_AR[b.subject]}
           </span>
@@ -305,12 +313,30 @@ function BookPage({ book: b, onBack, onPages, onSay }: { book: Book; onBack: () 
           لـ: {b.shelves.map(shelfAr).join(" · ")}
         </p>
 
-        {/* the sample pages — a tap opens the viewer there */}
-        {more.length > 0 && (
-          <ul className="flex shrink-0 gap-1.5 overflow-x-auto overscroll-contain pb-1" aria-label="صفحات من الكتاب">
-            {more.map((p, i) => (
-              <li key={p} className="shrink-0">
-                <button type="button" onClick={() => onPages(i + 1)} aria-label={`الصفحة ${i + 2}`} className="block h-[62px] w-[46px] overflow-hidden rounded-[6px] border-2 border-[#172e5b]/30 bg-white transition-transform hover:border-[#0491a5] active:scale-95">
+        {/* every page, in rows — a tap shows it in place of the cover */}
+        {n > 1 && (
+          <ul
+            className="grid min-h-0 content-start gap-2 p-0.5"
+            // every page on screen, two rows at most: as many columns as half the pages, never wider than 58 px (two rows fit the phone height)
+            style={{ gridTemplateColumns: `repeat(${n <= 7 ? n : Math.ceil(n / 2)}, minmax(0, 58px))` }}
+            aria-label="صفحات الكتاب"
+          >
+            {b.pages.map((p, i) => (
+              <li key={p}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (i === sel) return
+                    sfx("select")
+                    setSel(i)
+                  }}
+                  aria-label={i === 0 ? "الغلاف" : `الصفحة ${i + 1}`}
+                  aria-current={i === sel || undefined}
+                  className={cn(
+                    "block aspect-[3/4] w-full overflow-hidden rounded-[8px] border-2 bg-white transition-transform active:scale-95",
+                    i === sel ? "border-[#f5b301] ring-2 ring-[#f5b301]/40" : "border-[#172e5b]/25 hover:border-[#0491a5]",
+                  )}
+                >
                   <img src={pageUrl(p)} alt="" loading="lazy" className="size-full object-cover object-top" />
                 </button>
               </li>
@@ -318,16 +344,11 @@ function BookPage({ book: b, onBack, onPages, onSay }: { book: Book; onBack: () 
           </ul>
         )}
 
-        <div className="mt-auto flex flex-wrap items-center gap-2">
+        <div className="mt-auto flex shrink-0 flex-wrap items-center gap-2">
           <span className="me-auto flex items-baseline gap-2 text-[calc(12px*var(--ts))] font-black tabular-nums">
             {dt(b.price)}
             {b.was && <s className="text-[calc(8px*var(--ts))] font-bold text-[#586989]">{dt(b.was)}</s>}
           </span>
-          {b.pages.length > 1 && (
-            <button type="button" onClick={() => onPages(0)} className={cn(teal, "h-11 text-[calc(8.4px*var(--ts))]")}>
-              <Eye className="size-4" strokeWidth={3} /> تصفّح الصفحات
-            </button>
-          )}
           {owned ? (
             <span className="inline-flex h-11 items-center gap-1.5 rounded-[12px] bg-[#8cc614]/25 px-3 text-[calc(8.4px*var(--ts))] font-black">
               <Check className="size-4" strokeWidth={3.5} /> طلبتو
@@ -340,7 +361,7 @@ function BookPage({ book: b, onBack, onPages, onSay }: { book: Book; onBack: () 
               onClick={() => {
                 sfx(inBag ? "remove-from-cart" : "add-to-cart")
                 toggle(b.id)
-                if (!inBag) onSay(`« ${b.code} » في السلة`)
+                if (!inBag) onSay(`« ${b.title.slice(0, 28)}… » في السلة`)
               }}
               className={cn(gold, "h-11 text-[calc(8.4px*var(--ts))]", inBag && "bg-[linear-gradient(#d4f36b,#8cc614_65%)]")}
               // in the bag: the game's lime (#d4f36b → #8cc614), a tap takes it out again

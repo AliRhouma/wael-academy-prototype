@@ -175,9 +175,11 @@ toggle-on / send / play / success / blocked / swipe. Not both for one click.
   (`src/assets/books/<subject>.webp`, 18, coin style ref, `-trim -resize 320 -extent 320`) on the soft sky, the
   code (navy pill), a kind ribbon, the title (`dir="auto"`, 2 lines), the price « 27,5 د.ت » (old one struck).
   One 3D book per SUBJECT, never per book; the real cover and pages are the site's images.
-- A book: its real cover left (tap = pages), chips, title, « لـ: … », sample-page thumbnails, price, teal
-  « تصفّح الصفحات », gold « زيد للسلة » (lime « في السلة » once in). Page viewer: deep-teal sheet, next on the
-  LEFT, swipe, thumbnail strip (gold ring on the current), tap the page to zoom and scroll it.
+- A book (user decisions 2026-12-15): the big page on the start side (cover first, « صفحة 4 / 11 »), then the
+  subject chip, title, « لـ: … », ALL the pages as thumbnails in at most two rows (≤ 58 px, never a side scroll;
+  gold ring on the shown one), price, gold « زيد للسلة » (lime « في السلة » once in). No « تصفّح الصفحات » button,
+  no code or kind chips on this page. A thumbnail swaps the big page; a tap on the big page opens the viewer
+  (deep-teal sheet, next on the LEFT, swipe, thumbnail strip, tap to zoom and scroll).
 
 ## Build mode — « طوّر مدينتك » (`ShopPanel`, `townDecor.ts`, `Decor.tsx`)
 
