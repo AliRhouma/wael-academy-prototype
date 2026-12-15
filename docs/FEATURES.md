@@ -3,7 +3,7 @@
 > **The single source of truth for what this project is building.** Every feature we want, where it lives, and how far it got.
 > **Rule for every session:** after you add, change or remove a feature, update this file (status, notes, changelog — each changelog line ends with `— *session: <session name>*`), then run `npm run features:html` to refresh the readable copy `docs/features.html`.
 
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-15
 
 ## How to read this file
 
@@ -108,7 +108,7 @@ Where each feature exists: the **HTML prototype** (`docs/next-update/prototype-*
 | Feature | HTML prototype | /mobilegame | /webgame | Notes |
 |---|---|---|---|---|
 | Town with buildings (one per subject group) | ✅ | 🔲 | 🔲 | Test page `/map`: isometric 24×24 town, auto-tiled roads, 14 buildings (incl. the Wael shop), zoom/pan/pinch, tap → building card. Buildings and props now use illustrated art (Scenario, Tunisian whitewash style) with the code drawing as fallback; free asset options in `docs/town-assets.md` |
-| Shop: build the town (roads, walls, decorations) | — | ✅ | 🔲 | « Shop » → three tabs (طرقات · أسوار · زينة), 21 items priced in Wael coins; pick one, then drag on the town: roads, stone paths, walls, hedges and fences are laid tile by tile (they join up; all three are Scenario art — posts, links, special end posts at the row ends), decorations are dragged and dropped, then can be dragged again or tapped to remove them (coins back); an eraser gives the coins back; towers can't land on built tiles. In memory only |
+| Shop: build the town (roads, walls, decorations) | — | ✅ | 🔲 | « Shop » → four tabs (طرقات · أسوار · زينة · تصاميم): 21 items, plus ready-made town designs laid in one tap round the towers (medina, garden, village, empty field); priced in Wael coins; pick one, then drag on the town: roads, stone paths, walls, hedges and fences are laid tile by tile (they join up; all three are Scenario art — posts, links, special end posts at the row ends), decorations are dragged and dropped, then can be dragged again or tapped to remove them (coins back); an eraser gives the coins back; towers can't land on built tiles. In memory only |
 | Upgrade with points (general + subject points) | ✅ | 🔲 | 🔲 | Wael's house caps the others; `/map` has a demo « Améliorer » (page state only) |
 | Points: how they are earned + log | ✅ | 🔲 | 🔲 | Critique: reward evidence of learning, not time |
 | League: small group, weekly, tiers | ✅ | 🔲 | 🔲 | National view as percentile |
@@ -233,6 +233,7 @@ Where each feature exists: the **HTML prototype** (`docs/next-update/prototype-*
 
 Newest first. One line per change: date — what changed — where — *session: name of the Claude session that made it*.
 
+- **2026-12-15** — Shop: new « تصاميم » tab with ready-made town designs (user request: a template so the town looks well designed). Each design is drawn around the student's own towers, wherever they stand: a ring road, a street between every two towers, the two middle streets going out through the town wall (four gates), a forecourt round each tower, lamps and trees along the streets, landmarks at the front gates, a row of trees outside. Three styles — « المدينة العتيقة » (roads, sandstone wall, palms, flag and clock), « الجنينة » (stone paths, hedge, flowers, trees, benches), « القرية » (paths, wooden fence, cypress, pottery) — and « أرض فارغة » to clear. Each card shows a mini map and the price; a tap replaces what was built (coins back first) and everything stays movable and removable. Sounds: purchase, refund, blocked. (`townDesigns.ts`, `ShopPanel.tsx`, `townDecor.ts`, `TownMapPage.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-14** — All subject towers have the same size (user request): every tower stands on a 2 × 2 base, the small-coefficient ones (français, philo, arabe…) no longer on 1 × 1, so their art is drawn at the same scale as the others; the flat town spreads them out with the same 4-tile gap. Heights still follow each tower's own shape (the tent is lower than the Eiffel-style tower). (`townLayout.ts`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-14** — The town now starts with 1 000 000 Wael coins (was 1 250) so every Shop item can be tried freely (user request); the HUD bar's scale follows (1 500 000). In memory: a refresh gives the million back. (`townDecor.ts`, `GameHud.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-14** — Walls, hedges, fences, roads and paths now build like decorations (user request): a tap places one tile and a drag moves the town; to lay a row, drag starting FROM a tile you placed and it extends straight from there (gap-free, corners). The eraser works the same way: a tap, or a drag that starts on something built. Bar: « انقر باش تحطّ · اسحب منها باش تطوّل الصف ». (`TownMapPage.tsx`) — *session: Wael Academy – Madina town prototype*

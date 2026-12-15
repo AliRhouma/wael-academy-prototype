@@ -73,6 +73,8 @@ interface TownDecor {
   move: (from: string, to: string) => void
   /** Carry several tiles (a picked row) by the same offset; the caller checks the landing tiles are free. */
   moveMany: (keys: string[], dx: number, dy: number) => void
+  /** A ready-made design (`townDesigns.ts`): everything built is paid back, then the new tiles paid for. False when the coins are short. */
+  replaceAll: (cells: Record<string, string>) => boolean
 }
 
 export const useTownDecor = create<TownDecor>()((set, get) => ({
@@ -113,6 +115,13 @@ export const useTownDecor = create<TownDecor>()((set, get) => ({
       })
       return { cells }
     }),
+  replaceAll: (next) => {
+    const worth = (c: Record<string, string>) => Object.values(c).reduce((sum, id) => sum + (ITEM.get(id)?.price ?? 0), 0)
+    const coins = get().coins + worth(get().cells) - worth(next)
+    if (coins < 0) return false
+    set({ coins, cells: { ...next } })
+    return true
+  },
 }))
 
 /** The tiles joined to `key` that hold the same item (a wall's whole row, a road's whole stretch). */

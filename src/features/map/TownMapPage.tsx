@@ -26,6 +26,7 @@ import { ProfilePanel } from "./ProfilePanel"
 import { CalendarPanel } from "./CalendarPanel"
 import { ShopPanel, Thumb } from "./ShopPanel"
 import { cellKey, ITEM, rowOf, useTownDecor, type ShopItem } from "./townDecor"
+import type { TownDesign } from "./townDesigns"
 import waelCoin from "@/assets/ui/wael_coin.webp"
 import "./map.css"
 
@@ -564,6 +565,21 @@ export default function TownMapPage({
     setDecorSel(null)
   }
 
+  /** « تصاميم »: lay a ready-made design round the towers, in one go. */
+  const applyDesign = (d: TownDesign, cells: Record<string, string>) => {
+    if (!useTownDecor.getState().replaceAll(cells)) {
+      sfx("blocked")
+      return
+    }
+    setShopOpen(false)
+    setDecorSel(null)
+    setSelectedId(null)
+    setTouched(true)
+    sfx(d.style ? "purchase" : "refund")
+    say(d.style ? `تبنات « ${d.ar} » · تنجم تحرّك ولا تنحّي كل حاجة` : "المدينة فرغت · رجعتلك فلوسك")
+  }
+  const towerRects = useMemo(() => buildings.map(({ x, y, w, h }) => ({ x, y, w, h })), [buildings])
+
   const startBuild = (item: ShopItem) => {
     setDecorSel(null)
     setShopOpen(false)
@@ -884,7 +900,7 @@ export default function TownMapPage({
       {framed && profileOpen && !enterB && <ProfilePanel level={townLevel} yearId={year} onSay={say} onClose={() => setProfileOpen(false)} />}
 
       {/* « Shop »: roads, walls and decorations to build the town with */}
-      {framed && shopOpen && !enterB && <ShopPanel onPick={startBuild} onClose={() => setShopOpen(false)} />}
+      {framed && shopOpen && !enterB && <ShopPanel onPick={startBuild} onDesign={applyDesign} towers={towerRects} n={N} onClose={() => setShopOpen(false)} />}
 
       {/* build mode: the item, the coins left, the eraser, back to the shop, done */}
       {framed && build && !enterB && (
