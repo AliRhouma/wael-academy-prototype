@@ -170,10 +170,13 @@ toggle-on / send / play / success / blocked / swipe. Not both for one click.
 - The HUD's **Shop** sells the **Wael books** of waeldocuments.com (all of « nos-livres », regenerated with
   `scripts/waelbooks/build.py` from the site's store API). Same window frame as the build window; tabs « كتب وائل »
   · « السلة · n » · « كتبي ».
-- Years down the start side (short names « السادسة » … « الباكالوريا », « إعادة التوجيه », a count, a dot on the
-  student's own year, opened first), sections as teal chips, a 4-column grid: the subject's **Scenario 3D book**
+- Years down the start side (short names « السادسة » … « الباكالوريا », « إعادة التوجيه », a dot on the
+  student's own year, opened first); a year with sections opens them UNDER it as a dropdown list (chevron, teal
+  for the current one) — never as chips over the books. A 4-column grid: the subject's **Scenario 3D book**
   (`src/assets/books/<subject>.webp`, 18, coin style ref, `-trim -resize 320 -extent 320`) on the soft sky, the
-  code (navy pill), a kind ribbon, the title (`dir="auto"`, 2 lines), the price « 27,5 د.ت » (old one struck).
+  title (`dir="auto"`, 2 lines), the price « 27,5 د.ت » (old one struck), « ×n » when in the bag. NO code pill
+  and NO kind ribbon (user decision 2026-12-15); no subject / print tags on the book page either.
+- Several copies: « زيد للسلة » (gold) becomes a − n + counter (white −, lime +); the bag counts copies.
   One 3D book per SUBJECT, never per book; the real cover and pages are the site's images.
 - A book (user decisions 2026-12-15): the big page on the start side (cover first, « صفحة 4 / 11 »), then the
   subject chip, title, « لـ: … », ALL the pages as thumbnails in at most two rows (≤ 58 px, never a side scroll;

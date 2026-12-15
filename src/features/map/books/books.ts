@@ -142,22 +142,40 @@ export const levelCount = (l: Level) =>
 /** « 34,5 د.ت » */
 export const dt = (n: number) => `${n.toLocaleString("fr-FR", { maximumFractionDigits: 3 })} د.ت`
 
-/** the bag and the books ordered — in memory */
+/** the bag (book id → how many copies) and the books ordered — in memory */
 type Bag = {
-  bag: number[]
+  bag: Record<number, number>
   mine: number[]
-  toggle: (id: number) => void
+  add: (id: number) => void
+  /** one copy less; the last one leaves the bag */
+  less: (id: number) => void
   remove: (id: number) => void
+  /** sends the bag (a mock), returns how many copies */
   order: () => number
 }
 export const useBookBag = create<Bag>()((set, get) => ({
-  bag: [],
+  bag: {},
   mine: [],
-  toggle: (id) => set((s) => ({ bag: s.bag.includes(id) ? s.bag.filter((x) => x !== id) : [...s.bag, id] })),
-  remove: (id) => set((s) => ({ bag: s.bag.filter((x) => x !== id) })),
+  add: (id) => set((s) => ({ bag: { ...s.bag, [id]: (s.bag[id] ?? 0) + 1 } })),
+  less: (id) =>
+    set((s) => {
+      const bag = { ...s.bag }
+      if ((bag[id] ?? 0) > 1) bag[id] -= 1
+      else delete bag[id]
+      return { bag }
+    }),
+  remove: (id) =>
+    set((s) => {
+      const bag = { ...s.bag }
+      delete bag[id]
+      return { bag }
+    }),
   order: () => {
-    const n = get().bag.length
-    set((s) => ({ mine: [...s.bag.filter((id) => !s.mine.includes(id)), ...s.mine], bag: [] }))
-    return n
+    const { bag, mine } = get()
+    const ids = Object.keys(bag).map(Number)
+    set({ mine: [...ids.filter((id) => !mine.includes(id)), ...mine], bag: {} })
+    return Object.values(bag).reduce((t, n) => t + n, 0)
   },
 }))
+/** copies in the bag */
+export const bagCount = (bag: Record<number, number>) => Object.values(bag).reduce((t, n) => t + n, 0)

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Trash2, X } from "lucide-react"
+import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Minus, Plus, Trash2, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { sfx } from "@/features/student-v2/sound"
 import shopIcon from "@/assets/hud/shop.webp"
 import { TabButton } from "../StudyPanel"
-import { BOOK, KIND, LEVELS, SUBJECT_AR, bookArt, booksOn, dt, kindLabel, levelCount, pageUrl, placeOf, shelfAr, useBookBag, type Book } from "./books"
+import { BOOK, LEVELS, bagCount, bookArt, booksOn, dt, levelCount, pageUrl, placeOf, shelfAr, useBookBag, type Book } from "./books"
 
 /**
  * « Shop » — the Wael books (« كتب وائل »), the real catalogue of waeldocuments.com, as a game window (the
@@ -40,6 +40,11 @@ export function BooksPanel({ yearId, onSay, onClose }: { yearId?: string; onSay:
   const lv = LEVELS.find((l) => l.id === level)!
   const shelf = lv.sections ? (section ?? lv.sections[0].id) : lv.id
   const books = useMemo(() => booksOn(shelf), [shelf])
+  // the open year (and its sections) scrolled into view — the bac sits at the bottom of the rail
+  const rail = useRef<HTMLElement>(null)
+  useEffect(() => {
+    rail.current?.querySelector<HTMLElement>(`[data-level="${level}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+  }, [level, tab, open])
 
   const go = (t: Tab) => {
     if (t === tab && !open) return
@@ -62,7 +67,7 @@ export function BooksPanel({ yearId, onSay, onClose }: { yearId?: string; onSay:
           <TabButton on={tab === "books"} label="كتب وائل" icon={bookArt("math")} onClick={() => go("books")} />
           <TabButton
             on={tab === "bag"}
-            label={bag.length ? `السلة · ${bag.length}` : "السلة"}
+            label={bagCount(bag) ? `السلة · ${bagCount(bag)}` : "السلة"}
             icon={shopIcon}
             onClick={() => go("bag")}
           />
@@ -96,64 +101,71 @@ export function BooksPanel({ yearId, onSay, onClose }: { yearId?: string; onSay:
             />
           ) : tab === "books" ? (
             <>
-              {/* the years, down the start side; the student's own is marked */}
-              <nav aria-label="السنوات" className="flex w-[128px] shrink-0 flex-col gap-1 overflow-y-auto overscroll-contain border-e-2 border-[#172e5b]/15 p-1.5">
+              {/* the years, down the start side; the student's own is marked. A year with sections (2ème, 3ème, bac)
+                  opens them under it, as a dropdown list */}
+              <nav ref={rail} aria-label="السنوات" className="flex w-[148px] shrink-0 flex-col gap-1 overflow-y-auto overscroll-contain border-e-2 border-[#172e5b]/15 p-1.5">
                 {LEVELS.map((l) => {
                   const on = l.id === level
                   return (
-                    <button
-                      key={l.id}
-                      type="button"
-                      onClick={() => {
-                        if (on) return
-                        sfx("select")
-                        setLevel(l.id)
-                        setSection(l.id === home.level ? home.section : l.sections?.[0].id)
-                      }}
-                      aria-current={on || undefined}
-                      className={cn(
-                        "flex min-h-9 items-center gap-1 rounded-[10px] border-2 px-2 text-start text-[calc(7.8px*var(--ts))] font-black leading-tight transition-colors",
-                        on ? "border-[#172e5b] bg-[#172e5b] text-white" : "border-transparent hover:bg-[#172e5b]/8",
+                    <div key={l.id} data-level={l.id} className="flex flex-col gap-0.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (on) return
+                          sfx(l.sections ? "expand" : "select")
+                          setLevel(l.id)
+                          setSection(l.id === home.level ? home.section : l.sections?.[0].id)
+                        }}
+                        aria-current={on && !l.sections ? true : undefined}
+                        aria-expanded={l.sections ? on : undefined}
+                        className={cn(
+                          "flex min-h-9 items-center gap-1 rounded-[10px] border-2 px-2 text-start text-[calc(7.8px*var(--ts))] font-black leading-tight transition-colors",
+                          on ? "border-[#172e5b] bg-[#172e5b] text-white" : "border-transparent hover:bg-[#172e5b]/8",
+                        )}
+                      >
+                        <span className="flex-1">{l.ar}</span>
+                        {l.id === home.level && <span aria-label="سنتك" className={cn("size-2 shrink-0 rounded-full", on ? "bg-[#8cc614]" : "bg-[#0491a5]")} />}
+                        {l.sections ? (
+                          <ChevronDown className={cn("size-4 shrink-0 transition-transform", on ? "rotate-180 text-white/80" : "text-[#586989]")} strokeWidth={3} />
+                        ) : (
+                          <span className={cn("tabular-nums text-[calc(6.8px*var(--ts))]", on ? "text-white/70" : "text-[#586989]")}>{levelCount(l)}</span>
+                        )}
+                      </button>
+                      {on && l.sections && (
+                        <ul className="ms-2 flex flex-col gap-0.5 border-s-2 border-[#172e5b]/20 ps-1.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1">
+                          {l.sections.map((x) => {
+                            const here = x.id === shelf
+                            return (
+                              <li key={x.id}>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (here) return
+                                    sfx("select")
+                                    setSection(x.id)
+                                  }}
+                                  aria-current={here || undefined}
+                                  className={cn(
+                                    "flex min-h-8 w-full items-center gap-1 rounded-[8px] px-2 text-start text-[calc(7.2px*var(--ts))] font-black transition-colors",
+                                    here ? "bg-[#0491a5] text-white" : "text-[#172e5b] hover:bg-[#172e5b]/8",
+                                  )}
+                                >
+                                  <span className="flex-1">{x.ar}</span>
+                                  {x.id === yearId && <span aria-label="شعبتك" className={cn("size-2 shrink-0 rounded-full", here ? "bg-[#8cc614]" : "bg-[#0491a5]")} />}
+                                </button>
+                              </li>
+                            )
+                          })}
+                        </ul>
                       )}
-                    >
-                      <span className="flex-1">{l.ar}</span>
-                      {l.id === home.level && <span aria-label="سنتك" className={cn("size-2 shrink-0 rounded-full", on ? "bg-[#8cc614]" : "bg-[#0491a5]")} />}
-                      <span className={cn("tabular-nums text-[calc(6.8px*var(--ts))]", on ? "text-white/70" : "text-[#586989]")}>{levelCount(l)}</span>
-                    </button>
+                    </div>
                   )
                 })}
               </nav>
 
               <div className="flex min-w-0 flex-1 flex-col gap-2 p-2">
                 <header className="flex shrink-0 items-center gap-2">
-                  {lv.sections ? (
-                    <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto overscroll-contain pb-0.5" role="tablist" aria-label="الشعبة">
-                      {lv.sections.map((s) => {
-                        const on = s.id === shelf
-                        return (
-                          <button
-                            key={s.id}
-                            type="button"
-                            role="tab"
-                            aria-selected={on}
-                            onClick={() => {
-                              if (on) return
-                              sfx("select")
-                              setSection(s.id)
-                            }}
-                            className={cn(
-                              "h-8 shrink-0 rounded-full border-2 border-[#172e5b] px-3 text-[calc(7.6px*var(--ts))] font-black transition-colors",
-                              on ? "bg-[#0491a5] text-white" : "bg-white hover:bg-[#eaf6f8]",
-                            )}
-                          >
-                            {s.ar}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  ) : (
-                    <h2 className="flex-1 text-[calc(9.4px*var(--ts))] font-black">{lv.ar}</h2>
-                  )}
+                  <h2 className="flex-1 text-[calc(9.4px*var(--ts))] font-black">{lv.sections ? `${lv.ar} · ${lv.sections.find((x) => x.id === shelf)?.ar}` : lv.ar}</h2>
                   <span className="shrink-0 text-[calc(7.4px*var(--ts))] font-bold text-[#586989]">{books.length} كتاب</span>
                 </header>
 
@@ -163,7 +175,7 @@ export function BooksPanel({ yearId, onSay, onClose }: { yearId?: string; onSay:
                       <li key={b.id} className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:fill-mode-both" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
                         <BookCard
                           book={b}
-                          inBag={bag.includes(b.id)}
+                          copies={bag[b.id] ?? 0}
                           onClick={() => {
                             sfx("open")
                             setOpen(b)
@@ -216,9 +228,8 @@ export function BooksPanel({ yearId, onSay, onClose }: { yearId?: string; onSay:
   )
 }
 
-/** A book on the shelf: its 3D book on a soft sky, its code and kind, its title, its price. */
-function BookCard({ book: b, inBag, onClick }: { book: Book; inBag: boolean; onClick: () => void }) {
-  const k = KIND[b.kind]
+/** A book on the shelf: its 3D book on a soft sky, its title, its price; « ×n » when it's in the bag. */
+function BookCard({ book: b, copies, onClick }: { book: Book; copies: number; onClick: () => void }) {
   return (
     <button
       type="button"
@@ -228,17 +239,11 @@ function BookCard({ book: b, inBag, onClick }: { book: Book; inBag: boolean; onC
       {/* a soft sky behind the book (#cfeef5 → #f3fbf0: the town's sky and grass, light) */}
       <span className="relative block h-[76px] w-full shrink-0 bg-[linear-gradient(#cfeef5,#f3fbf0)]">
         <img src={bookArt(b.subject)} alt="" aria-hidden draggable={false} className="absolute inset-x-0 top-1 mx-auto h-[62px] w-auto select-none object-contain drop-shadow-[0_3px_3px_rgb(0_0_0/.2)]" />
-        <span dir="ltr" className="absolute start-1 top-1 rounded-full bg-[#172e5b] px-1.5 text-[calc(6.6px*var(--ts))] font-black text-white">
-          {b.code}
-        </span>
-        {inBag && (
-          <span aria-label="في السلة" className="absolute end-1 top-1 grid size-5 place-items-center rounded-full border-2 border-[#172e5b] bg-[#8cc614] text-[#172e5b]">
-            <Check className="size-3" strokeWidth={4} />
+        {copies > 0 && (
+          <span aria-label={`${copies} في السلة`} className="absolute end-1 top-1 rounded-full border-2 border-[#172e5b] bg-[#8cc614] px-1.5 text-[calc(6.8px*var(--ts))] font-black tabular-nums text-[#172e5b]">
+            ×{copies}
           </span>
         )}
-        <span className="absolute bottom-1 end-1 rounded-full px-1.5 text-[calc(6.4px*var(--ts))] font-black" style={{ background: k.bg, color: k.fg }}>
-          {kindLabel(b)}
-        </span>
       </span>
       <span className="flex flex-1 flex-col gap-0.5 px-2 pb-1.5 pt-1">
         <span dir="auto" className="line-clamp-2 text-[calc(7.2px*var(--ts))] font-black leading-snug">
@@ -259,9 +264,9 @@ function BookCard({ book: b, inBag, onClick }: { book: Book; inBag: boolean; onC
  * place of the cover; a tap on the big page opens it full size in the viewer (to zoom).
  */
 function BookPage({ book: b, onBack, onPages, onSay }: { book: Book; onBack: () => void; onPages: (at: number) => void; onSay: (t: string) => void }) {
-  const inBag = useBookBag((s) => s.bag.includes(b.id))
-  const owned = useBookBag((s) => s.mine.includes(b.id))
-  const toggle = useBookBag((s) => s.toggle)
+  const copies = useBookBag((s) => s.bag[b.id] ?? 0)
+  const add = useBookBag((s) => s.add)
+  const less = useBookBag((s) => s.less)
   const [sel, setSel] = useState(0)
   const [broken, setBroken] = useState<Record<number, boolean>>({})
   const n = b.pages.length
@@ -282,7 +287,7 @@ function BookPage({ book: b, onBack, onPages, onSay }: { book: Book; onBack: () 
             <img
               key={sel}
               src={pageUrl(shown)}
-              alt={sel === 0 ? `غلاف ${b.code}` : `${b.code} — صفحة ${sel + 1}`}
+              alt={sel === 0 ? "الغلاف" : `صفحة ${sel + 1}`}
               onError={() => setBroken((x) => ({ ...x, [sel]: true }))}
               className="max-h-full max-w-full rounded-[6px] object-contain shadow-[0_4px_14px_rgb(0_0_0/.25)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200"
             />
@@ -298,17 +303,12 @@ function BookPage({ book: b, onBack, onPages, onSay }: { book: Book; onBack: () 
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-start gap-2">
           <button type="button" onClick={onBack} aria-label="رجوع" className="grid size-9 shrink-0 place-items-center rounded-[10px] border-2 border-[#172e5b] bg-white transition-transform active:scale-95">
             <ArrowRight className="size-5" strokeWidth={3} />
           </button>
-          <span className="flex items-center gap-1 rounded-full border-2 border-[#172e5b]/20 bg-white px-1.5 py-0.5 text-[calc(7px*var(--ts))] font-bold">
-            <img src={bookArt(b.subject)} alt="" aria-hidden className="size-4 object-contain" /> {SUBJECT_AR[b.subject]}
-          </span>
-          {b.print && <span className="text-[calc(7px*var(--ts))] font-bold text-[#586989]">{b.print === "couleurs" ? "بالألوان" : "أبيض وأسود"}</span>}
+          <h2 dir="auto" className="min-w-0 flex-1 pt-1 text-[calc(9.6px*var(--ts))] font-black leading-snug">{b.title}</h2>
         </div>
-
-        <h2 dir="auto" className="text-[calc(9.6px*var(--ts))] font-black leading-snug">{b.title}</h2>
         <p className="text-[calc(7.4px*var(--ts))] font-bold text-[#586989]">
           لـ: {b.shelves.map(shelfAr).join(" · ")}
         </p>
@@ -349,25 +349,22 @@ function BookPage({ book: b, onBack, onPages, onSay }: { book: Book; onBack: () 
             {dt(b.price)}
             {b.was && <s className="text-[calc(8px*var(--ts))] font-bold text-[#586989]">{dt(b.was)}</s>}
           </span>
-          {owned ? (
-            <span className="inline-flex h-11 items-center gap-1.5 rounded-[12px] bg-[#8cc614]/25 px-3 text-[calc(8.4px*var(--ts))] font-black">
-              <Check className="size-4" strokeWidth={3.5} /> طلبتو
-            </span>
-          ) : b.out ? (
+          {b.out ? (
             <span className="inline-flex h-11 items-center rounded-[12px] bg-[#e0584a]/15 px-3 text-[calc(8.4px*var(--ts))] font-black text-[#c8191c]">نفد من المخزن</span>
-          ) : (
+          ) : copies === 0 ? (
             <button
               type="button"
               onClick={() => {
-                sfx(inBag ? "remove-from-cart" : "add-to-cart")
-                toggle(b.id)
-                if (!inBag) onSay(`« ${b.title.slice(0, 28)}… » في السلة`)
+                sfx("add-to-cart")
+                add(b.id)
+                onSay("تزاد للسلة")
               }}
-              className={cn(gold, "h-11 text-[calc(8.4px*var(--ts))]", inBag && "bg-[linear-gradient(#d4f36b,#8cc614_65%)]")}
-              // in the bag: the game's lime (#d4f36b → #8cc614), a tap takes it out again
+              className={cn(gold, "h-11 text-[calc(8.4px*var(--ts))]")}
             >
-              {inBag ? <><Check className="size-4" strokeWidth={3.5} /> في السلة</> : "زيد للسلة"}
+              زيد للسلة
             </button>
+          ) : (
+            <Stepper n={copies} onMore={() => add(b.id)} onLess={() => less(b.id)} />
           )}
         </div>
       </div>
@@ -407,11 +404,10 @@ function PageViewer({ book: b, start, onClose }: { book: Book; start: number; on
   return (
     <div
       role="dialog"
-      aria-label={`صفحات ${b.code}`}
+      aria-label="صفحات الكتاب"
       className="absolute inset-0 z-20 flex flex-col gap-1.5 bg-[#0b2d3a] p-2 text-white motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 motion-safe:duration-150"
     >
       <div className="flex shrink-0 items-center gap-2">
-        <span dir="ltr" className="rounded-full bg-white/15 px-2 py-0.5 text-[calc(7.4px*var(--ts))] font-black">{b.code}</span>
         <span dir="auto" className="min-w-0 flex-1 truncate text-[calc(7.8px*var(--ts))] font-bold text-white/80">{b.title}</span>
         <span className="shrink-0 text-[calc(8px*var(--ts))] font-black tabular-nums">
           {at === 0 ? "الغلاف" : `صفحة ${at + 1}`} <span className="text-white/60">/ {n}</span>
@@ -445,7 +441,7 @@ function PageViewer({ book: b, start, onClose }: { book: Book; start: number; on
             <img
               key={at}
               src={pageUrl(b.pages[at])}
-              alt={`${b.code} — ${at === 0 ? "الغلاف" : `صفحة ${at + 1}`}`}
+              alt={at === 0 ? "الغلاف" : `صفحة ${at + 1}`}
               draggable={false}
               onLoad={() => setLoaded((l) => ({ ...l, [at]: true }))}
               className={cn(
@@ -499,11 +495,14 @@ function PageViewer({ book: b, start, onClose }: { book: Book; start: number; on
 /** « السلة »: the books picked, the total in dinars, « أكّد الطلب ». */
 function BagView({ onOpen, onBrowse, onOrdered }: { onOpen: (b: Book) => void; onBrowse: () => void; onOrdered: (n: number) => void }) {
   const bag = useBookBag((s) => s.bag)
+  const add = useBookBag((s) => s.add)
+  const less = useBookBag((s) => s.less)
   const remove = useBookBag((s) => s.remove)
   const order = useBookBag((s) => s.order)
-  const books = bag.map((id) => BOOK.get(id)!).filter(Boolean)
-  const total = books.reduce((t, b) => t + b.price, 0)
-  const saved = books.reduce((t, b) => t + (b.was ? b.was - b.price : 0), 0)
+  const books = Object.keys(bag).map((id) => BOOK.get(Number(id))!).filter(Boolean)
+  const copies = bagCount(bag)
+  const total = books.reduce((t, b) => t + b.price * bag[b.id], 0)
+  const saved = books.reduce((t, b) => t + (b.was ? (b.was - b.price) * bag[b.id] : 0), 0)
 
   if (!books.length) return <Empty art={shopIcon} title="السلة فارغة" line="اختار كتبك من « كتب وائل » وزيدهم هنا" cta="شوف الكتب" onCta={onBrowse} />
 
@@ -515,21 +514,19 @@ function BagView({ onOpen, onBrowse, onOrdered }: { onOpen: (b: Book) => void; o
             <button type="button" onClick={() => onOpen(b)} className="flex min-w-0 flex-1 items-center gap-2 text-start">
               <img src={bookArt(b.subject)} alt="" aria-hidden className="size-11 shrink-0 object-contain" />
               <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-1.5">
-                  <span dir="ltr" className="rounded-full bg-[#172e5b] px-1.5 text-[calc(6.6px*var(--ts))] font-black text-white">{b.code}</span>
-                  <span className="text-[calc(6.8px*var(--ts))] font-bold text-[#586989]">{kindLabel(b)}</span>
-                </span>
                 <span dir="auto" className="block truncate text-[calc(7.6px*var(--ts))] font-black">{b.title}</span>
+                <span className="text-[calc(7px*var(--ts))] font-bold tabular-nums text-[#586989]">{dt(b.price)}</span>
               </span>
             </button>
-            <span className="shrink-0 text-[calc(8.4px*var(--ts))] font-black tabular-nums">{dt(b.price)}</span>
+            <Stepper n={bag[b.id]} onMore={() => add(b.id)} onLess={() => less(b.id)} small />
+            <span className="w-[64px] shrink-0 text-end text-[calc(8.4px*var(--ts))] font-black tabular-nums">{dt(b.price * bag[b.id])}</span>
             <button
               type="button"
               onClick={() => {
                 sfx("remove-from-cart")
                 remove(b.id)
               }}
-              aria-label={`نحّي ${b.code}`}
+              aria-label="نحّي الكتاب من السلة"
               className="grid size-10 shrink-0 place-items-center rounded-[10px] border-2 border-[#172e5b] bg-[#ffe6e6] text-[#c8191c] transition-transform active:scale-95"
               // #ffe6e6 / #c8191c — the live red family, soft
             >
@@ -540,7 +537,7 @@ function BagView({ onOpen, onBrowse, onOrdered }: { onOpen: (b: Book) => void; o
       </ul>
       <footer className="flex shrink-0 items-center gap-3 rounded-[12px] bg-white/70 px-2 py-1.5">
         <span className="flex flex-col">
-          <span className="text-[calc(7px*var(--ts))] font-bold text-[#586989]">المجموع · {books.length} {books.length > 1 ? "كتب" : "كتاب"}</span>
+          <span className="text-[calc(7px*var(--ts))] font-bold text-[#586989]">المجموع · {copies} {copies > 1 ? "كتب" : "كتاب"}</span>
           <span className="text-[calc(12px*var(--ts))] font-black tabular-nums">{dt(total)}</span>
         </span>
         {saved > 0 && <span className="rounded-full bg-[#8cc614]/25 px-2 py-0.5 text-[calc(7px*var(--ts))] font-black">ربحت {dt(saved)}</span>}
@@ -568,7 +565,7 @@ function MineView({ ids, onOpen, onBrowse }: { ids: number[]; onOpen: (b: Book) 
         const b = BOOK.get(id)
         return b ? (
           <li key={id}>
-            <BookCard book={b} inBag={false} onClick={() => onOpen(b)} />
+            <BookCard book={b} copies={0} onClick={() => onOpen(b)} />
           </li>
         ) : null
       })}
@@ -587,6 +584,41 @@ function Empty({ art, title, line, cta, onCta }: { art: string; title: string; l
           {cta}
         </button>
       )}
+    </div>
+  )
+}
+
+/** − n + : how many copies in the bag (the last − takes the book out). */
+function Stepper({ n, onMore, onLess, small }: { n: number; onMore: () => void; onLess: () => void; small?: boolean }) {
+  const btn = cn("grid shrink-0 place-items-center rounded-[10px] border-2 border-[#172e5b] transition-transform active:scale-95", small ? "size-9" : "size-11")
+  return (
+    <div className="flex shrink-0 items-center gap-1.5" role="group" aria-label="كمّية">
+      <button
+        type="button"
+        onClick={() => {
+          sfx("remove-from-cart")
+          onLess()
+        }}
+        aria-label="نسخة أقل"
+        className={cn(btn, "bg-white")}
+      >
+        <Minus className="size-4" strokeWidth={3.4} />
+      </button>
+      <span className={cn("min-w-7 text-center font-black tabular-nums", small ? "text-[calc(9px*var(--ts))]" : "text-[calc(11px*var(--ts))]")} aria-live="polite">
+        {n}
+      </span>
+      <button
+        type="button"
+        onClick={() => {
+          sfx("add-to-cart")
+          onMore()
+        }}
+        aria-label="نسخة زيادة"
+        className={cn(btn, "bg-[linear-gradient(#d4f36b,#8cc614_65%)] shadow-[inset_0_3px_0_rgb(255_255_255/.55)]")}
+        // the game's lime (#d4f36b → #8cc614): « + » is the one action here
+      >
+        <Plus className="size-4" strokeWidth={3.4} />
+      </button>
     </div>
   )
 }
