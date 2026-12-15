@@ -97,6 +97,8 @@ export type PropKind =
   | "tree" | "pine" | "bush" | "flowers" | "rocks" | "lamp" | "bench" | "parasol" | "fountain"
   // the shop's decorations (Scenario art only, `prop_<kind>_01.png`)
   | "palm" | "flag" | "birdcage" | "pottery" | "jasmine" | "well" | "clock" | "signpost"
+  // the modern and smart town (Scenario art only)
+  | "modlamp" | "busstop" | "car" | "bikes" | "planter" | "jet" | "solar" | "turbine" | "charger" | "recycle" | "smartpole" | "robot"
 
 export interface Prop {
   id: string

@@ -30,6 +30,7 @@ const TABS: { cat: Tab; label: string; icon: ShopItem }[] = [
   { cat: "routes", label: "الطرقات", icon: ITEM.get("road")! },
   { cat: "walls", label: "الأسوار", icon: ITEM.get("wall")! },
   { cat: "deco", label: "الزينة", icon: ITEM.get("palm")! },
+  { cat: "modern", label: "عصري", icon: ITEM.get("turbine")! },
   { cat: "designs", label: "تصاميم", icon: ITEM.get("well")! },
 ]
 
@@ -99,7 +100,7 @@ export function ShopPanel({
         <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden rounded-[14px] rounded-tl-none border-2 border-[#172e5b] bg-[#fbf3e4] p-2.5 text-[#172e5b]">
           <header className="flex shrink-0 items-center gap-2">
             <h2 className="flex-1 text-[calc(9.4px*var(--ts))] font-black">
-              {cat === "designs" ? "اختار تصميم جاهز · يتبنى حول أبراجك" : cat === "deco" ? "اختار حاجة وحطّها في مدينتك" : "اختار وارسم بصبعك على مدينتك"}
+              {cat === "designs" ? "اختار تصميم جاهز · يتبنى حول أبراجك" : cat === "deco" || cat === "modern" ? "اختار حاجة وحطّها في مدينتك" : "اختار وارسم بصبعك على مدينتك"}
             </h2>
             <span className="flex items-center gap-1 rounded-full border-2 border-[#172e5b] bg-white py-0.5 pe-2.5 ps-1 text-[calc(8.4px*var(--ts))] font-black tabular-nums">
               <img src={waelCoin} alt="" aria-hidden className="size-6 select-none" />
@@ -237,7 +238,8 @@ function Designs({ towers, n, coins, built, onDesign }: { towers: Rect[]; n: num
  * the towers in the brand teal #3a8fb0 (sides #1d5f78 / #174e63).
  */
 const MAP_FILL: Record<string, string> = { road: "#7c8696", path: "#dcc79f", wall: "#d9a95f", hedge: "#3e8e4c", fence: "#a0703f" }
-const PROP_FILL: Record<string, string> = { flowers: "#e86f8c", jasmine: "#f4f1e6", lamp: "#ffd35a", flag: "#e0584a", birdcage: "#3a8fb0", parasol: "#e0584a", pottery: "#c8743c", rocks: "#9aa3ad", clock: "#ffd35a", well: "#9aa3ad", signpost: "#a0703f", bench: "#a0703f" }
+const PROP_FILL: Record<string, string> = { flowers: "#e86f8c", jasmine: "#f4f1e6", lamp: "#ffd35a", flag: "#e0584a", birdcage: "#3a8fb0", parasol: "#e0584a", pottery: "#c8743c", rocks: "#9aa3ad", clock: "#ffd35a", well: "#9aa3ad", signpost: "#a0703f", bench: "#a0703f",
+  modlamp: "#ffd35a", busstop: "#3a8fb0", car: "#f6c445", bikes: "#e0584a", jet: "#7fd3e6", solar: "#2c4f8f", turbine: "#ffffff", charger: "#c6f06a", recycle: "#3a8fb0", smartpole: "#7fd3e6", robot: "#ffffff" }
 
 function DesignMap({ cells, towers, n }: { cells: Record<string, string>; towers: Rect[]; n: number }) {
   const T = 8 // a tile is 8 × 4
@@ -289,7 +291,7 @@ function DesignMap({ cells, towers, n }: { cells: Record<string, string>; towers
         const { x, y, id, item } = o.e
         if (item?.layer === "line") return <polygon key={`${x},${y}`} points={diamond(x, y, 1, 1, 2.5)} fill={MAP_FILL[id]} stroke="rgb(0 0 0 / .18)" strokeWidth={0.5} />
         const [cx, cy] = pt(x + 0.5, y + 0.5)
-        return <circle key={`${x},${y}`} cx={cx} cy={cy - 2} r={id === "palm" || id === "tree" || id === "pine" ? 2.3 : 1.7} fill={PROP_FILL[id] ?? "#2f8a45"} />
+        return <circle key={`${x},${y}`} cx={cx} cy={cy - 2} r={id === "palm" || id === "tree" || id === "pine" || id === "turbine" ? 2.3 : 1.7} fill={PROP_FILL[id] ?? "#2f8a45"} />
       })}
     </svg>
   )

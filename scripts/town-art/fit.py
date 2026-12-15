@@ -44,6 +44,19 @@ PROPS = {
     "well": ("w", 520, 0.14),
     "clock": ("h", 640, 0.02),
     "signpost": ("h", 560, 0.02),
+    # the modern and smart town
+    "modlamp": ("h", 640, 0.01),
+    "busstop": ("w", 520, 0.12),
+    "car": ("w", 520, 0.14),
+    "bikes": ("w", 460, 0.12),
+    "planter": ("h", 520, 0.04),
+    "jet": ("w", 500, 0.14),
+    "solar": ("h", 660, 0.02),
+    "turbine": ("h", 840, 0.01),
+    "charger": ("h", 460, 0.04),
+    "recycle": ("w", 460, 0.12),
+    "smartpole": ("h", 680, 0.01),
+    "robot": ("w", 380, 0.12),
     # the fountain covers 2 x 2 tiles and is drawn at 1/8, its basin 92 map px wide
     "fountain": ("w", 736, 0.25),
 }

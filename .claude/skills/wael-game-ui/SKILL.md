@@ -170,13 +170,16 @@ toggle-on / send / play / success / blocked / swipe. Not both for one click.
 - **Shop** = a framed window (as the calendar): tabs « الطرقات » · « الأسوار » · « الزينة », the coins in a white
   pill at the top of the sheet, a 5-column grid of cards (item on the soft sky `#cfeef5 → #f3fbf0`, name, coin +
   price, « للخانة » for tile-laid items, « ×N » built, dimmed « ما يكفيش » when short).
+- **« عصري » tab:** the modern / smart town's 12 decorations (planter, modern lamp, bikes, recycling bins, bus
+  stop, fountain, car, smart pole, solar tree, EV charger, delivery robot, wind turbine) — Scenario props made
+  like the others (style ref `asset_MuUZ6tEU4dKQCgXrMRbGLYdm`, 1:1 transparent, `fit.py prop <name>`).
 - **« تصاميم » tab (`townDesigns.ts`):** ready-made designs drawn AROUND the student's towers (moved or not), so
-  they always fit: ring road 2 tiles out, a street down every gap between towers, the two middle streets run out
-  through the wall (= 4 gates with end posts), a forecourt round each tower, lamp / tree along the streets,
-  landmarks at the front gates, a tree row outside. A design is a `Style` (materials only) — a new design = a new
-  entry in `TOWN_DESIGNS`, not a new algorithm. Cards: a 2 : 1 mini map of the design (towers in teal), the
-  name, a 2-line blurb, the price. A tap = `replaceAll` (everything built paid back first, then the design paid);
-  « أرض فارغة » clears. What it lays is ordinary built tiles (movable, removable).
+  they always fit. KEEP THEM SIMPLE (the user found the first, busy version too complex): a paved forecourt round
+  each tower and grass between them, ONE ring road with four short exits, one decoration every 4 tiles along the
+  ring (two kinds taking turns), a landmark each side of the two front exits, a piece at each outer corner, an
+  optional wall (gates at the exits). A design is a `Style` (materials only) — a new design = a new entry in
+  `TOWN_DESIGNS`. Designs: medina, garden, village, modern, smart, empty. A tap = `replaceAll` (everything built
+  paid back first); what it lays stays movable and removable.
 - **Build mode** (after a pick): the HUD hides, a cream bar sits bottom centre — the item, a one-line how-to, the
   coins, an eraser toggle (coral when on), the teal shop button, lime « تمّ ». The finger lays instead of panning.
 - **Laying (tap places, drag looks around):** in build mode a TAP places — one decoration, or one road / path /

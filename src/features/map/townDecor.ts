@@ -9,13 +9,14 @@ import type { PropKind } from "./townLayout"
  *    paved path (the plaza's stone);
  *  - `line`: a wall, a hedge or a fence, tile by tile, each piece joining its neighbours of the same kind
  *    (`Decor.tsx`);
- *  - `prop`: one decoration per drop (a palm, a flag, a well…), the art in `src/assets/town/prop_<kind>_01.png`.
+ *  - `prop`: one decoration per drop (a palm, a flag, a well…, and the modern / smart town's: a bus stop, a car,
+ *    a wind turbine…), the art in `src/assets/town/prop_<kind>_01.png`.
  *
  * One item per tile. In memory only, like the rest of the prototype — a refresh empties the town and gives the
  * coins back. No economy engine: a price is paid when a tile is built and given back when it is erased.
  */
 
-export type ShopCat = "routes" | "walls" | "deco"
+export type ShopCat = "routes" | "walls" | "deco" | "modern"
 export type LineKind = "wall" | "hedge" | "fence"
 
 export interface ShopItem {
@@ -53,6 +54,19 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: "well", cat: "deco", ar: "بير", price: 150, layer: "prop", prop: "well" },
   { id: "birdcage", cat: "deco", ar: "قفص سيدي بوسعيد", price: 150, layer: "prop", prop: "birdcage" },
   { id: "flag", cat: "deco", ar: "العلم التونسي", price: 200, layer: "prop", prop: "flag" },
+  // the modern and smart town
+  { id: "planter", cat: "modern", ar: "جنينة صغيرة", price: 50, layer: "prop", prop: "planter" },
+  { id: "modlamp", cat: "modern", ar: "فنار عصري", price: 60, layer: "prop", prop: "modlamp" },
+  { id: "bikes", cat: "modern", ar: "بشكليتات", price: 70, layer: "prop", prop: "bikes" },
+  { id: "recycle", cat: "modern", ar: "حاويات الرسكلة", price: 60, layer: "prop", prop: "recycle" },
+  { id: "busstop", cat: "modern", ar: "محطّة كار", price: 150, layer: "prop", prop: "busstop" },
+  { id: "jet", cat: "modern", ar: "نافورة", price: 160, layer: "prop", prop: "jet" },
+  { id: "car", cat: "modern", ar: "كرهبة", price: 180, layer: "prop", prop: "car" },
+  { id: "smartpole", cat: "modern", ar: "عمود ذكي", price: 120, layer: "prop", prop: "smartpole" },
+  { id: "solar", cat: "modern", ar: "شجرة شمسية", price: 140, layer: "prop", prop: "solar" },
+  { id: "charger", cat: "modern", ar: "شحن كهربائي", price: 160, layer: "prop", prop: "charger" },
+  { id: "robot", cat: "modern", ar: "روبو توصيل", price: 200, layer: "prop", prop: "robot" },
+  { id: "turbine", cat: "modern", ar: "مروحة ريح", price: 220, layer: "prop", prop: "turbine" },
 ]
 export const ITEM = new Map(SHOP_ITEMS.map((i) => [i.id, i]))
 
