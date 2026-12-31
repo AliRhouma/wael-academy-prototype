@@ -47,10 +47,19 @@ const PHYSICS: Rules = [
   [/^RC$/i, "rc"],
   [/bobine/i, "bobine"],
   [/^RL$/i, "rl"],
+  [/oscillations forcées.*pendule/i, "ressort_force"],
+  [/pendule élastique/i, "ressort"],
+  [/oscillations électriques forcées/i, "osc_forcees"],
   [/oscillations.*entretenues/i, "osc_entretenues"],
   [/oscillations.*non amorties/i, "osc_non_amorties"],
   [/oscillations.*amorties/i, "osc_amorties"],
   [/cinétique chimique/i, "cinetique"],
+  [/ondes mécaniques/i, "ondes"],
+  [/nature ondulatoire/i, "lumiere"],
+  [/spectre atomique/i, "spectre"],
+  [/noyau atomique/i, "noyau"],
+  [/réactions nucléaires/i, "nucleaire"],
+  [/induction/i, "induction"],
 ]
 const CHEMISTRY: Rules = [
   [/avancement/i, "avancement"],
@@ -72,6 +81,9 @@ const LIFE: Rules = [
   [/reproductrice chez la femme/i, "repro_femme"],
   [/procréation|reproduction humaine/i, "procreation"],
   [/génétique|génotype|allèles/i, "genetique"],
+  [/évolution biologique/i, "evolution"],
+  [/neurophysiologie/i, "neuro"],
+  [/immunité|immunitaire/i, "immunite"],
 ]
 const TECH: Rules = [
   [/combinatoire/i, "combinatoire"],
@@ -81,7 +93,15 @@ const TECH: Rules = [
   [/cotation/i, "cotation"],
   [/dessin de définition|définition (graphique|des éléments)/i, "dessin"],
 ]
+const CODE: Rules = [
+  [/structures algorithmiques/i, "algo"],
+  [/solutions modulaires/i, "modules"],
+  [/interfaces? graphique/i, "interface"],
+  [/python/i, "python"],
+]
 const RULES: Record<string, Rules> = {
+  informatique: CODE,
+  algo: CODE,
   physique: PHYSICS,
   chimie: [...PHYSICS, ...CHEMISTRY],
   sciphys: [...PHYSICS, ...CHEMISTRY],
@@ -99,16 +119,30 @@ const RULES: Record<string, Rules> = {
   arabe: [
     [/التفكير العلمي/, "pensee_sci"],
     [/الأدب والفن/, "adab_fan"],
+    [/حوار الحضارات/, "civilisations"],
+    [/الفكر والفن/, "fikr_fan"],
     [/الجاحظ/, "jahiz"],
     [/الحماسة/, "hamasa"],
     [/الإنتاج الكتابي/, "ecriture"],
     [/المطالعة/, "lecture"],
     [/قواعد اللغة/, "grammaire"],
   ],
-  philo: [[/الغيرية/, "alterite"]],
+  philo: [
+    [/الغيرية/, "alterite"],
+    [/الخصوصية/, "universel"],
+    [/أبعاد النمذجة/, "modelisation"],
+    [/النمذجة ومطلب الحقيقة/, "verite"],
+    [/الدولة/, "etat"],
+    [/الأخلاق/, "ethique"],
+  ],
   francais: [
     [/souvenirs/i, "souvenirs"],
     [/histoires? d'amour|pages d'amour/i, "amour"],
+    [/liberté/i, "liberte"],
+    [/guerre/i, "guerre_paix"],
+    [/homme et la science/i, "homme_science"],
+    [/silence de la mer/i, "silence_mer"],
+    [/cantatrice/i, "cantatrice"],
   ],
   economie: [
     [/consommateur/i, "consommateur"],
@@ -340,7 +374,8 @@ function WallDoor({
   fallbackEmblem?: string
   onOpen: () => void
 }) {
-  const title = name.replace(/^(Chapitre|Module|Unit) \d+ : /, "")
+  // French quotes stay with their words: no « alone at the end of a line
+  const title = name.replace(/^(Chapitre|Module|Unit) \d+ : /, "").replace(/« /g, "«\u00a0").replace(/ »/g, "\u00a0»")
   const src = chapterIcon(name, towerKey) ?? fallbackEmblem
   const { m } = door
   // no entrance of its own: the doors already stand there when the clouds part
