@@ -376,7 +376,8 @@ function DoorsHall({
       <div className="pointer-events-none absolute inset-0">
         <WaelDialogue
           say={chapters.length ? "كل باب فصل. اختار واحد وادخل!" : `الفصول متاع ${title} تتزاد قريباً.`}
-          className="absolute left-[calc(var(--gs-left)+4.25rem)] top-[calc(var(--gs-top)+1.25rem)] z-10 w-[22%]"
+          // just above his head, whatever the screen's height (he is 60 % tall): the tail touches him
+          className="absolute bottom-[calc(var(--gs-bottom)+60%+8px)] left-[calc(var(--gs-left)+4.5rem)] z-10 w-[17%]"
         />
         <Wael3D pose="present" poses={["present"]} stand={false} className="pointer-events-none! absolute bottom-[calc(var(--gs-bottom)+1%)] left-[calc(var(--gs-left)+5%)] h-[60%]" />
       </div>
