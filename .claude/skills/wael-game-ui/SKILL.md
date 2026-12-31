@@ -120,7 +120,8 @@ The selected tower shows its **name and level in outlined game text** above its 
 - **Flow:** دروس → **sky transition** (`CloudGate`: clouds close ≈ 0.8 s, the view swaps, they part) → the
   **hall of doors** (`DoorsHall`) → sky transition → the chapter room → peek cards for videos / PDF.
 - **Hall of doors:** the tower's wall + door (`assets/chapters/wall_<key>.webp`, `door_<key>.webp`), one door per
-  chapter, its name on a cream sign on the door (three text sizes by length), number on the keystone; first
+  chapter, its name in وائل's bubble container (cream, saffron edge `#f2b53c`, indigo base; 58 % of the door's width, three text
+  sizes by length), its 3D icon in the porthole (`chapterIcon` rules; style ref `asset_dZRvhVyPuXz9tRBmYsEDJrQ1`), number on the keystone; first
   chapter on the right, the row scrolls sideways; وائل on the left never catches a tap. No entrance animation:
   the doors already stand there when the clouds part.
 - Back walks up one level.

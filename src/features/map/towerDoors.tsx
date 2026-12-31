@@ -37,6 +37,15 @@ export function preloadHall(towerKey: string) {
 
 /** A chapter's emblem, from its name (official programme titles, French). Order matters: the first match wins. */
 const RULES: [RegExp, string][] = [
+  // physics & chemistry (exact names first: « RC », « RL »)
+  [/condensateur/i, "condensateur"],
+  [/^RC$/i, "rc"],
+  [/bobine/i, "bobine"],
+  [/^RL$/i, "rl"],
+  [/oscillations.*entretenues/i, "osc_entretenues"],
+  [/oscillations.*non amorties/i, "osc_non_amorties"],
+  [/oscillations.*amorties/i, "osc_amorties"],
+  [/cinétique/i, "cinetique"],
   [/étude/i, "study"],
   [/intégral/i, "integral"],
   [/primitive/i, "primitive"],
@@ -287,16 +296,16 @@ function WallDoor({
           draggable={false}
         />
       )}
-      {/* the chapter's name: a cream sign nailed across the planks, over the art's small plate */}
+      {/* the chapter's name, in the same container as وائل's bubble (cream, saffron edge, indigo base), over the art's small plate */}
       <span
         dir="ltr"
-        className="absolute inset-x-[9%] top-[55%] flex min-h-[27%] items-center justify-center rounded-[10px] border-2 border-[#172e5b] bg-[#fbf3e4] px-1.5 py-1 text-[#172e5b] shadow-[0_3px_6px_rgb(0_0_0/.35)]"
+        className="absolute inset-x-[21%] top-[55%] flex min-h-[18%] items-center justify-center rounded-[12px] border-[2.5px] border-[#f2b53c] bg-[#fbf3e4] px-1 py-0.5 text-[#2a2466] shadow-[0_3px_0_rgb(75_63_158/.85),0_6px_10px_rgb(0_0_0/.35)]"
       >
         {/* a short name (« RC ») fills its sign, a long programme title still fits in four lines */}
         <span
           className={cn(
-            "line-clamp-4 text-balance text-center font-black leading-[1.2]",
-            title.length <= 16 ? "text-[calc(10.5px*var(--ts))]" : title.length <= 36 ? "text-[calc(8.6px*var(--ts))]" : "text-[calc(7.2px*var(--ts))]",
+            "line-clamp-4 text-balance text-center font-black leading-[1.15]!",
+            title.length <= 14 ? "text-[calc(7.8px*var(--ts))]" : title.length <= 26 ? "text-[calc(6.8px*var(--ts))]" : "text-[calc(5.9px*var(--ts))]",
           )}
         >
           {title}
