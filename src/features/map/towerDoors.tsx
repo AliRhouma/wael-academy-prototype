@@ -52,6 +52,21 @@ const PHYSICS: Rules = [
   [/oscillations.*amorties/i, "osc_amorties"],
   [/cinétique chimique/i, "cinetique"],
 ]
+const CHEMISTRY: Rules = [
+  [/avancement/i, "avancement"],
+  [/déplacement des équilibres|modération/i, "deplacement"],
+  [/équilibre chimique/i, "equilibre"],
+  [/action de masse/i, "action_masse"],
+  // a pH that changes as acid meets base is the titration, before the plain « acide-base » and « pH »
+  [/variation du pH|acide fort avec une base/i, "titrage"],
+  [/acides? et (bases?|basiques)|acide-base/i, "acide_base"],
+  [/\bpH\b/, "ph"],
+  [/amides/i, "amides"],
+  [/dérivés/i, "derives_acides"],
+  [/daniell/i, "pile_daniell"],
+  [/potentiel standard/i, "potentiel"],
+  [/\bpiles?\b/i, "pile"],
+]
 const LIFE: Rules = [
   [/reproductrice chez l'homme/i, "repro_homme"],
   [/reproductrice chez la femme/i, "repro_femme"],
@@ -68,8 +83,14 @@ const TECH: Rules = [
 ]
 const RULES: Record<string, Rules> = {
   physique: PHYSICS,
-  chimie: PHYSICS,
-  sciphys: PHYSICS,
+  chimie: [...PHYSICS, ...CHEMISTRY],
+  sciphys: [...PHYSICS, ...CHEMISTRY],
+  anglais: [
+    [/\barts?\b/i, "en_arts"],
+    [/education/i, "en_education"],
+    [/inventive|science and technology/i, "en_inventer"],
+    [/life issues|environment|ecology|nature/i, "en_vie"],
+  ],
   svt: LIFE,
   biologie: LIFE,
   technologie: TECH,
