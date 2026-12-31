@@ -123,7 +123,7 @@ Where each feature exists: the **HTML prototype** (`docs/next-update/prototype-*
 | Town chat « الشات » (slides in like a city-builder's clan chat) | — | ✅ | 🔲 | 💬 on the town HUD → panel from the left, plain text messages only: « الإدارة » (thread with the administration), « المجموعات » (study groups — Technique classique, Sciences — Élite… — tap a card to open its thread), « الأساتذة » (one thread per teacher). Links refused. Store: `townChatPosts`, `townChatGroups` (`ChatPanel.tsx`) |
 | Groups: mine, open groups, create | ✅ | 🟡 | 🔲 | /mobilegame: the chat's « المجموعات » tab lists the student's groups; tap a card to open its thread; no join / create |
 | Live challenge room (question → reveal → podium) + chat | ✅ | 🔲 | 🔲 | Chat moderation for minors is an open question |
-| "Read together" room | ✅ | 🔲 | 🔲 | |
+| Study rooms « نقراو مع بعضنا » (the "Read together" room) | ✅ | 🟡 | 🔲 | The button under the chat → popup: « اصنع روم جديدة » (a name, then you're in) or « ادخل لروم صاحبك » (5-character code; demo codes `K7M4P`, `R9T2B`). The room is laid out like a voice channel: members + mic / headphones / leave on the left, a shared document in the middle (série, correction, Wael book pages, photos from the phone) with everyone's pen, chat on the right. Code: copy or WhatsApp. Back keeps the room open (lime dot on the button). Code: `src/features/map/room/`. **Simulated:** no server, so friends are played by the app and no sound is carried; real rooms need a real-time server and voice. The two séries need a teacher's check |
 | Events / tournaments with coin prizes | ✅ | 🔲 | 🔲 | Bracket or ranking |
 
 ### 3.6 Live sessions (with the update's additions)
@@ -195,6 +195,7 @@ Where each feature exists: the **HTML prototype** (`docs/next-update/prototype-*
 | 2026-11-16 | The project hub is **generated, never hand-edited**: it reads the router, nav menus, `docs/` and `.claude/skills/`, and `public/hub/` stays out of git. The vendored `apple-design` HIG pages are not published (licence) — *session: Project hub* |
 | 2026-11-15 | Game-app sign-up = name + phone + SMS code + password (the app signs in by password like `/connexion`); under 18 asks a parent's number — legal process to confirm with a Tunisian lawyer — *session: Splash screen and auth pages* |
 | 2026-11-16 | Town art follows the artist's guide (2:1 iso, 1024 px per tile, fixed anchors, guide file names); delivered files live in `src/assets/town/` and the code drawing stays as the fallback — *session: Project overview* |
+| 2026-12-31 | Friends study in **code-only rooms** (no public list, no strangers), max 4 friends invited; links are refused in the room chat like in the town chat — *session: Wael Academy app project* |
 
 ## 5. Open questions
 
@@ -237,6 +238,7 @@ Where each feature exists: the **HTML prototype** (`docs/next-update/prototype-*
 
 Newest first. One line per change: date — what changed — where — *session: name of the Claude session that made it*.
 
+- **2026-12-31** — Study rooms « نقراو مع بعضنا » (user request): a button under the town chat, a popup to make a room or join with a code, and the room itself (voice controls, shared document with pens, chat), friends simulated; art from Scenario (4 icons, 4 student avatars, the room; 31 CU) — `/mobilegame/accueil`, `src/features/map/room/` — *session: Wael Academy app project*
 - **2026-12-31** — « نبدا من الصفر » opens a chapter's full journey (user request): welcome in two beats, task list, a road of five floating islands (olive hills, Sidi Bou Saïd, medina, oasis, summit) where وائل walks between 20 tasks; video, quiz, five kinds of exercise (pair, order, keypad, turn a line, fill a tank), chests of 200 coins, finale. First journey: « Le condensateur ». The town's points bar now grows with it. Art: Scenario, 10 renders, about 114 CU. (`src/features/map/journey/`, `src/assets/journey/`, `TowerInside.tsx`, `GameHud.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-31** — Hall of doors: every Bac Sciences chapter now has its own 3D icon (user request) — the last 27, plus « Induction électromagnétique » (Scenario, 7 sheets, 63 CU): physique (9), informatique (4), français (5), philosophie (5), SVT (3), arabe (2). The same topics in other sections use them too. (`towerDoors.tsx`, `src/assets/chapters/`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-31** — Hall of doors: 3D icons for the Bac English and chemistry doors (user request) — 16 new ones (Scenario, 4 sheets, 36 CU): the 4 English units (suitcase and palette, graduation cap, light bulb, globe) and 12 for chemistry (avancement, équilibre, loi d'action de masse, déplacement des équilibres, acide-base, pH, titrage, amides, dérivés d'acides, pile Daniell, potentiel standard, pile alcaline). The same topics in other years use them too. (`towerDoors.tsx`, `src/assets/chapters/`) — *session: Wael Academy – Madina town prototype*

@@ -10,6 +10,8 @@ import buildIcon from "@/assets/hud/build.webp"
 import trophyIcon from "@/assets/hud/trophy.webp"
 import chatIcon from "@/assets/hud/chat.webp"
 import studyIcon from "@/assets/hud/study.webp"
+import roomIcon from "@/assets/room/study-room.webp"
+import { useRoom } from "./room/roomStore"
 import calendarIcon from "@/assets/hud/calendar.webp"
 import recordingsIcon from "@/assets/hud/recordings.webp"
 import { useJourney } from "./journey/journeyStore"
@@ -19,7 +21,7 @@ import starIcon from "@/assets/hud/star.webp"
  * The game app's town HUD — a city-builder's layout (corners for the controls, the middle for the town),
  * drawn in the play skin with 3D icons made in Scenario (`src/assets/hud/`):
  *
- *   top left     the student's 3D avatar with their level on a star, their name; under it 🏆 then 💬 (opens `ChatPanel`)
+ *   top left     the student's 3D avatar with their level on a star, their name; under it 🏆, 💬 (opens `ChatPanel`), then the study rooms (`room/RoomLayer`)
  *   top right    the resource bars: Wael coins and points (a dark bar, a fill, the number, the 3D icon at
  *                its end)
  *   right centre « Shop »
@@ -33,17 +35,18 @@ import starIcon from "@/assets/hud/star.webp"
  * Colours on painted art are literals of the light theme (navy #172e5b, deep teal #0b2d3a, gold #f5b301,
  * teal #0491a5): the town never flips to dark, so neither does its HUD.
  */
-export function GameHud({ level, coins, onSoon, onBuild, onShop, onStudy, onChat, onProfile, onCalendar }: { level: number; coins: number; onSoon: (what: string) => void; onBuild: () => void; onShop: () => void; onStudy: () => void; onChat: () => void; onProfile: () => void; onCalendar: () => void }) {
+export function GameHud({ level, coins, onSoon, onBuild, onShop, onStudy, onChat, onRoom, onProfile, onCalendar }: { level: number; coins: number; onSoon: (what: string) => void; onBuild: () => void; onShop: () => void; onStudy: () => void; onChat: () => void; onRoom: () => void; onProfile: () => void; onCalendar: () => void }) {
   const user = useAuth((s) => s.currentUser)
   const points = useJourney((s) => s.points)
   const guest = useGuestProfile((s) => s.profile.name)
   const name = (user?.name ?? guest).split(" ")[0]
+  const inRoom = useRoom((s) => !!s.room)
   const soon = (what: string) => () => {
     sfx("open")
     onSoon(what)
   }
   return (
-    <div className="pointer-events-none absolute inset-0 z-30" dir="ltr">
+    <div className="pointer-events-none absolute inset-0 z-30 [container-type:size]" dir="ltr">
       {/* top left: avatar + name, then trophy and chat */}
       <div className="absolute flex flex-col items-start gap-2.5" style={{ left: "calc(var(--gs-left) + 10px)", top: "calc(var(--gs-top) + 6px)" }}>
         <div className="flex items-center gap-2">
@@ -63,15 +66,31 @@ export function GameHud({ level, coins, onSoon, onBuild, onShop, onStudy, onChat
           </p>
         </div>
         <IconSquare icon={trophyIcon} label="الترتيب" onClick={soon("الترتيب")} size="sm" />
-        <IconSquare
-          icon={chatIcon}
-          label="الشات"
-          size="lg"
-          onClick={() => {
-            sfx("open")
-            onChat()
-          }}
-        />
+        {/* chat, study room: one under the other, side by side on a short phone (they would meet « نحب نقرا ») */}
+        <div className="flex flex-col gap-2.5 [@container(max-height:400px)]:flex-row">
+          <IconSquare
+            icon={chatIcon}
+            label="الشات"
+            size="lg"
+            onClick={() => {
+              sfx("open")
+              onChat()
+            }}
+          />
+          {/* study together: under the chat; a lime dot while a room is still open behind the town */}
+          <div className="relative">
+            <IconSquare
+              icon={roomIcon}
+              label={inRoom ? "ارجع للروم" : "نقراو مع بعضنا"}
+              size="lg"
+              onClick={() => {
+                sfx("open")
+                onRoom()
+              }}
+            />
+            {inRoom && <span aria-hidden className="absolute -right-1.5 -top-1.5 size-[18px] rounded-full border-2 border-[#172e5b] bg-[#8cc63f]" />}
+          </div>
+        </div>
       </div>
 
       {/* top right: the resource bars */}

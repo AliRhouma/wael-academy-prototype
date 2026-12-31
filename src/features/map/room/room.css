@@ -1,0 +1,32 @@
+/* The study room: the shared sheet (one drawing size for everyone), the speaking ring, the typing dots. */
+.room-page {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 1414;
+  background: #fff; /* paper stays white in every theme */
+  container-type: inline-size;
+}
+.room-page > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.room-sheet { position: absolute; inset: 0; padding: 6cqw 7cqw; color: #172e5b; font-size: 2.75cqw; line-height: 1.55; text-align: left; }
+.room-sheet header { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 0.4cqw solid #0491a5; padding-bottom: 1.6cqw; margin-bottom: 3cqw; }
+.room-sheet header b { font-size: 3.7cqw; font-weight: 900; }
+.room-sheet header span { font-size: 2.3cqw; font-weight: 700; color: #586989; }
+.room-sheet section { margin-bottom: 4cqw; }
+.room-sheet h3 { font-size: 3.1cqw; font-weight: 900; color: #036b7a; margin-bottom: 1.2cqw; }
+.room-sheet h3 i { font-weight: 700; color: #586989; }
+.room-sheet ol { list-style: decimal; padding-left: 4.5cqw; margin-top: 1.4cqw; }
+.room-sheet li { margin-bottom: 1.6cqw; }
+.room-graph { display: block; width: 60cqw; margin: 2cqw auto; }
+.room-ink { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.room-talking { box-shadow: 0 0 0 3px #8cc63f; animation: room-talk 700ms ease-in-out infinite alternate; }
+@keyframes room-talk { to { box-shadow: 0 0 0 5px rgb(140 198 63 / 0.55); } }
+.room-dots i { display: inline-block; width: 5px; height: 5px; margin-inline: 1.5px; border-radius: 9px; background: currentColor; animation: room-dot 900ms ease-in-out infinite; }
+.room-dots i:nth-child(2) { animation-delay: 150ms; }
+.room-dots i:nth-child(3) { animation-delay: 300ms; }
+@keyframes room-dot { 0%, 60%, 100% { opacity: 0.35; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+.room-shake { animation: room-shake 320ms ease; }
+@keyframes room-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .room-talking, .room-dots i, .room-shake { animation: none; }
+}

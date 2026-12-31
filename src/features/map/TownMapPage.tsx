@@ -30,6 +30,7 @@ import type { TownDesign } from "./townDesigns"
 import waelCoin from "@/assets/ui/wael_coin.webp"
 import "./map.css"
 
+const RoomLayer = lazy(() => import("./room/RoomLayer").then((m) => ({ default: m.RoomLayer })))
 const BooksPanel = lazy(() => import("./books/BooksPanel").then((m) => ({ default: m.BooksPanel })))
 
 /**
@@ -130,6 +131,7 @@ export default function TownMapPage({
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [studyOpen, setStudyOpen] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
+  const [roomOpen, setRoomOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [calendarOpen, setCalendarOpen] = useState(false)
   const selIdRef = useRef(selectedId)
@@ -899,6 +901,10 @@ export default function TownMapPage({
             setSelectedId(null)
             setChatOpen(true)
           }}
+          onRoom={() => {
+            setSelectedId(null)
+            setRoomOpen(true)
+          }}
           onProfile={() => {
             setSelectedId(null)
             setProfileOpen(true)
@@ -925,6 +931,13 @@ export default function TownMapPage({
 
       {/* « الشات »: the administration, study groups and teachers, over the left of the town */}
       {framed && chatOpen && !enterB && <ChatPanel onSay={say} onClose={() => setChatOpen(false)} />}
+
+      {/* « نقراو مع بعضنا »: the study rooms — make one or enter with a code (loaded on first open) */}
+      {framed && roomOpen && !enterB && (
+        <Suspense fallback={null}>
+          <RoomLayer yearId={year} onSay={say} onClose={() => setRoomOpen(false)} />
+        </Suspense>
+      )}
 
       {/* the avatar: the student's profile and settings, a window over the town */}
       {framed && profileOpen && !enterB && <ProfilePanel level={townLevel} yearId={year} onSay={say} onClose={() => setProfileOpen(false)} />}

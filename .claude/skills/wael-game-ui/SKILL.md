@@ -154,6 +154,16 @@ nothing under it; on the RIGHT a cream playlist (`w-[36%] max-w-[320px]`) that s
   (clock today, « البارح », else « dd/mm »), unread = teal count badge + bold time and line, cleared on
   open. Teachers: name + subject only. Links are refused in messages.
 
+## Study rooms (`room/RoomLayer`)
+
+- HUD button under the chat (60 px; beside it when the stage is ≤ 400 px high), a lime dot while a room is still open.
+- `RoomLobby`: two cream cards, make (lime) / join by code (gold), friends' open rooms under them. Then `CloudGate`.
+- `StudyRoom`: full screen on the Scenario clubhouse `assets/room/bg.webp`; three columns: members and voice
+  (150 px), the shared document, chat (216 px, can be hidden so the page grows). Someone speaking = lime ring.
+  Back keeps the room; the coral door leaves it. Shared looks in `room/ui.ts` (gold, lime, cream, coral).
+- Pages and ink share one 1000 × 1414 sheet (`SharedPage`); undo takes back only the student's own stroke.
+- Friends are simulated in `useFriends`; documents are listed in `roomDocs.tsx`.
+
 ## Calendar (`CalendarPanel`)
 
 The whole **week on one screen** (user decisions, 2026-12-12: the month grid was too complex; the week must
