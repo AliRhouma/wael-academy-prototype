@@ -20,6 +20,9 @@ import startIcon from "@/assets/hud/start.webp"
 import videosIcon from "@/assets/hud/recordings.webp"
 import waelPeek from "@/assets/characters/web/wael_peek.webp"
 import { GameVideoPlayer } from "./GameVideoPlayer"
+import { Journey } from "./journey/Journey"
+import { journeyFor, tasksOf } from "./journey/content"
+import { useJourney } from "./journey/journeyStore"
 import type { Chapter, Lesson } from "@/data/types"
 
 /** A tower's « lab »: a Scenario room it opens on (its world — the physics tower's circuit), `lab_<key>.webp`. */
@@ -81,7 +84,7 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
   const [chapterId, setChapterId] = useState<string | null>(null)
   const [playingId, setPlayingId] = useState<string | null>(null)
   // « دروس », then a door: the sky closes over the room, the next one (the hall, the chapter's room) is behind it when it parts
-  const [skyTo, setSkyTo] = useState<{ view: "chapters" } | { view: "chapter"; id: string } | null>(null)
+  const [skyTo, setSkyTo] = useState<{ view: "chapters" } | { view: "chapter"; id: string } | { view: "journey" } | null>(null)
   const navigate = useNavigate()
   const allExams = useData((s) => s.exams)
 
@@ -114,7 +117,7 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
   // the back arrow walks back one screen: a list → the room it opened from, the chapter → the chapters, the lab → the town
   const back = () => {
     if (!lab) return onBack()
-    const up: Record<LabView, LabView | null> = { lobby: null, chapters: "lobby", chapter: "chapters", videos: "chapter", player: "videos", pdfs: "chapter", exams: "lobby", lessons: "lobby" }
+    const up: Record<LabView, LabView | null> = { lobby: null, chapters: "lobby", chapter: "chapters", journey: "chapter", videos: "chapter", player: "videos", pdfs: "chapter", exams: "lobby", lessons: "lobby" }
     const to = up[view]
     if (!to) return onBack()
     setOpenId(null)
@@ -158,7 +161,10 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
       {shown && lab && view === "chapters" && (
         <DoorsHall towerKey={key} title={t.ar} lab={lab} chapters={chapters} focusId={chapterId} onBack={back} onChapter={(id) => setSkyTo({ view: "chapter", id })} />
       )}
-      {shown && lab && view !== "lessons" && view !== "player" && view !== "chapters" && (
+      {shown && lab && view === "journey" && chapter && journeyFor(chapter.name) && (
+        <Journey chapter={chapter} journey={journeyFor(chapter.name)!} lessons={chapterLessons} onExit={back} />
+      )}
+      {shown && lab && view !== "lessons" && view !== "player" && view !== "chapters" && view !== "journey" && (
         <LabRoom
           lab={(view === "chapter" || view === "videos" || view === "pdfs") && chapter ? chapterRoomOf(chapter.name) ?? lab : lab}
           title={t.ar}
@@ -169,6 +175,13 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
           onBack={back}
           onGo={go}
           onLessons={() => setSkyTo({ view: "chapters" })}
+          onJourney={() => {
+            // demo link: `&etape=18` arrives with the first 18 tasks done
+            const n = Number(new URLSearchParams(window.location.search).get("etape"))
+            const j = journeyFor(chapter?.name)
+            if (n && j && chapter && !useJourney.getState().started[chapter.id]) useJourney.getState().seed(chapter.id, tasksOf(j).slice(0, n))
+            setSkyTo({ view: "journey" })
+          }}
           onVideo={(id) => {
             sfx("play")
             setPlayingId(id)
@@ -394,7 +407,7 @@ const goldBtn =
 const limeBtn =
   "h-12 min-w-40 rounded-[12px] border-2 border-[#172e5b] bg-[linear-gradient(#b8ff9e,#8aff6b_60%)] px-6 text-[calc(10px*var(--ts))] font-black text-[#172e5b] shadow-[inset_0_3px_0_rgb(255_255_255/.6)] transition-transform active:scale-95 inline-flex items-center justify-center gap-2"
 
-type LabView = "lobby" | "chapters" | "chapter" | "videos" | "player" | "pdfs" | "exams" | "lessons"
+type LabView = "lobby" | "chapters" | "chapter" | "journey" | "videos" | "player" | "pdfs" | "exams" | "lessons"
 
 /** The peek render (560 × 429): the straight cut under his shirt sits at 90.6 % of its height — the card's top edge. */
 const PEEK = { w: 118, ratio: 429 / 560, edge: 0.9056 }
@@ -449,8 +462,8 @@ function Empty({ text }: { text: string }) {
  *
  *   lobby    « دروس » · « امتحانات »
  *            (« دروس » leaves for the hall of doors, `DoorsHall` — tap a door →)
- *   chapter  the same room, his line names the chapter: « فيديوهات » · « PDF » · « نبدا من الصفر » (lime, no
- *            action yet)
+ *   chapter  the same room, his line names the chapter: « فيديوهات » · « PDF » · « نبدا من الصفر » (lime:
+ *            the chapter's journey, `journey/Journey.tsx`)
  *   videos   the chapter's lessons with a video, each opening the game's own player (`GameVideoPlayer`: the
  *            video on the left, the chapter's other videos on the right)
  *   pdfs     every PDF of the chapter's lessons
@@ -466,12 +479,13 @@ function LabRoom({
   onBack,
   onGo,
   onLessons,
+  onJourney,
   onVideo,
   onExam,
 }: {
   lab: string
   title: string
-  view: Exclude<LabView, "lessons" | "player" | "chapters">
+  view: Exclude<LabView, "lessons" | "player" | "chapters" | "journey">
   chapter: Chapter | null
   lessons: Lesson[]
   exams: { id: string; title: string; pdfs: { name: string }[]; subjectIds: string[] }[]
@@ -479,12 +493,19 @@ function LabRoom({
   onGo: (v: LabView) => void
   /** « دروس »: through the clouds to the hall of doors */
   onLessons: () => void
+  /** « نبدا من الصفر »: through the clouds to the chapter's journey */
+  onJourney: () => void
   onVideo: (id: string) => void
   onExam: (id: string, subjectId: string) => void
 }) {
   const inChapter = view === "chapter" || view === "videos" || view === "pdfs"
   const modal = view === "videos" || view === "pdfs" || view === "exams"
-  const say = inChapter && chapter ? "تحب تتفرّج في الفيديوهات، تقرا الـPDF ولا نبداو من الصفر؟" : `مرحبا بيك في مخبر ${title}! تحب تقرا الدروس ولا تخدم امتحانات؟`
+  // « نبدا من الصفر »: the chapter's journey, if it is written; else وائل says so (never an empty road)
+  const journey = journeyFor(chapter?.name)
+  const progress = useJourney((s) => (chapter ? s.done[chapter.id] : undefined))
+  const begun = useJourney((s) => !!chapter && !!s.started[chapter.id])
+  const [notYet, setNotYet] = useState(false)
+  const say = inChapter && chapter ? notYet ? "الرحلة متاع الشابتر هذا مازلت نحضّر فيها. توّا ابدا بالفيديوهات!" : "تحب تتفرّج في الفيديوهات، تقرا الـPDF ولا نبداو من الصفر؟" : `مرحبا بيك في مخبر ${title}! تحب تقرا الدروس ولا تخدم امتحانات؟`
   const videos = lessons.filter((l) => l.videoUrl)
   const pdfs = lessons.flatMap((l) => l.pdfs.map((f, i) => ({ key: `${l.id}-${i}`, name: f.name, lesson: l.title })))
   return (
@@ -534,10 +555,16 @@ function LabRoom({
                     <img src={pdfIcon} alt="" aria-hidden className="-my-2 size-9 select-none object-contain" draggable={false} />
                     PDF
                   </button>
-                  {/* the special way in — starting the chapter from zero; nothing behind it yet */}
-                  <button type="button" data-uisfx="press" className={limeBtn}>
+                  {/* the special way in — the chapter's journey, from zero (or from where you stopped) */}
+                  <button type="button" data-uisfx={journey ? "start" : "blocked"} onClick={() => (journey ? onJourney() : setNotYet(true))} className={limeBtn}>
                     <img src={startIcon} alt="" aria-hidden className="-my-2 size-9 select-none object-contain" draggable={false} />
-                    نبدا من الصفر
+                    {journey && begun ? (
+                      <>
+                        {Object.keys(progress ?? {}).length === tasksOf(journey).length ? "شوف الرحلة" : "كمّل الرحلة"} <bdi dir="ltr">{Object.keys(progress ?? {}).length}/{tasksOf(journey).length}</bdi>
+                      </>
+                    ) : (
+                      "نبدا من الصفر"
+                    )}
                   </button>
                 </>
               ) : (

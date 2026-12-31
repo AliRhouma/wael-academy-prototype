@@ -1,0 +1,58 @@
+/* « نبدا من الصفر » — the chapter's journey (src/features/map/journey). Only what a utility can't say. */
+
+/* the stop to do now: a gold ring breathing on its plaza, its icon hopping */
+@keyframes jr-pulse {
+  0% { transform: scale(0.82); opacity: 0.9; }
+  100% { transform: scale(1.22); opacity: 0; }
+}
+@keyframes jr-hop {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
+.jr-pulse { animation: jr-pulse 1.5s ease-out infinite; }
+.jr-hop { animation: jr-hop 1.3s ease-in-out infinite; }
+
+/* an island breathing in the sky (the scene moves as one: art, stops and وائل stay glued together) */
+@keyframes jr-drift {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(26px); }
+}
+.jr-drift { animation: jr-drift 16s ease-in-out infinite; }
+
+/* +20 leaving the stop you just finished */
+@keyframes jr-points {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.6); }
+  20% { opacity: 1; transform: translate(-50%, 0) scale(1.15); }
+  70% { opacity: 1; transform: translate(-50%, -34px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -58px) scale(0.9); }
+}
+.jr-points { animation: jr-points 1.5s ease-out both; }
+
+/* a star landing on the result card */
+@keyframes jr-star {
+  0% { opacity: 0; transform: scale(2.2) rotate(-24deg); }
+  65% { opacity: 1; transform: scale(0.88) rotate(4deg); }
+  100% { opacity: 1; transform: none; }
+}
+.jr-star { animation: jr-star 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+/* the last screen: paper falling once */
+@keyframes jr-confetti {
+  0% { transform: translateY(-12vh) rotate(0); opacity: 1; }
+  100% { transform: translateY(112vh) rotate(var(--spin)); opacity: 0.9; }
+}
+.jr-confetti { animation: jr-confetti var(--fall) linear var(--wait) both; }
+
+/* the exercise's slider: a big navy-ringed gold thumb on a chunky track */
+.jr-range { appearance: none; height: 40px; background: transparent; touch-action: none; cursor: grab; }
+.jr-range::-webkit-slider-runnable-track { height: 12px; border-radius: 99px; border: 2px solid #172e5b; background: linear-gradient(90deg, #2fc4d6 var(--at), #fff var(--at)); }
+.jr-range::-moz-range-track { height: 10px; border-radius: 99px; border: 2px solid #172e5b; background: #fff; }
+.jr-range::-moz-range-progress { height: 10px; border-radius: 99px; background: #2fc4d6; }
+.jr-range::-webkit-slider-thumb { appearance: none; margin-top: -12px; width: 32px; height: 32px; border-radius: 50%; border: 2px solid #172e5b; background: linear-gradient(#ffe27a, #f5b301 60%); }
+.jr-range::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #172e5b; background: linear-gradient(#ffe27a, #f5b301 60%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .jr-pulse, .jr-hop, .jr-drift, .jr-star { animation: none; }
+  .jr-points { animation-duration: 1ms; }
+  .jr-confetti { display: none; }
+}

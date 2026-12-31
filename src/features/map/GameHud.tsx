@@ -12,6 +12,7 @@ import chatIcon from "@/assets/hud/chat.webp"
 import studyIcon from "@/assets/hud/study.webp"
 import calendarIcon from "@/assets/hud/calendar.webp"
 import recordingsIcon from "@/assets/hud/recordings.webp"
+import { useJourney } from "./journey/journeyStore"
 import starIcon from "@/assets/hud/star.webp"
 
 /**
@@ -26,7 +27,7 @@ import starIcon from "@/assets/hud/star.webp"
  *   bottom right « طوّر مدينتك » (build)
  *
  * The coins are the shop's (`townDecor.ts`, spent and given back as the student builds); the points are the
- * prototype's (no economy engine). Every button answers — the ones whose
+ * prototype's, and grow with the journeys (`journey/journeyStore.ts`). Every button answers — the ones whose
  * screen isn't built yet say so (`onSoon`).
  *
  * Colours on painted art are literals of the light theme (navy #172e5b, deep teal #0b2d3a, gold #f5b301,
@@ -34,6 +35,7 @@ import starIcon from "@/assets/hud/star.webp"
  */
 export function GameHud({ level, coins, onSoon, onBuild, onShop, onStudy, onChat, onProfile, onCalendar }: { level: number; coins: number; onSoon: (what: string) => void; onBuild: () => void; onShop: () => void; onStudy: () => void; onChat: () => void; onProfile: () => void; onCalendar: () => void }) {
   const user = useAuth((s) => s.currentUser)
+  const points = useJourney((s) => s.points)
   const guest = useGuestProfile((s) => s.profile.name)
   const name = (user?.name ?? guest).split(" ")[0]
   const soon = (what: string) => () => {
@@ -75,7 +77,7 @@ export function GameHud({ level, coins, onSoon, onBuild, onShop, onStudy, onChat
       {/* top right: the resource bars */}
       <div className="absolute flex flex-col items-end gap-2" style={{ right: "calc(var(--gs-right) + 10px)", top: "calc(var(--gs-top) + 8px)" }}>
         <ResourceBar icon={waelCoin} value={coins} max={1_500_000} fill="#f5b301" edge="#c98a00" label="العملات" />
-        <ResourceBar icon={starIcon} value={340} max={1000} fill="#0491a5" edge="#036b7a" label="النقاط" />
+        <ResourceBar icon={starIcon} value={points} max={1000} fill="#0491a5" edge="#036b7a" label="النقاط" />
       </div>
 
       {/* right centre: the shop */}

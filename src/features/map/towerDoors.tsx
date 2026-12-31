@@ -234,7 +234,8 @@ export function WaelDialogue({
 }: {
   say: string
   className?: string
-  tail?: "end" | "right"
+  /** where he stands: under the bubble (`end`, `right`), or on its LEFT */
+  tail?: "end" | "right" | "left"
   large?: boolean
   /** A bold first line in its own direction (a chapter's French name), above his words. */
   heading?: string
@@ -280,8 +281,8 @@ export function WaelDialogue({
         {/* the tail, toward him */}
         <span
           className={cn(
-            "absolute -bottom-[9px] size-4 rotate-45 border-b-[3px] border-e-[3px] border-[#f2b53c] bg-[#fbf3e4]",
-            tail === "right" ? "right-[14%]" : "end-[38%]",
+            "absolute size-4 rotate-45 border-b-[3px] border-[#f2b53c] bg-[#fbf3e4]",
+            tail === "left" ? "-left-[9.5px] bottom-3 border-l-[3px]" : cn("-bottom-[9px] border-e-[3px]", tail === "right" ? "right-[14%]" : "end-[38%]"),
           )}
         />
       </div>

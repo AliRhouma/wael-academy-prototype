@@ -128,6 +128,16 @@ The selected tower shows its **name and level in outlined game text** above its 
   the doors already stand there when the clouds part.
 - Back walks up one level.
 
+## A chapter's journey — « نبدا من الصفر » (`journey/`)
+
+- **A journey is data** (`journey/content.ts`, `JOURNEYS` by the chapter's programme name): 5 stages × 4 tasks — `video → quiz → exercice → defi`. A new chapter is a new entry, never a new screen. No journey written → وائل says it's being prepared; never filler questions.
+- **Flow** (`Journey.tsx`): hello (what you'll learn) → count (what it takes) → list → road → end. One idea and one lime button per step. Coming back lands on the road, at the task you left.
+- **The road** (`JourneyPath.tsx`): placed in the island art's units (1200 × 675). The five islands share ONE path, so `PLAZA` serves them all; a new island must be an edit of `island_1` with the path, plazas and framing unchanged. Right → left. وائل stands on the current plaza and walks (`walk_1..4`, facing left) when a task is done; the view follows, a little ahead of him.
+- **States:** done = lime plaza + tick + stars · now = gold plaza, breathing ring, hopping icon, and the bottom card with the only lime button · locked = grey + 3D padlock (tap → shake, `blocked`, وائل's line).
+- **Tasks** (`TaskFrame`): وائل on the left reacts, the work is on a cream sheet on the right. A wrong answer explains at once, costs a star, and the question comes back; after two wrong tries an exercise can show its method.
+- **Rewards:** points to the HUD (`journeyStore.ts`), 200 coins per chest to the town's purse. Interface in derja, sciences in French.
+- Demo: `?entrer=tour-physique&etape=n` (n tasks already done).
+
 ## Video player (`GameVideoPlayer`)
 
 The video on the LEFT, as big as fits (`[container-type:size]`, width `min(100cqw, 100cqh * 16 / 9)`),
