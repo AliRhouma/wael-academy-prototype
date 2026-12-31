@@ -124,6 +124,9 @@ export const matiereOfTower = (key: string): string => MATIERE_OF_TOWER[key] ?? 
 export function towerOf(name: string | null): string | null {
   if (!name) return null
   if (name === "تربية إسلامية") return "islamique"
+  // the bac technique's two towers teach under « تكنولوجيا » in the programme, but the subjects seed names them apart
+  if (name === "ميكانيك") return "mecanique"
+  if (name === "كهرباء") return "electrique"
   return Object.keys(MATIERE_OF_TOWER).find((k) => MATIERE_OF_TOWER[k] === name) ?? null
 }
 
