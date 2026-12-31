@@ -117,8 +117,13 @@ The selected tower shows its **name and level in outlined game text** above its 
   the chapter in bold.
 - **Buttons** under him, centred: lobby « دروس » · « امتحانات » (gold); chapter « فيديوهات » · « PDF »
   (gold) + « نبدا من الصفر » (lime).
-- **Flow:** دروس → peek card of chapters → **sky transition** (`CloudGate`: clouds close ≈ 0.8 s, the view
-  swaps, they part) → the chapter room → peek cards for videos / PDF. Back walks up one level.
+- **Flow:** دروس → **sky transition** (`CloudGate`: clouds close ≈ 0.8 s, the view swaps, they part) → the
+  **hall of doors** (`DoorsHall`) → sky transition → the chapter room → peek cards for videos / PDF.
+- **Hall of doors:** the tower's wall + door (`assets/chapters/wall_<key>.webp`, `door_<key>.webp`), one door per
+  chapter, its name on a cream sign on the door (three text sizes by length), number on the keystone; first
+  chapter on the right, the row scrolls sideways; وائل on the left never catches a tap. No entrance animation:
+  the doors already stand there when the clouds part.
+- Back walks up one level.
 
 ## Video player (`GameVideoPlayer`)
 

@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react"
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react"
 import { useNavigate } from "react-router-dom"
 import { ChevronLeft, Clock3, FileText, Lock, PlayCircle, Sparkles, Swords, X } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -11,7 +11,7 @@ import { CloudGate } from "./CloudGate"
 import { TowerCrop, subjectBadge, towerArt, towerInside } from "@/features/mobilegame/onboarding/art3d"
 import { towerOf } from "@/features/mobilegame/onboarding/flow"
 import { towerInfo, type Building } from "./townLayout"
-import { ChapterDoor, DoorWall, WaelDialogue, chapterIcon, towerWall } from "./towerDoors"
+import { ChapterDoor, DoorWall, WaelDialogue, chapterIcon, preloadHall, towerWall } from "./towerDoors"
 import { examVideoPath } from "@/features/student/player/links"
 import { inV2 } from "@/features/student-v2/lib"
 import studyIcon from "@/assets/hud/study.webp"
@@ -57,7 +57,8 @@ const chapterRoomOf = (name: string) => {
  *
  * A tower with a lab (`lab_<key>.webp`, today the physics tower: a room that IS an electric circuit, with a
  * voltmeter and an ammeter) opens on it first: وائل stands in the room and two gold buttons wait under him —
- * « دروس » (the chapter doors above) and « امتحانات » (the matière's exams for the year, each opening its
+ * « دروس » (the clouds close and part on the tower's hall of doors, one per chapter; a door leads to its
+ * chapter through the clouds too) and « امتحانات » (the matière's exams for the year, each opening its
  * filmed correction in the student space's player). The back arrow goes back to the lab, then to the town.
  *
  * In the game app it sits inside the phone (absolute, the frame's insets);
@@ -73,11 +74,15 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
   const [openId, setOpenId] = useState<string | null>(null)
   const { interior } = towerInside(key)
   const lab = locked ? undefined : labOf(key)
+  // the hall of doors is one tap away: its art is fetched while وائل says hello
+  useEffect(() => {
+    if (lab) preloadHall(key)
+  }, [lab, key])
   const [view, setView] = useState<LabView>(lab ? "lobby" : "lessons")
   const [chapterId, setChapterId] = useState<string | null>(null)
   const [playingId, setPlayingId] = useState<string | null>(null)
-  // a chapter picked in the list: the sky closes over the room, the chapter's room is behind it when it parts
-  const [skyTo, setSkyTo] = useState<string | null>(null)
+  // « دروس », then a door: the sky closes over the room, the next one (the hall, the chapter's room) is behind it when it parts
+  const [skyTo, setSkyTo] = useState<{ view: "chapters" } | { view: "chapter"; id: string } | null>(null)
   const navigate = useNavigate()
   const allExams = useData((s) => s.exams)
 
@@ -149,18 +154,20 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
           onBack={back}
         />
       )}
-      {shown && lab && view !== "lessons" && view !== "player" && (
+      {shown && lab && view === "chapters" && (
+        <DoorsHall towerKey={key} title={t.ar} lab={lab} chapters={chapters} focusId={chapterId} onBack={back} onChapter={(id) => setSkyTo({ view: "chapter", id })} />
+      )}
+      {shown && lab && view !== "lessons" && view !== "player" && view !== "chapters" && (
         <LabRoom
           lab={(view === "chapter" || view === "videos" || view === "pdfs") && chapter ? chapterRoomOf(chapter.name) ?? lab : lab}
           title={t.ar}
           view={view}
-          chapters={chapters}
           chapter={chapter}
           lessons={chapterLessons}
           exams={exams}
           onBack={back}
           onGo={go}
-          onChapter={(id) => setSkyTo(id)}
+          onLessons={() => setSkyTo({ view: "chapters" })}
           onVideo={(id) => {
             sfx("play")
             setPlayingId(id)
@@ -317,14 +324,62 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
       {gate && <CloudGate onCovered={() => setShown(true)} onDone={() => setGate(false)} />}
       {skyTo && (
         <CloudGate
-          key={skyTo}
+          key={skyTo.view}
           onCovered={() => {
-            setChapterId(skyTo)
-            setView("chapter")
+            if (skyTo.view === "chapter") setChapterId(skyTo.id)
+            setView(skyTo.view)
           }}
           onDone={() => setSkyTo(null)}
         />
       )}
+    </div>
+  )
+}
+
+/**
+ * The hall of doors, behind « دروس »: the tower's own wall with one door per chapter of the year, its name on
+ * the door; the row scrolls sideways (first chapter on the right). وائل stands on the left, in front of it.
+ */
+function DoorsHall({
+  towerKey,
+  title,
+  lab,
+  chapters,
+  focusId,
+  onBack,
+  onChapter,
+}: {
+  towerKey: string
+  title: string
+  lab: string
+  chapters: Chapter[]
+  focusId: string | null
+  onBack: () => void
+  onChapter: (id: string) => void
+}) {
+  const wall = towerWall(towerKey) ?? lab
+  return (
+    <div className="absolute inset-0">
+      <DoorWall wall={wall} towerKey={towerKey} fallbackEmblem={subjectBadge(towerKey)} chapters={chapters} focusId={focusId} onOpen={onChapter} />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[linear-gradient(rgb(20_14_50/.5),transparent)]" />
+      {/* fixed corner: back at the top LEFT */}
+      <button
+        type="button"
+        onClick={onBack}
+        data-uisfx="back"
+        aria-label="رجوع"
+        className={cn(gBtn, "absolute left-[calc(var(--gs-left)+12px)] top-[calc(var(--gs-top)+6px)] z-20 size-11 rounded-full p-0")}
+      >
+        <ChevronLeft className="size-6" />
+      </button>
+      {/* وائل never catches a tap or a swipe: the doors pass behind him */}
+      <div className="pointer-events-none absolute inset-0">
+        <WaelDialogue
+          say={chapters.length ? "كل باب فصل. اختار واحد وادخل!" : `الفصول متاع ${title} تتزاد قريباً.`}
+          className="absolute left-[calc(var(--gs-left)+4.25rem)] top-[calc(var(--gs-top)+1.25rem)] z-10 w-[22%]"
+        />
+        <Wael3D pose="present" poses={["present"]} stand={false} className="pointer-events-none! absolute bottom-[calc(var(--gs-bottom)+1%)] left-[calc(var(--gs-left)+5%)] h-[60%]" />
+      </div>
     </div>
   )
 }
@@ -390,7 +445,7 @@ function Empty({ text }: { text: string }) {
  * وائل peeking over it:
  *
  *   lobby    « دروس » · « امتحانات »
- *   chapters the year's chapters of the matière (the programme) — tap one →
+ *            (« دروس » leaves for the hall of doors, `DoorsHall` — tap a door →)
  *   chapter  the same room, his line names the chapter: « فيديوهات » · « PDF » · « نبدا من الصفر » (lime, no
  *            action yet)
  *   videos   the chapter's lessons with a video, each opening the game's own player (`GameVideoPlayer`: the
@@ -402,31 +457,30 @@ function LabRoom({
   lab,
   title,
   view,
-  chapters,
   chapter,
   lessons,
   exams,
   onBack,
   onGo,
-  onChapter,
+  onLessons,
   onVideo,
   onExam,
 }: {
   lab: string
   title: string
-  view: Exclude<LabView, "lessons" | "player">
-  chapters: Chapter[]
+  view: Exclude<LabView, "lessons" | "player" | "chapters">
   chapter: Chapter | null
   lessons: Lesson[]
   exams: { id: string; title: string; pdfs: { name: string }[]; subjectIds: string[] }[]
   onBack: () => void
   onGo: (v: LabView) => void
-  onChapter: (id: string) => void
+  /** « دروس »: through the clouds to the hall of doors */
+  onLessons: () => void
   onVideo: (id: string) => void
   onExam: (id: string, subjectId: string) => void
 }) {
   const inChapter = view === "chapter" || view === "videos" || view === "pdfs"
-  const modal = view === "chapters" || view === "videos" || view === "pdfs" || view === "exams"
+  const modal = view === "videos" || view === "pdfs" || view === "exams"
   const say = inChapter && chapter ? "تحب تتفرّج في الفيديوهات، تقرا الـPDF ولا نبداو من الصفر؟" : `مرحبا بيك في مخبر ${title}! تحب تقرا الدروس ولا تخدم امتحانات؟`
   const videos = lessons.filter((l) => l.videoUrl)
   const pdfs = lessons.flatMap((l) => l.pdfs.map((f, i) => ({ key: `${l.id}-${i}`, name: f.name, lesson: l.title })))
@@ -485,7 +539,7 @@ function LabRoom({
                 </>
               ) : (
                 <>
-                  <button type="button" onClick={() => onGo("chapters")} className={goldBtn}>
+                  <button type="button" onClick={onLessons} className={goldBtn}>
                     <img src={studyIcon} alt="" aria-hidden className="-my-2 size-9 select-none object-contain" draggable={false} />
                     دروس
                   </button>
@@ -497,34 +551,6 @@ function LabRoom({
               )}
             </div>
           </div>
-        )}
-
-        {view === "chapters" && (
-          <PeekModal title={`دروس ${title}`} icon={studyIcon} onClose={() => onGo("lobby")}>
-            {chapters.length ? (
-              <ol className="flex flex-col gap-1.5">
-                {chapters.map((c, i) => (
-                  <li key={c.id} className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:fill-mode-both" style={{ animationDelay: `${120 + i * 40}ms` }}>
-                    <button
-                      type="button"
-                      onClick={() => onChapter(c.id)}
-                      className="flex w-full items-center gap-3 rounded-[14px] border-2 border-[#172e5b]/15 bg-[#fbf3e4] p-2 text-start transition-[transform,border-color] hover:border-[#0491a5] active:scale-[.98]"
-                    >
-                      <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-[#0491a5] text-[calc(9px*var(--ts))] font-black text-white">
-                        <bdi dir="ltr">{i + 1}</bdi>
-                      </span>
-                      <span dir="auto" className="min-w-0 flex-1 truncate text-[calc(9.4px*var(--ts))] font-black">
-                        {c.name}
-                      </span>
-                      <ChevronLeft className="size-5 shrink-0 text-[#0491a5]" strokeWidth={3} aria-hidden />
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <Empty text="الفصول متاع المادّة هذي تتزاد قريباً." />
-            )}
-          </PeekModal>
         )}
 
         {view === "videos" && (

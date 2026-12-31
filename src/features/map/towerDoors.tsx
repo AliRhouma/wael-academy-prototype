@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { Star } from "lucide-react"
 import { cn } from "@/lib/utils"
 import doorFrame from "@/assets/chapters/door.webp"
@@ -17,14 +17,22 @@ import doorsMeta from "@/assets/chapters/doors.json"
 const icons = import.meta.glob("/src/assets/chapters/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>
 const icon = (key: string) => icons[`/src/assets/chapters/${key}.webp`]
 /** The tower's hall wall, seen straight on (Scenario), as a seamless strip. */
-export const towerWall = (towerKey: string) => icons[`/src/assets/chapters/wall_${towerKey}.webp`]
+export const towerWall = (towerKey: string) => icons[`/src/assets/chapters/wall_${doorKey(towerKey)}.webp`]
+/** Towers without a hall of their own borrow the closest one's (its wall AND its door). */
+const doorKey = (k: string) => ({ sciphys: "physique", chimie: "physique", mecanique: "technologie", electrique: "technologie" })[k] ?? k
 
 type DoorMeta = { aspect: number; mx: number; my: number; mr: number; pl: number; pt: number; pr: number; pb: number }
 const META = doorsMeta as unknown as Record<string, DoorMeta>
 /** The tower's closed door (its own palette) and where its medallion and plate are — the maths door when it has none. */
-function towerDoor(towerKey: string): { src: string; m: DoorMeta } {
+function towerDoor(tower: string): { src: string; m: DoorMeta } {
+  const towerKey = doorKey(tower)
   const own = icons[`/src/assets/chapters/door_${towerKey}.webp`]
   return own && META[towerKey] ? { src: own, m: META[towerKey] } : { src: icons["/src/assets/chapters/door_maths.webp"], m: META.maths }
+}
+
+/** Fetches a hall's wall and door ahead of time, so they are there when the clouds part. */
+export function preloadHall(towerKey: string) {
+  for (const src of [towerWall(towerKey), towerDoor(towerKey).src]) if (src) new Image().src = src
 }
 
 /** A chapter's emblem, from its name (official programme titles, French). Order matters: the first match wins. */
@@ -170,8 +178,7 @@ export function WaelDialogue({
  * real door set in that wall: the closed door art (Scenario: indigo planks,
  * saffron bands, a round medallion, a name plate), its foot on the floor line
  * with a contact shadow; the chapter's emblem sits in the medallion, its number
- * on the keystone, its three stars in the plate, its title on the floor in
- * front of it. Measured on the art: the wall's floor starts at 85 % of its
+ * on the keystone, and its name on a cream sign nailed across the planks. Measured on the art: the wall's floor starts at 85 % of its
  * height, its upper moulding ends at 31 %; the door's medallion is centred at
  * 49.9 % × 36.8 % (r = 18 % of its width), its plate spans 37.5–62.5 % ×
  * 57.3–61 %.
@@ -183,6 +190,7 @@ export function DoorWall({
   onOpen,
   dim = false,
   fallbackEmblem,
+  focusId,
 }: {
   wall: string
   towerKey: string
@@ -191,28 +199,41 @@ export function DoorWall({
   dim?: boolean
   /** Shown in a door's medallion when its chapter has no emblem yet (the subject's badge). */
   fallbackEmblem?: string
+  /** The door to have in view when the hall opens (the chapter you come back from). */
+  focusId?: string | null
 }) {
   const door = towerDoor(towerKey)
+  const row = useRef<HTMLDivElement>(null)
+  // back from a chapter: its door is in view, not the first one again
+  useEffect(() => {
+    if (focusId) row.current?.querySelector(`[data-door="${focusId}"]`)?.scrollIntoView({ inline: "center", block: "nearest" })
+  }, [focusId])
   return (
     // the wall is the room: it stays put (repeating sideways to fill any width); only the row of doors scrolls over it
     <div
       className={cn("tower-wall absolute inset-0 transition-[filter] duration-300", dim && "pointer-events-none brightness-[.55] saturate-[.8]")}
       style={{ backgroundImage: `url(${wall})`, backgroundSize: "auto 100%", backgroundRepeat: "repeat-x", backgroundPosition: "center" }}
     >
-      <div className="@container absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none]">
+      <div
+        ref={row}
+        // a mouse wheel walks along the wall too (first door on the right, so down = left)
+        onWheel={(e) => {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft -= e.deltaY
+        }}
+        className="@container absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none]">
         <div className="flex h-full w-max min-w-full flex-col">
           {/* the wall above the doors (under the upper moulding) */}
-          <div className="flex-[33]" />
+          <div className="flex-[24]" />
           {/* the doors, standing in the wall — RTL: the first chapter on the right; room on the left to pass behind وائل */}
-          <ol className="flex flex-[52] items-stretch gap-7 ps-[3cqw] pe-[34cqw]">
+          <ol className="flex w-max min-w-full flex-[63] items-stretch gap-6 ps-[max(3cqw,calc(var(--gs-right)+10px))] pe-[34cqw]">
             {chapters.map((c, i) => (
-              <li key={c.id} className="relative h-full shrink-0">
-                <WallDoor n={i + 1} name={c.name} index={i} door={door} fallbackEmblem={fallbackEmblem} onOpen={() => onOpen(c.id)} />
+              <li key={c.id} data-door={c.id} className="relative h-full shrink-0">
+                <WallDoor n={i + 1} name={c.name} door={door} fallbackEmblem={fallbackEmblem} onOpen={() => onOpen(c.id)} />
               </li>
             ))}
           </ol>
-          {/* the floor in front of them (the titles stand here) */}
-          <div className="flex-[15]" />
+          {/* the floor in front of them */}
+          <div className="flex-[13]" />
         </div>
       </div>
     </div>
@@ -222,28 +243,27 @@ export function DoorWall({
 function WallDoor({
   n,
   name,
-  index,
   door,
   fallbackEmblem,
   onOpen,
 }: {
   n: number
   name: string
-  index: number
   door: { src: string; m: DoorMeta }
   fallbackEmblem?: string
   onOpen: () => void
 }) {
-  const title = name.replace(/^Chapitre \d+ : /, "")
+  const title = name.replace(/^(Chapitre|Module) \d+ : /, "")
   const src = chapterIcon(name) ?? fallbackEmblem
   const { m } = door
+  // no entrance of its own: the doors already stand there when the clouds part
   return (
     <button
       type="button"
       onClick={onOpen}
       aria-label={`الباب ${n} — ${title}`}
-      style={{ aspectRatio: String(door.m.aspect), animationDelay: `${Math.min(index, 6) * 70}ms` } as CSSProperties}
-      className="group relative block h-full transition-transform duration-200 ease-[cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-1 focus-visible:-translate-y-1 active:translate-y-0.5 motion-safe:animate-[game-pop_380ms_cubic-bezier(.34,1.56,.64,1)_both]"
+      style={{ aspectRatio: String(door.m.aspect) }}
+      className="group relative block h-full transition-transform duration-200 ease-[cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-1 focus-visible:-translate-y-1 active:translate-y-0.5"
     >
       {/* its foot on the floor: a soft contact shadow */}
       <span aria-hidden className="absolute -bottom-[3%] left-[2%] h-[7%] w-[96%] rounded-[50%] bg-[radial-gradient(closest-side,rgb(30_20_60/.45),transparent)]" />
@@ -254,7 +274,7 @@ function WallDoor({
         draggable={false}
       />
       {/* the number, carved on the keystone */}
-      <bdi dir="ltr" className="absolute left-1/2 top-[2.6%] -translate-x-1/2 text-[calc(8px*var(--ts))] font-black text-[#4b3f9e]">
+      <bdi dir="ltr" className="absolute left-1/2 top-[2.6%] -translate-x-1/2 text-[calc(9px*var(--ts))] font-black text-white [-webkit-text-stroke:3px_#172e5b] [paint-order:stroke_fill]">
         {n}
       </bdi>
       {/* the emblem in the medallion */}
@@ -267,20 +287,18 @@ function WallDoor({
           draggable={false}
         />
       )}
-      {/* the stars in the name plate */}
+      {/* the chapter's name: a cream sign nailed across the planks, over the art's small plate */}
       <span
-        className="absolute flex items-center justify-center gap-[6%] text-[#f2b53c]"
-        style={{ left: `${m.pl}%`, top: `${m.pt}%`, width: `${m.pr - m.pl}%`, height: `${m.pb - m.pt}%` }}
-        aria-label="0 من 3 نجوم"
+        dir="ltr"
+        className="absolute inset-x-[9%] top-[55%] flex min-h-[27%] items-center justify-center rounded-[10px] border-2 border-[#172e5b] bg-[#fbf3e4] px-1.5 py-1 text-[#172e5b] shadow-[0_3px_6px_rgb(0_0_0/.35)]"
       >
-        {[0, 1, 2].map((i) => (
-          <Star key={i} className="h-full w-auto" strokeWidth={3} />
-        ))}
-      </span>
-      {/* the title, on the floor in front of the door */}
-      {/* a cream label, so it reads on any tower's floor (light stone or dark tiles) */}
-      <span className="absolute -inset-x-[18%] top-[103%] flex justify-center">
-        <span dir="ltr" className="line-clamp-2 rounded-lg bg-[#fbf3e4]/92 px-[0.5em] py-[0.15em] text-center text-[calc(6.8px*var(--ts))] font-extrabold leading-tight text-[#2a2466] shadow-[0_2px_4px_rgb(0_0_0/.25)]">
+        {/* a short name (« RC ») fills its sign, a long programme title still fits in four lines */}
+        <span
+          className={cn(
+            "line-clamp-4 text-balance text-center font-black leading-[1.2]",
+            title.length <= 16 ? "text-[calc(10.5px*var(--ts))]" : title.length <= 36 ? "text-[calc(8.6px*var(--ts))]" : "text-[calc(7.2px*var(--ts))]",
+          )}
+        >
           {title}
         </span>
       </span>
