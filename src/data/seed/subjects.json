@@ -2054,5 +2054,77 @@
     "order": 8,
     "category": "secondaire",
     "coef": 1
+  },
+  {
+    "id": "subj-7-civique",
+    "yearId": "y-7",
+    "name": "تربية مدنية",
+    "order": 9,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-7-technologie",
+    "yearId": "y-7",
+    "name": "تكنولوجيا",
+    "order": 10,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-8-civique",
+    "yearId": "y-8",
+    "name": "تربية مدنية",
+    "order": 9,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-8-technologie",
+    "yearId": "y-8",
+    "name": "تكنولوجيا",
+    "order": 10,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-9-civique",
+    "yearId": "y-9",
+    "name": "تربية مدنية",
+    "order": 6,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-9-technologie",
+    "yearId": "y-9",
+    "name": "تكنولوجيا",
+    "order": 7,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-9-informatique",
+    "yearId": "y-9",
+    "name": "إعلامية",
+    "order": 8,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-9-education-islamique",
+    "yearId": "y-9",
+    "name": "تربية إسلامية",
+    "order": 9,
+    "category": "secondaire",
+    "coef": 1
+  },
+  {
+    "id": "subj-9-histoire-geographie",
+    "yearId": "y-9",
+    "name": "تاريخ وجغرافيا",
+    "order": 10,
+    "category": "secondaire",
+    "coef": 2
   }
 ]

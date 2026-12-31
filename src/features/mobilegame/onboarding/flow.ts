@@ -130,6 +130,28 @@ export function towerOf(name: string | null): string | null {
   return Object.keys(MATIERE_OF_TOWER).find((k) => MATIERE_OF_TOWER[k] === name) ?? null
 }
 
+/**
+ * Every tower a SUBJECT fills with its chapters and exams. One subject can feed two towers (sciences
+ * physiques → physique and chimie; histoire-géographie → histoire and géographie) and a year has either
+ * `sciphys` or the pair, so it is a list — `towerOf` keeps giving the one to draw. Keyed by the subject's own
+ * name (the « Bac X - » prefix off), not by `matiereKey`, which files STI under technologie's badge.
+ */
+const TOWERS_OF_SUBJECT: Record<string, string[]> = {
+  "علوم فيزيائية": ["sciphys", "physique", "chimie"],
+  Physique: ["sciphys", "physique", "chimie"],
+  "تاريخ وجغرافيا": ["histoire", "geographie"],
+  "تاريخ": ["histoire"],
+  "جغرافيا": ["geographie"],
+  STI: ["sti"],
+  Programmation: ["algo"],
+}
+export function subjectFillsTower(subjectName: string, tower: string, yearId: string): boolean {
+  const name = matiereOf(subjectName)
+  // 3ème Sciences de l'informatique: the seed's « إعلامية » is the section's algorithmique & programmation
+  if (yearId === "y-3-info" && name === "إعلامية") return tower === "algo"
+  return (TOWERS_OF_SUBJECT[name] ?? [towerOf(matiereKey(subjectName))]).includes(tower)
+}
+
 export function matieresOf(yearId: string | null): Matiere[] {
   const rows = (yearId && PROGRAMME.years[yearId]) || []
   return rows

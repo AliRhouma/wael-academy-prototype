@@ -35,9 +35,14 @@ export function preloadHall(towerKey: string) {
   for (const src of [towerWall(towerKey), towerDoor(towerKey).src]) if (src) new Image().src = src
 }
 
-/** A chapter's emblem, from its name (official programme titles, French). Order matters: the first match wins. */
-const RULES: [RegExp, string][] = [
-  // physics & chemistry (exact names first: « RC », « RL »)
+/**
+ * A chapter's emblem, from its name (programme titles, French or Arabic), looked up in ITS tower's own list —
+ * « Énergie cinétique » is not chemistry's « Cinétique chimique », « Les plantes » is no « plan ». Order matters:
+ * the first match wins. No match = the subject's badge.
+ */
+type Rules = [RegExp, string][]
+const PHYSICS: Rules = [
+  // exact names first: « RC », « RL »
   [/condensateur/i, "condensateur"],
   [/^RC$/i, "rc"],
   [/bobine/i, "bobine"],
@@ -45,64 +50,80 @@ const RULES: [RegExp, string][] = [
   [/oscillations.*entretenues/i, "osc_entretenues"],
   [/oscillations.*non amorties/i, "osc_non_amorties"],
   [/oscillations.*amorties/i, "osc_amorties"],
-  [/cinétique/i, "cinetique"],
-  // SVT
+  [/cinétique chimique/i, "cinetique"],
+]
+const LIFE: Rules = [
   [/reproductrice chez l'homme/i, "repro_homme"],
   [/reproductrice chez la femme/i, "repro_femme"],
-  [/procréation/i, "procreation"],
-  [/génétique/i, "genetique"],
-  // arabe, philosophie
-  [/التفكير العلمي/, "pensee_sci"],
-  [/الأدب والفن/, "adab_fan"],
-  [/الجاحظ/, "jahiz"],
-  [/الحماسة/, "hamasa"],
-  [/الإنتاج الكتابي/, "ecriture"],
-  [/المطالعة/, "lecture"],
-  [/قواعد اللغة/, "grammaire"],
-  [/الغيرية/, "alterite"],
-  // français, économie
-  [/souvenirs/i, "souvenirs"],
-  [/histoire d'amour/i, "amour"],
-  [/consommateur/i, "consommateur"],
-  [/producteur/i, "producteur"],
-  // technique
+  [/procréation|reproduction humaine/i, "procreation"],
+  [/génétique|génotype|allèles/i, "genetique"],
+]
+const TECH: Rules = [
   [/combinatoire/i, "combinatoire"],
   [/séquentielle/i, "sequentielle"],
   [/microcontrôleur/i, "microcontroleur"],
-  [/^FAST$/i, "fast"],
+  [/^FAST$|analyse fonctionnelle/i, "fast"],
   [/cotation/i, "cotation"],
-  [/dessin de définition/i, "dessin"],
-  // maths, collège
-  [/pythagore/i, "pythagore"],
-  [/thalès/i, "thales"],
-  [/proportionnalité/i, "proportion"],
-  [/fractions/i, "fractions"],
-  [/rationnels/i, "rationnels"],
-  [/trigonométrie/i, "trigo"],
-  [/inéquations/i, "inequations"],
-  [/étude/i, "study"],
-  [/intégral/i, "integral"],
-  [/primitive/i, "primitive"],
-  [/différentielle/i, "diffeq"],
-  [/logarithme/i, "log"],
-  [/exponentielle/i, "exp"],
-  [/réciproque/i, "reciprocal"],
-  [/dérivab/i, "derivative"],
-  [/limite|continuit/i, "limits"],
-  [/suite/i, "suites"],
-  [/coefficients complexes/i, "complexeq"],
-  [/complexe/i, "complex"],
-  [/scalaire|vectoriel/i, "vectors"],
-  [/droite|plan|sphère/i, "space"],
-  [/deux variables/i, "scatter"],
-  [/variable/i, "randomvar"],
-  [/probabilit/i, "proba"],
-  [/statistique/i, "stats"],
-  [/matrice/i, "matrix"],
-  [/graphe/i, "graph"],
+  [/dessin de définition|définition (graphique|des éléments)/i, "dessin"],
 ]
-export function chapterIcon(name: string): string | undefined {
-  const hit = RULES.find(([re]) => re.test(name))
+const RULES: Record<string, Rules> = {
+  physique: PHYSICS,
+  chimie: PHYSICS,
+  sciphys: PHYSICS,
+  svt: LIFE,
+  biologie: LIFE,
+  technologie: TECH,
+  mecanique: TECH,
+  electrique: TECH,
+  arabe: [
+    [/التفكير العلمي/, "pensee_sci"],
+    [/الأدب والفن/, "adab_fan"],
+    [/الجاحظ/, "jahiz"],
+    [/الحماسة/, "hamasa"],
+    [/الإنتاج الكتابي/, "ecriture"],
+    [/المطالعة/, "lecture"],
+    [/قواعد اللغة/, "grammaire"],
+  ],
+  philo: [[/الغيرية/, "alterite"]],
+  francais: [
+    [/souvenirs/i, "souvenirs"],
+    [/histoires? d'amour|pages d'amour/i, "amour"],
+  ],
+  economie: [
+    [/consommateur/i, "consommateur"],
+    [/producteur/i, "producteur"],
+  ],
+  maths: [
+    [/pythagore|بيتاغور/i, "pythagore"],
+    [/thalès|طالس/i, "thales"],
+    [/proportion|pourcentage|التناسب/i, "proportion"],
+    [/fractions|الكسرية/i, "fractions"],
+    [/trigonométri|المثلث القائم/i, "trigo"],
+    [/inéquations|(premier|second|1er) degré|المتراجحات|معادلات/i, "inequations"],
+    [/étude|généralités sur les fonctions|fonctions? (linéaires|affines|de référence|polynômes|homographiques)|^fonctions$/i, "study"],
+    [/intégral/i, "integral"],
+    [/primitive/i, "primitive"],
+    [/différentielle/i, "diffeq"],
+    [/logarithme/i, "log"],
+    [/exponentielle/i, "exp"],
+    [/réciproque/i, "reciprocal"],
+    [/dériv/i, "derivative"],
+    [/limite|continuit|branches infinies/i, "limits"],
+    [/suite/i, "suites"],
+    [/coefficients complexes/i, "complexeq"],
+    [/complexe/i, "complex"],
+    [/scalaire|vect/i, "vectors"],
+    [/droites|espace|sphère|sections planes|الفضاء/i, "space"],
+    [/deux variables/i, "scatter"],
+    [/variable/i, "randomvar"],
+    [/statistique|الإحصاء/i, "stats"],
+    [/probabilit|dénombrement/i, "proba"],
+    [/matrice|systèmes? d'équations/i, "matrix"],
+    [/graphe/i, "graph"],
+  ],
+}
+export function chapterIcon(name: string, towerKey: string): string | undefined {
+  const hit = RULES[towerKey]?.find(([re]) => re.test(name))
   return hit ? icon(hit[1]) : undefined
 }
 
@@ -111,9 +132,9 @@ export function chapterIcon(name: string): string | undefined {
  * the chapter's number), the emblem in the arch, the title on the cream, three
  * stars waiting under it (none earned yet). Lifts and glows lime when picked.
  */
-export function ChapterDoor({ n, name, index, onOpen }: { n: number; name: string; index: number; onOpen: () => void }) {
+export function ChapterDoor({ n, name, towerKey, index, onOpen }: { n: number; name: string; towerKey: string; index: number; onOpen: () => void }) {
   const title = name.replace(/^Chapitre \d+ : /, "")
-  const src = chapterIcon(name)
+  const src = chapterIcon(name, towerKey)
   return (
     <button
       type="button"
@@ -130,7 +151,7 @@ export function ChapterDoor({ n, name, index, onOpen }: { n: number; name: strin
       {/* inside the arch: the emblem, the title, the stars */}
       <span className="absolute inset-x-[16%] top-[14%] bottom-[21%] flex flex-col items-center">
         {src && <img src={src} alt="" className="aspect-square w-[92%] select-none transition-transform duration-200 group-hover:scale-105" draggable={false} />}
-        <span dir="ltr" className="mt-auto line-clamp-3 text-center text-[calc(6.6px*var(--ts))] font-extrabold leading-tight text-[#2a2466]">
+        <span dir="auto" className="mt-auto line-clamp-3 text-center text-[calc(6.6px*var(--ts))] font-extrabold leading-tight text-[#2a2466]">
           {title}
         </span>
         <span className="mt-1 flex gap-0.5 text-[#f2b53c]" aria-label="0 من 3 نجوم">
@@ -271,7 +292,7 @@ export function DoorWall({
           <ol className="flex w-max min-w-full flex-[63] items-stretch gap-6 ps-[max(3cqw,calc(var(--gs-right)+10px))] pe-[34cqw]">
             {chapters.map((c, i) => (
               <li key={c.id} data-door={c.id} className="relative h-full shrink-0">
-                <WallDoor n={i + 1} name={c.name} door={door} fallbackEmblem={fallbackEmblem} onOpen={() => onOpen(c.id)} />
+                <WallDoor n={i + 1} name={c.name} towerKey={towerKey} door={door} fallbackEmblem={fallbackEmblem} onOpen={() => onOpen(c.id)} />
               </li>
             ))}
           </ol>
@@ -286,18 +307,20 @@ export function DoorWall({
 function WallDoor({
   n,
   name,
+  towerKey,
   door,
   fallbackEmblem,
   onOpen,
 }: {
   n: number
   name: string
+  towerKey: string
   door: { src: string; m: DoorMeta }
   fallbackEmblem?: string
   onOpen: () => void
 }) {
-  const title = name.replace(/^(Chapitre|Module) \d+ : /, "")
-  const src = chapterIcon(name) ?? fallbackEmblem
+  const title = name.replace(/^(Chapitre|Module|Unit) \d+ : /, "")
+  const src = chapterIcon(name, towerKey) ?? fallbackEmblem
   const { m } = door
   // no entrance of its own: the doors already stand there when the clouds part
   return (
@@ -332,13 +355,15 @@ function WallDoor({
       )}
       {/* the chapter's name, in the same container as وائل's bubble (cream, saffron edge, indigo base), over the art's small plate */}
       <span
-        dir="ltr"
+        dir="auto"
         className="absolute inset-x-[21%] top-[55%] flex min-h-[18%] items-center justify-center rounded-[12px] border-[2.5px] border-[#f2b53c] bg-[#fbf3e4] px-1 py-0.5 text-[#2a2466] shadow-[0_3px_0_rgb(75_63_158/.85),0_6px_10px_rgb(0_0_0/.35)]"
       >
         {/* a short name (« RC ») fills its sign, a long programme title still fits in four lines */}
         <span
           className={cn(
-            "line-clamp-4 text-balance text-center font-black leading-[1.15]!",
+            // the padding is room for Arabic's tails and dots (ي، ج), which the clamp would cut off
+            "line-clamp-4 -mb-[.3em] text-balance pb-[.3em] text-center font-black",
+            /[\u0600-\u06ff]/.test(title) ? "leading-[1.28]!" : "leading-[1.15]!",
             title.length <= 14 ? "text-[calc(7.8px*var(--ts))]" : title.length <= 26 ? "text-[calc(6.8px*var(--ts))]" : "text-[calc(5.9px*var(--ts))]",
           )}
         >

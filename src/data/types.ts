@@ -105,6 +105,12 @@ export interface Chapter {
   yearIds: Id[]
   /** Sort order within a subject's list. */
   order?: number
+  /**
+   * The town tower it stands in, when its subject feeds two of them (sciences
+   * physiques → "physique" / "chimie", histoire-géographie → "histoire" /
+   * "geographie"). Absent = every tower of the subject.
+   */
+  tower?: string
 }
 
 /** An attached document (a named resource, usually a PDF). Prototype: no real

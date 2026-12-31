@@ -4,12 +4,11 @@ import { ChevronLeft, Clock3, FileText, Lock, PlayCircle, Sparkles, Swords, X } 
 import { cn } from "@/lib/utils"
 import { sfx } from "@/features/student-v2/sound"
 import { useData } from "@/stores/useData"
-import { matiereKey } from "@/data/matiere"
 import { gBtn, gCta } from "@/features/game/shared/ui"
 import { Wael3D } from "@/features/game/shared/Wael3D"
 import { CloudGate } from "./CloudGate"
 import { TowerCrop, subjectBadge, towerArt, towerInside } from "@/features/mobilegame/onboarding/art3d"
-import { towerOf } from "@/features/mobilegame/onboarding/flow"
+import { subjectFillsTower } from "@/features/mobilegame/onboarding/flow"
 import { towerInfo, type Building } from "./townLayout"
 import { ChapterDoor, DoorWall, WaelDialogue, chapterIcon, preloadHall, towerWall } from "./towerDoors"
 import { examVideoPath } from "@/features/student/player/links"
@@ -91,13 +90,15 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
   const allChapters = useData((s) => s.chapters)
   const lessons = useData((s) => s.lessons)
   const subjectIds = useMemo(
-    () => new Set(subjects.filter((s) => s.yearId === yearId && towerOf(matiereKey(s.name)) === key).map((s) => s.id)),
+    () => new Set(subjects.filter((s) => s.yearId === yearId && subjectFillsTower(s.name, key, yearId)).map((s) => s.id)),
     [subjects, yearId, key],
   )
   const chapters = useMemo(
     () =>
-      allChapters.filter((c) => c.yearIds.includes(yearId) && c.subjectIds.some((id) => subjectIds.has(id))).sort((a, z) => (a.order ?? 0) - (z.order ?? 0)),
-    [allChapters, yearId, subjectIds],
+      allChapters
+        .filter((c) => c.yearIds.includes(yearId) && c.subjectIds.some((id) => subjectIds.has(id)) && (!c.tower || c.tower === key))
+        .sort((a, z) => (a.order ?? 0) - (z.order ?? 0)),
+    [allChapters, yearId, subjectIds, key],
   )
   // the matière's exams for the year (exams seed), each with its filmed correction
   const exams = useMemo(
@@ -255,7 +256,7 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
                 <button type="button" onClick={() => setOpenId(null)} data-uisfx="back" aria-label="رجوع للأبواب" className={cn(gBtn, "size-10 shrink-0 rounded-full p-0")}>
                   <ChevronLeft className="size-5" />
                 </button>
-                {chapterIcon(open.name) && <img src={chapterIcon(open.name)} alt="" className="-my-2 size-12 shrink-0 select-none" draggable={false} />}
+                {chapterIcon(open.name, key) && <img src={chapterIcon(open.name, key)} alt="" className="-my-2 size-12 shrink-0 select-none" draggable={false} />}
                 <p dir="ltr" className="min-w-0 flex-1 text-end text-[calc(9px*var(--ts))] font-black leading-tight">
                   {open.name}
                 </p>
@@ -298,6 +299,7 @@ export function TowerInside({ b, yearId, framed, onBack }: { b: Building; yearId
                       <ChapterDoor
                         n={i + 1}
                         name={c.name}
+                        towerKey={key}
                         index={i}
                         onOpen={() => {
                           sfx("open")

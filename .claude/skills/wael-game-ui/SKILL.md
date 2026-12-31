@@ -121,8 +121,9 @@ The selected tower shows its **name and level in outlined game text** above its 
   **hall of doors** (`DoorsHall`) → sky transition → the chapter room → peek cards for videos / PDF.
 - **Hall of doors:** the tower's wall + door (`assets/chapters/wall_<key>.webp`, `door_<key>.webp`), one door per
   chapter, its name in وائل's bubble container (cream, saffron edge `#f2b53c`, indigo base; 58 % of the door's width, three text
-  sizes by length), its 3D icon in the porthole (`chapterIcon` rules; style ref `asset_dZRvhVyPuXz9tRBmYsEDJrQ1`; a new chapter
-  needs a rule in `RULES` + its webp, made 4 per 2 × 2 sheet, plinth in the tower's colour), number on the keystone; first
+  sizes by length), its 3D icon in the porthole (`chapterIcon(name, tower)`; style ref `asset_dZRvhVyPuXz9tRBmYsEDJrQ1`; a new icon
+  needs a rule in its tower's `RULES` + its webp, made 4 per 2 × 2 sheet, plinth in the tower's colour; none = the subject's badge).
+  Chapters come from the programme: edit `scripts/seed-programme-chapters.py`, never `chapters.json` by hand; titles ≤ 60 characters, number on the keystone; first
   chapter on the right, the row scrolls sideways; وائل on the left never catches a tap. No entrance animation:
   the doors already stand there when the clouds part.
 - Back walks up one level.
