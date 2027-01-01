@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react"
 import { useNavigate } from "react-router-dom"
-import { ArrowLeft, ChevronLeft, Hammer, Sigma } from "lucide-react"
+import { ArrowLeft, Check, ChevronLeft, Hammer, Sigma, X } from "lucide-react"
 import waelCoin from "@/assets/ui/wael_coin.webp"
 import tapArrow from "@/assets/ui/tap_arrow.webp"
 import { cn } from "@/lib/utils"
@@ -15,7 +15,7 @@ import { iso } from "@/features/map/iso"
 import { DEFAULT_YEAR, FLAT_N, MAP_N, townFor } from "@/features/map/townLayout"
 import { useCamera } from "@/features/map/useCamera"
 import { towerArt } from "../onboarding/art3d"
-import { tileClass, GameBurst } from "../onboarding/parts"
+import { GameBurst } from "../onboarding/parts"
 import { usePlatformUi } from "../platformUi"
 import { DIALOG_TIP, GameDialog } from "../GameDialog"
 import "@/features/map/map.css"
@@ -798,13 +798,30 @@ function Challenge({ questions: QUESTIONS, onRight, onDone }: { questions: Q[]; 
                 onClick={() => pick(k)}
                 disabled={isWrong || right}
                 className={cn(
-                  tileClass(isRight, "rounded-2xl"),
-                  "relative min-h-12 px-3 py-2 text-[calc(11px*var(--ts))] font-extrabold",
-                  isWrong && "border-[#c92c2f] bg-[#ffe6e6] text-[#c8191c] shadow-none tut-shake",
+                  // a flat game button (no lip, wael-game-ui): 2 px navy line, top highlight, press = scale
+                  "relative flex min-h-14 items-center gap-2.5 rounded-[14px] border-2 border-[#172e5b] px-2.5 py-2 shadow-[inset_0_3px_0_rgb(255_255_255/.55)] transition-[transform,opacity,filter] duration-150 active:scale-95",
+                  "focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-v2-brand",
+                  "text-[calc(11px*var(--ts))] font-black",
+                  isRight
+                    ? // lime — the one right answer (wael-game-ui lime)
+                      "bg-[linear-gradient(#d4f36b,#8cc614_65%)] text-[#172e5b] scale-105"
+                    : isWrong
+                      ? // coral, faded — the wrong pick (wael-game-ui coral)
+                        "bg-[linear-gradient(#ff8a7a,#e0584a_60%)] text-white opacity-60 [-webkit-text-stroke:2.5px_#172e5b] [paint-order:stroke_fill] tut-shake"
+                      : // teal — the game's blue buttons (#2fc4d6 light → #0491a5), white outlined game text
+                        "bg-[linear-gradient(#2fc4d6,#0491a5_65%)] text-white [-webkit-text-stroke:3px_#172e5b] [paint-order:stroke_fill] hover:brightness-110",
+                  right && !isRight && "opacity-50",
                 )}
-                // wrong: the live red family (#c92c2f edge, #ffe6e6 soft, #c8191c text) as literals on the cream piece
               >
-                {c}
+                {/* the letter on a gold coin, like a game key */}
+                <span
+                  aria-hidden
+                  className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-[#172e5b] bg-[linear-gradient(#ffe27a,#f5b301_60%)] text-[calc(8.5px*var(--ts))] font-black text-[#172e5b] shadow-[inset_0_2px_0_rgb(255_255_255/.6)] [-webkit-text-stroke:0]"
+                >
+                  {isRight ? <Check className="size-4" strokeWidth={3.5} /> : isWrong ? <X className="size-4" strokeWidth={3.5} /> : (q.lang === "ar" ? ["أ", "ب", "ج", "د"] : ["A", "B", "C", "D"])[k]}
+                </span>
+                <span className="min-w-0 flex-1 text-center">{c}</span>
+                <span aria-hidden className="w-8 shrink-0" />
                 {isRight && (
                   <span className="pointer-events-none absolute -top-3 end-2 flex items-center gap-0.5 rounded-full border-2 border-[#172e5b] bg-[#f5b301] px-2 text-[calc(8px*var(--ts))] font-black text-[#172e5b] tut-coin">
                     <bdi dir="ltr">+{PER_ANSWER}</bdi> <Coin className="-my-1 -me-1.5 size-6" />
