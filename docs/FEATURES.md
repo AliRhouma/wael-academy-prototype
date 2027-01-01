@@ -3,7 +3,7 @@
 > **The single source of truth for what this project is building.** Every feature we want, where it lives, and how far it got.
 > **Rule for every session:** after you add, change or remove a feature, update this file (status, notes, changelog — each changelog line ends with `— *session: <session name>*`), then run `npm run features:html` to refresh the readable copy `docs/features.html`.
 
-**Last updated:** 2026-12-31
+**Last updated:** 2027-01-01
 
 ## How to read this file
 
@@ -69,7 +69,7 @@ Where each feature exists: the **HTML prototype** (`docs/next-update/prototype-*
 |---|---|---|---|---|
 | Landing page | — | — | ✅ | Hero, 3 steps, town, playing with friends, parents' promise, app band |
 | Splash screen | — | ✅ | — | No fake loading bar; signed out → « يلّا نبداو » (the first-launch game) or « عندي كونط »; layout B « presenter beside his town » (3D knowledge base § 6): floating 3D town + 3D وائل at its inner edge, waving to a new guest then presenting the CTA, blink, < 600 ms entrance |
-| First launch: loading screen + level | — | ✅ | 🔲 | `/mobilegame` — key art, logo, loading bar; the level question appears over the bar before anything else: a switch إعدادي · ثانوي (ثانوي first) over that stage's tiles — 7ème → 9ème, أولى → باك (sections open in place) |
+| First launch: loading screen + level | — | ✅ | 🔲 | `/mobilegame` — key art, logo, loading bar, then the level is chosen by flying through space (`SpaceGate`): a galaxy (إعدادي · ثانوي) → one of its planets (7ème → 9ème, أولى → باك) → the section, as a moon round the planet → landing in the town. Levels without sections land at once |
 | First launch: guided town tour | — | ✅ | 🔲 | `/mobilegame/visite` — وائل shows the town, zooms on the old maths tower, tap it → 30 ★ needed → « العب واربح » (3 questions, +10 each) → « طوّر البرج » → build animation → level 1; then the account |
 | First launch: Wael's welcome | — | ✅ | 🔲 | `/mobilegame/bienvenue` — Wael's bubble, the 3 steps as a route, « عندي كونط » on every step |
 | First launch: level + section | — | ✅ | 🔲 | `/mobilegame/niveau` — 4 tiles (أولى → باك), sections open in place, auto-advance after 300 ms; from `years.json` |
@@ -196,6 +196,7 @@ Where each feature exists: the **HTML prototype** (`docs/next-update/prototype-*
 | 2026-11-15 | Game-app sign-up = name + phone + SMS code + password (the app signs in by password like `/connexion`); under 18 asks a parent's number — legal process to confirm with a Tunisian lawyer — *session: Splash screen and auth pages* |
 | 2026-11-16 | Town art follows the artist's guide (2:1 iso, 1024 px per tile, fixed anchors, guide file names); delivered files live in `src/assets/town/` and the code drawing stays as the fallback — *session: Project overview* |
 | 2026-12-31 | Friends study in **code-only rooms** (no public list, no strangers), max 4 friends invited; links are refused in the room chat like in the town chat — *session: Wael Academy app project* |
+| 2027-01-01 | The first launch asks the level as an **experience, not buttons** (user's call): galaxy → planet → section, then the usual flow; no level tiles or panel on that screen — *session: Wael Academy app project* |
 
 ## 5. Open questions
 
@@ -238,6 +239,7 @@ Where each feature exists: the **HTML prototype** (`docs/next-update/prototype-*
 
 Newest first. One line per change: date — what changed — where — *session: name of the Claude session that made it*.
 
+- **2027-01-01** — The space entrance (user request): the white level panel of the first launch is replaced by two galaxies with وائل between them, a planet for each of the 7 levels (each with its own scenery) and the sections as moons; the camera flies into what you tap, back flies out, reduced motion fades; art from Scenario (background, 2 galaxies, 7 planets; 51 CU) — `/mobilegame`, `SpaceGate.tsx`, `space.css`, `LoadingScreen.tsx`, `src/assets/space/` — *session: Wael Academy app project*
 - **2026-12-31** — Study rooms « نقراو مع بعضنا » (user request): a button under the town chat, a popup to make a room or join with a code, and the room itself (voice controls, shared document with pens, chat), friends simulated; art from Scenario (4 icons, 4 student avatars, the room; 31 CU) — `/mobilegame/accueil`, `src/features/map/room/` — *session: Wael Academy app project*
 - **2026-12-31** — « نبدا من الصفر » opens a chapter's full journey (user request): welcome in two beats, task list, a road of five floating islands (olive hills, Sidi Bou Saïd, medina, oasis, summit) where وائل walks between 20 tasks; video, quiz, five kinds of exercise (pair, order, keypad, turn a line, fill a tank), chests of 200 coins, finale. First journey: « Le condensateur ». The town's points bar now grows with it. Art: Scenario, 10 renders, about 114 CU. (`src/features/map/journey/`, `src/assets/journey/`, `TowerInside.tsx`, `GameHud.tsx`) — *session: Wael Academy – Madina town prototype*
 - **2026-12-31** — Hall of doors: every Bac Sciences chapter now has its own 3D icon (user request) — the last 27, plus « Induction électromagnétique » (Scenario, 7 sheets, 63 CU): physique (9), informatique (4), français (5), philosophie (5), SVT (3), arabe (2). The same topics in other sections use them too. (`towerDoors.tsx`, `src/assets/chapters/`) — *session: Wael Academy – Madina town prototype*

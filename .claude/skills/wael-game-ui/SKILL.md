@@ -164,6 +164,15 @@ nothing under it; on the RIGHT a cream playlist (`w-[36%] max-w-[320px]`) that s
 - Pages and ink share one 1000 × 1414 sheet (`SharedPage`); undo takes back only the student's own stroke.
 - Friends are simulated in `useFriends`; documents are listed in `roomDocs.tsx`.
 
+## The space entrance (`mobilegame/SpaceGate`)
+
+The first launch's level choice, asked as a flight and never as a panel of tiles: galaxies → planets → section moons.
+- You fly INTO what you tapped: the old layer grows around that point and fades, the next rises from it; back reverses it
+  (`space.css`). Only transform / opacity move; reduced motion fades.
+- The art is the button; its name sits under it on a small cream sign. Art in `assets/space/` (`planet_<mark>.webp`,
+  same size and camera in every file: a new level = one more render in that style).
+- Sizes follow the screen with container units (`cqh`), not the window: the phone frames are smaller than it.
+
 ## Calendar (`CalendarPanel`)
 
 The whole **week on one screen** (user decisions, 2026-12-12: the month grid was too complex; the week must
